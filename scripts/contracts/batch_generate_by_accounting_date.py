@@ -1,8 +1,10 @@
 import os
+import sys
 import re
 import json
 import asyncio
 import shutil
+import argparse
 from datetime import datetime
 import httpx
 import docx
@@ -16,9 +18,21 @@ from openpyxl.styles import Font, Alignment, PatternFill, Border, Side
 from openpyxl.utils import get_column_letter
 
 from PIL import Image, ImageOps
+
+CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
+if os.path.basename(os.path.dirname(CURRENT_DIR)) == "chatbot-easytrip":
+    ROOT_DIR = os.path.abspath(os.path.join(CURRENT_DIR, "..", ".."))
+else:
+    ROOT_DIR = os.path.abspath(os.path.join(CURRENT_DIR, ".."))
+
+sys.path.insert(0, ROOT_DIR)
+sys.path.insert(0, CURRENT_DIR)
+sys.path.insert(0, os.path.join(ROOT_DIR, "scripts"))
+sys.path.insert(0, os.path.join(ROOT_DIR, "scripts", "contracts"))
+
 from generate_contracts import build_contract_pdf
 
-load_dotenv()
+load_dotenv(os.path.join(ROOT_DIR, ".env"))
 
 LARK_APP_ID = os.getenv("LARK_APP_ID")
 LARK_APP_SECRET = os.getenv("LARK_APP_SECRET")
@@ -850,7 +864,14 @@ def extract_passport_no(c, name, code_ev):
     return code_ev.replace("E26", "")[:9] if code_ev else "767587433"
 
 
-async def generate_contracts_by_accounting():
+async def generate_contracts_by_accounting(start_date_str: str = "01/08/2026", end_date_str: str = None):
+    if not end_date_str:
+        end_date_str = datetime.now().strftime("%d/%m/%Y")
+    start_dt = datetime.strptime(start_date_str, "%d/%m/%Y")
+    end_dt = datetime.strptime(end_date_str, "%d/%m/%Y").replace(hour=23, minute=59, second=59)
+    start_ts = start_dt.timestamp() * 1000
+    end_ts = end_dt.timestamp() * 1000
+
     url = "https://open.larksuite.com/open-apis/auth/v3/tenant_access_token/internal"
     async with httpx.AsyncClient(timeout=15) as client:
         r = await client.post(url, json={"app_id": LARK_APP_ID, "app_secret": LARK_APP_SECRET})
@@ -875,15 +896,9 @@ async def generate_contracts_by_accounting():
             page_token = data_res.get("page_token")
 
     # MỤC 1. TIÊU CHÍ LỌC DỮ LIỆU TỪ CRM LARK BASE
-    start_ts = datetime(2026, 8, 1, 0, 0, 0).timestamp() * 1000
-    end_ts = datetime(2026, 8, 24, 23, 59, 59).timestamp() * 1000
-
-    # MỤC 3. QUY TẮC PHÂN LOẠI: Đại lý chỉ gồm đúng 3 đại lý: Bolot, Sergei, Arsenii
     agency_channels = {"bolot", "sergei", "arsenii"}
 
-    matched = []
-    seen_customers = set()
-
+    valid_records = []
     for it in all_records:
         f = it.get("fields", {})
         code_ev = f.get("Code EV")
@@ -900,27 +915,34 @@ async def generate_contracts_by_accounting():
 
         # 2. Điều kiện lọc: Thời gian + Bắt buộc Đã có EV (Code EV hoặc file EV)
         if (code_ev or ev_file) and acc_ts and start_ts <= acc_ts <= end_ts:
-            clean_key = re.sub(r'[^a-zA-Z0-9]', '', name_val.upper())
-            if clean_key in seen_customers:
-                print(f"⚠️ Trùng khách hàng trong tháng 8, loại bỏ bản ghi trùng: {name_val}")
-                continue
-            seen_customers.add(clean_key)
-            matched.append(f)
+            valid_records.append(f)
 
-    # Sắp xếp theo Accounting Date giảm dần
-    matched.sort(key=lambda x: x.get("Accounting Date") or 0, reverse=True)
-    print(f"📊 Tìm thấy {len(matched)} hồ sơ hợp lệ (đã lọc sạch trùng và hủy) (01/08/2026 - 24/08/2026).")
+    # Sắp xếp theo Accounting Date tăng dần (Từ đầu kỳ đến cuối kỳ)
+    valid_records.sort(key=lambda x: x.get("Accounting Date") or 0, reverse=False)
+
+    matched = []
+    seen_customers = set()
+    for f in valid_records:
+        name_val = str(f.get("Tên khách (Name)", "") or "").strip()
+        clean_key = re.sub(r'[^a-zA-Z0-9]', '', name_val.upper())
+        if clean_key in seen_customers:
+            print(f"⚠️ Trùng khách hàng, loại bỏ bản ghi trùng: {name_val}")
+            continue
+        seen_customers.add(clean_key)
+        matched.append(f)
+
+    print(f"📊 Tìm thấy {len(matched)} hồ sơ hợp lệ (đã lọc sạch trùng và hủy) ({start_date_str} - {end_date_str}).")
 
     # MỤC 6. CẤU TRÚC THƯ MỤC ĐẦU RA VÀ TÀI LIỆU LƯU TRỮ
-    base_out_dir = "output_contracts_01_08_den_24_08"
+    start_str = start_dt.strftime("%d_%m")
+    end_str = end_dt.strftime("%d_%m")
+    base_out_dir = os.path.join(ROOT_DIR, f"output_contracts_{start_str}_den_{end_str}")
+    excel_name = f"danh_sach_hop_dong_{start_str}_den_{end_str}.xlsx"
+    excel_path = os.path.join(ROOT_DIR, "data", "contracts_and_crm", excel_name)
+    excel_root_path = os.path.join(ROOT_DIR, excel_name)
+    snapshot_path = os.path.join(ROOT_DIR, "data", "contracts_and_crm", "contract_snapshot.json")
+    changelog_path = os.path.join(ROOT_DIR, "docs", "LICH_SU_THAY_DOI_HOP_DONG.md")
 
-    # Dọn dẹp thư mục cũ để không còn file rác / file hủy
-    if os.path.exists(base_out_dir):
-        shutil.rmtree(base_out_dir, ignore_errors=True)
-    for d_clean in ["output_docx_contracts", "output_contracts"]:
-        if os.path.exists(d_clean):
-            shutil.rmtree(d_clean, ignore_errors=True)
-    
     # Subfolders
     dir_pdf_kl_single = os.path.join(base_out_dir, "PDF", "Khach_Le", "Single")
     dir_pdf_kl_multi = os.path.join(base_out_dir, "PDF", "Khach_Le", "Multi")
@@ -933,14 +955,23 @@ async def generate_contracts_by_accounting():
     dir_docx_kl_cam = os.path.join(base_out_dir, "DOCX", "Khach_Le", "Visa_Campuchia")
     dir_docx_dl_single = os.path.join(base_out_dir, "DOCX", "Dai_Ly", "Single")
     dir_docx_dl_multi = os.path.join(base_out_dir, "DOCX", "Dai_Ly", "Multi")
-    dir_docx_dl_single = os.path.join(base_out_dir, "DOCX", "Dai_Ly", "Single")
-    dir_docx_dl_multi = os.path.join(base_out_dir, "DOCX", "Dai_Ly", "Multi")
+
+    sync_pdf_dirs = [
+        os.path.join(ROOT_DIR, "output_contracts"),
+        os.path.join(ROOT_DIR, "data", "contracts_and_crm", "output_contracts")
+    ]
+    sync_docx_dirs = [
+        os.path.join(ROOT_DIR, "output_docx_contracts"),
+        os.path.join(ROOT_DIR, "data", "contracts_and_crm", "output_docx_contracts")
+    ]
 
     for d in [
         dir_pdf_kl_single, dir_pdf_kl_multi, dir_pdf_kl_cam, dir_pdf_dl_single, dir_pdf_dl_multi,
         dir_docx_kl_single, dir_docx_kl_multi, dir_docx_kl_cam, dir_docx_dl_single, dir_docx_dl_multi,
-        "output_docx_contracts", "output_contracts", "downloads/passports", "extracted_signatures"
-    ]:
+        os.path.join(ROOT_DIR, "downloads", "passports"),
+        os.path.join(ROOT_DIR, "extracted_signatures"),
+        os.path.join(ROOT_DIR, "data", "contracts_and_crm", "extracted_signatures")
+    ] + sync_pdf_dirs + sync_docx_dirs:
         os.makedirs(d, exist_ok=True)
 
     processed_data = []
@@ -981,7 +1012,6 @@ async def generate_contracts_by_accounting():
                 visa_type_label = "Single"
 
             # 3. Tính toán Chi phí theo 6 bước (Mục 4)
-            # Bước 1: Doanh thu CRM & Tổng tiền HĐ
             try:
                 sales_crm = int(str(c.get("Sales revenue", "0") or "0").replace(".", "").replace(",", ""))
             except:
@@ -1026,7 +1056,6 @@ async def generate_contracts_by_accounting():
             service_fee_gross = total_amount - state_fee_vn
 
             # Bước 6: Số tiền hoàn lại khi rớt Visa (Điều 5.2)
-            # Hoàn phí Điều 5.2 = Phí dịch vụ gộp (Mục 1) - Phí vận tải - Lệ phí Visa Cam
             refund_amount = max(0, service_fee_gross - transport_fee - fee_cam)
 
             # Format ngày hạch toán
@@ -1045,12 +1074,19 @@ async def generate_contracts_by_accounting():
             passport_no = extract_passport_no(c, name, code_ev)
 
             # Tải ảnh hộ chiếu và trích xuất chữ ký
-            sig_path = os.path.join("extracted_signatures", f"{safe_name}_{passport_no}_sig.png")
+            sig_path = os.path.join(ROOT_DIR, "extracted_signatures", f"{safe_name}_{passport_no}_sig.png")
+            sig_crm_path = os.path.join(ROOT_DIR, "data", "contracts_and_crm", "extracted_signatures", f"{safe_name}_{passport_no}_sig.png")
+            if not os.path.exists(sig_path) and os.path.exists(sig_crm_path):
+                try:
+                    shutil.copyfile(sig_crm_path, sig_path)
+                except Exception:
+                    pass
+
             passports = c.get("Ảnh hộ chiếu")
-            if not os.path.exists(sig_path) and passports and isinstance(passports, list) and len(passports) > 0:
+            p_path = os.path.join(ROOT_DIR, "downloads", "passports", f"{safe_name}_{passport_no}.jpg")
+            if passports and isinstance(passports, list) and len(passports) > 0:
                 p_item = passports[0]
                 ft = p_item.get("file_token")
-                p_path = os.path.join("downloads/passports", f"{safe_name}_{passport_no}.jpg")
                 if not os.path.exists(p_path) and ft:
                     try:
                         dl_url = f"https://open.larksuite.com/open-apis/drive/v1/medias/{ft}/download"
@@ -1060,8 +1096,12 @@ async def generate_contracts_by_accounting():
                                 img_f.write(r_dl.content)
                     except Exception:
                         pass
-                if os.path.exists(p_path):
-                    extract_and_clean_signature(p_path, sig_path)
+            if os.path.exists(p_path) and not os.path.exists(sig_path):
+                if extract_and_clean_signature(p_path, sig_path):
+                    try:
+                        shutil.copyfile(sig_path, sig_crm_path)
+                    except Exception:
+                        pass
 
             contract_no = f"{idx:03d}"
 
@@ -1108,12 +1148,17 @@ async def generate_contracts_by_accounting():
 
             # 1. Tạo file Word .docx
             build_contract_docx(docx_target_path, contract_data)
-            shutil.copyfile(docx_target_path, os.path.join("output_docx_contracts", docx_filename))
+            for s_dir in sync_docx_dirs:
+                try:
+                    shutil.copyfile(docx_target_path, os.path.join(s_dir, docx_filename))
+                except Exception:
+                    pass
 
             # 2. Tạo file PDF .pdf
             try:
                 build_contract_pdf(pdf_target_path, contract_data)
-                shutil.copyfile(pdf_target_path, os.path.join("output_contracts", pdf_filename))
+                for s_dir in sync_pdf_dirs:
+                    shutil.copyfile(pdf_target_path, os.path.join(s_dir, pdf_filename))
             except Exception as e_pdf:
                 print(f"⚠️ Lỗi tạo PDF cho {name}: {e_pdf}")
 
@@ -1142,7 +1187,6 @@ async def generate_contracts_by_accounting():
     # -------------------------------------------------------------
     # MỤC 6. TẠO FILE EXCEL ĐỐI SOÁT 17 CỘT CHUẨN XÁC 100%
     # -------------------------------------------------------------
-    excel_path = "danh_sach_hop_dong_01_08_den_24_08.xlsx"
     wb = openpyxl.Workbook()
     ws = wb.active if wb.active is not None else wb.create_sheet()
     ws.title = "Danh_Sach_Hop_Dong"
@@ -1150,7 +1194,7 @@ async def generate_contracts_by_accounting():
     # Title
     ws.merge_cells("A1:Q1")
     t_cell = ws["A1"]
-    t_cell.value = "BẢNG TỔNG HỢP ĐỐI SOÁT HỢP ĐỒNG KHÁCH LẺ VÀ ĐẠI LÝ (01/08/2026 - 24/08/2026)"
+    t_cell.value = f"BẢNG TỔNG HỢP ĐỐI SOÁT HỢP ĐỒNG KHÁCH LẺ VÀ ĐẠI LÝ ({start_dt.strftime('%d/%m/%Y')} - {end_dt.strftime('%d/%m/%Y')})"
     t_cell.font = Font(name="Arial", size=13, bold=True, color="FFFFFF")
     t_cell.alignment = Alignment(horizontal="center", vertical="center")
     t_cell.fill = PatternFill(start_color="1F4E79", end_color="1F4E79", fill_type="solid")
@@ -1240,14 +1284,15 @@ async def generate_contracts_by_accounting():
         ws.column_dimensions[col_letter].width = max(max_len + 3, 12)
 
     wb.save(excel_path)
+    try:
+        wb.save(excel_root_path)
+    except Exception:
+        pass
     print(f"📊 Đã tạo file Excel đối soát 17 cột: '{excel_path}'")
 
     # -------------------------------------------------------------
     # MỤC 7. TỰ ĐỘNG PHÁT HIỆN THAY ĐỔI DỮ LIỆU CRM (CHANGE DETECTION)
     # -------------------------------------------------------------
-    snapshot_path = "contract_snapshot.json"
-    changelog_path = "LICH_SU_THAY_DOI_HOP_DONG.md"
-
     prev_snapshot = {}
     if os.path.exists(snapshot_path):
         try:
@@ -1295,7 +1340,7 @@ async def generate_contracts_by_accounting():
     print("📢 BÁO CÁO THAY ĐỔI DỮ LIỆU SO VỚI LẦN TRƯỚC (CHANGE DETECTION)")
     print("="*75)
     if not prev_snapshot:
-        print("ℹ️ Đây là lần khởi tạo snapshot đầu tiên. Đã ghi nhận 114 hồ sơ gốc.")
+        print(f"ℹ️ Đây là lần khởi tạo snapshot đầu tiên. Đã ghi nhận {len(current_snapshot)} hồ sơ.")
     else:
         if not new_contracts and not modified_contracts and not removed_contracts:
             print("✅ Không có thay đổi nào về dữ liệu so với lần tạo trước. Dữ liệu khớp 100%!")
@@ -1319,9 +1364,10 @@ async def generate_contracts_by_accounting():
     # Ghi nhật ký vào file Markdown CHANGELOG
     timestamp_str = datetime.now().strftime("%d/%m/%Y %H:%M:%S")
     log_content = f"\n\n## 🕒 Cập nhật ngày {timestamp_str}\n"
+    log_content += f"- **Kỳ hạch toán**: `{start_date_str} - {end_date_str}`\n"
     log_content += f"- **Tổng số hợp đồng hợp lệ**: {len(processed_data)} (Khách lẻ: {sum(1 for x in processed_data if x['channel_type'] == 'Khách lẻ')} | Đại lý: {sum(1 for x in processed_data if x['channel_type'] == 'Đại lý')})\n"
     if not prev_snapshot:
-        log_content += "- Khởi tạo cơ sở dữ liệu snapshot ban đầu với 114 hợp đồng.\n"
+        log_content += f"- Khởi tạo cơ sở dữ liệu snapshot ban đầu với {len(processed_data)} hợp đồng.\n"
     elif not new_contracts and not modified_contracts and not removed_contracts:
         log_content += "- Dữ liệu CRM không thay đổi so với lần chạy trước.\n"
     else:
@@ -1352,6 +1398,11 @@ async def generate_contracts_by_accounting():
     # Lưu snapshot mới nhất
     with open(snapshot_path, "w", encoding="utf-8") as f_snap:
         json.dump(current_snapshot, f_snap, ensure_ascii=False, indent=2)
+    try:
+        shutil.copyfile(snapshot_path, os.path.join(ROOT_DIR, "contract_snapshot.json"))
+        shutil.copyfile(changelog_path, os.path.join(ROOT_DIR, "LICH_SU_THAY_DOI_HOP_DONG.md"))
+    except Exception:
+        pass
 
     print(f"📝 Đã ghi nhận lịch sử thay đổi vào: '{changelog_path}'")
     print(f"💾 Đã lưu snapshot mới nhất vào: '{snapshot_path}'")
@@ -1359,6 +1410,15 @@ async def generate_contracts_by_accounting():
     return processed_data
 
 
+def main():
+    parser = argparse.ArgumentParser(description="Tạo Hợp đồng & Bảng kê đối soát từ CRM Lark Base")
+    parser.add_argument("--start", default="01/08/2026", help="Ngày bắt đầu (DD/MM/YYYY, mặc định 01/08/2026)")
+    parser.add_argument("--end", default=datetime.now().strftime("%d/%m/%Y"), help="Ngày kết thúc (DD/MM/YYYY, mặc định hôm nay)")
+    args = parser.parse_args()
+    asyncio.run(generate_contracts_by_accounting(args.start, args.end))
+
+
 if __name__ == "__main__":
-    asyncio.run(generate_contracts_by_accounting())
+    main()
+
 

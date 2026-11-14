@@ -8,7 +8,7 @@ Dữ liệu được truy vấn tự động qua Open API của Lark Base (`TABL
 
 ```mermaid
 graph TD
-    A["Tất cả bản ghi trên CRM"] --> B{"1. Accounting Date nằm trong<br>01/08/2026 - 24/08/2026?"}
+    A["Tất cả bản ghi trên CRM"] --> B{"1. Accounting Date nằm trong<br>01/08/2026 - Hiện tại?"}
     B -- Không --> Drop1["Loại bỏ (Hồ sơ cũ/tháng khác)"]
     B -- Có --> C{"2. ĐÃ CÓ EV?<br>(Có Code EV hoặc File EV)"}
     C -- Không có EV --> Drop2["Loại bỏ<br>(Chưa cấp EV / Free Visa thuần)"]
@@ -19,7 +19,7 @@ graph TD
 
 ### 1. Tiêu chí thời gian:
 * Lọc chính xác theo trường `Accounting Date` trong khoảng timestamp:
-  $$\text{Timestamp}(01/08/2026\text{ 00:00:00}) \le \text{Accounting Date} \le \text{Timestamp}(24/08/2026\text{ 23:59:59})$$
+  $$\text{Timestamp}(01/08/2026\text{ 00:00:00}) \le \text{Accounting Date} \le \text{Timestamp}(\text{Hiện tại})$$
 * Không sử dụng `Event Date` làm fallback.
 
 ### 2. Tiêu chí trạng thái cấp thị thực (Đã có EV):
@@ -119,9 +119,9 @@ Bảng chi phí tại **Điều 2.1** của Hợp đồng được quy chuẩn t
 | **Khách lẻ - Multi** | 1 | Christopher Simon Purdie (FB) | 4.549.135đ | 4.549.135đ | 1.325.000đ | 3.224.135đ | 0đ | 0đ | 3.224.135đ |
 | **Khách lẻ - Visa Cam (Single VN)** | 3 | VLADIMIR COKINA (FB) | 4.400.000đ | 4.400.000đ | 662.500đ | 3.737.500đ | 1.290.000đ | 1.000.000đ | 1.447.500đ |
 | **Khách lẻ - Visa Cam (Multi VN)** | 1 | LACEY JASON WILLIAM (Zalo) | 6.000.000đ | 6.000.000đ | 1.325.000đ | 4.675.000đ | 1.290.000đ | 1.000.000đ | 2.385.000đ |
-| **Đại lý - Single** | 62 | DUMAN TOLGAHAN (Bolot) | 2.500.000đ | 2.700.000đ | 662.500đ | 2.037.500đ | 1.250.000đ | 0đ | 787.500đ |
-| **Đại lý - Multi** | 22 | PILETSKII ALEKSANDR (Sergei) | 3.780.000đ | 4.082.400đ | 1.325.000đ | 2.757.400đ | 1.250.000đ | 0đ | 1.507.400đ |
-| **TỔNG CỘNG** | **114** | *(Đã lọc sạch hồ sơ hủy & Free Visa thuần không có EV)* | | | | | | | |
+| **Đại lý - Single** | 68 | DUMAN TOLGAHAN (Bolot) | 2.500.000đ | 2.700.000đ | 662.500đ | 2.037.500đ | 1.250.000đ | 0đ | 787.500đ |
+| **Đại lý - Multi** | 27 | PILETSKII ALEKSANDR (Sergei) | 3.780.000đ | 4.082.400đ | 1.325.000đ | 2.757.400đ | 1.250.000đ | 0đ | 1.507.400đ |
+| **TỔNG CỘNG** | **154** | *(Đã lọc sạch hồ sơ hủy & Free Visa thuần không có EV - Khách lẻ: 59 | Đại lý: 95)* | | | | | | | |
 
 ---
 
@@ -129,7 +129,7 @@ Bảng chi phí tại **Điều 2.1** của Hợp đồng được quy chuẩn t
 
 ### 1. Hệ thống cây thư mục Hợp đồng PDF & DOCX:
 ```text
-output_contracts_01_08_den_24_08/
+output_contracts_01_08_den_06_09/
 ├── PDF/
 │   ├── Khach_Le/
 │   │   ├── Single/
@@ -149,7 +149,7 @@ output_contracts_01_08_den_24_08/
 ```
 
 ### 2. Bảng kê Đối soát 17 cột Excel:
-File kết quả: `danh_sach_hop_dong_01_08_den_24_08.xlsx` gồm 17 cột chi tiết:
+File kết quả: `danh_sach_hop_dong_01_08_den_06_09.xlsx` (và bản sao trong `data/contracts_and_crm/`) gồm 17 cột chi tiết:
 1. `STT` (001, 002, ...)
 2. `Họ và tên Bên A`
 3. `Số Hộ Chiếu`

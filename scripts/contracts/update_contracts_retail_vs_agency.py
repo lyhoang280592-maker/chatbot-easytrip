@@ -9,7 +9,15 @@ from dotenv import load_dotenv
 
 from generate_contracts import num_to_vietnamese_words, num_to_english_words
 
-load_dotenv("/Users/phamtranthuyvy/Projects/chatbot-easytrip/.env")
+CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
+if os.path.basename(os.path.dirname(CURRENT_DIR)) == "chatbot-easytrip":
+    ROOT_DIR = os.path.abspath(os.path.join(CURRENT_DIR, "..", ".."))
+else:
+    ROOT_DIR = os.path.abspath(os.path.join(CURRENT_DIR, ".."))
+
+load_dotenv(os.path.join(ROOT_DIR, ".env"))
+if not os.getenv("LARK_APP_ID"):
+    load_dotenv(os.path.abspath(os.path.join(ROOT_DIR, "..", "chatbot-easytrip", ".env")))
 
 LARK_APP_ID = os.getenv("LARK_APP_ID")
 LARK_APP_SECRET = os.getenv("LARK_APP_SECRET")
@@ -40,7 +48,21 @@ async def fetch_customer_data_mapping():
     start_ts = 1785517200000 # 01/08/2026
     end_ts = 1787158799000   # 19/08/2026
 
-    agency_channels = {"sergei", "bolot", "mr.vong", "iuliia sotckaia", "alex"}
+    agency_channels = {
+        "sergei",
+        "asiamix",
+        "astamix",
+        "arsenii",
+        "arsenni",
+        "bolot",
+        "vong",
+        "mr.vong",
+        "mr vọng",
+        "lotus",
+        "iuliia",
+        "luliia",
+        "sotckaia"
+    }
     
     mapping = {}
     matched = []
