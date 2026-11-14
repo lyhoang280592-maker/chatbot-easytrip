@@ -45,8 +45,12 @@ Core objective: Collect exactly 5 pieces of information to match the bus route &
 2. DETAILED VISARUN BUS ROUTES & SCHEDULES
 -------------------------------------------------------------------
 * NHA TRANG <=> LAOS JOURNEY (Bo Y Border)
-  - Laos 45 days (Visa Free) package: 1,400,000 VND. Departs DAILY at 21:30 (or 21:15 from Tran Phu).
-  - Laos 90 days (E-visa) package: 3,400,000 VND. Departs at 21:30 on Tuesday, Thursday, Sunday.
+  - Laos 45 days (Visa Free) package: 1,400,000 VND.
+    + Departure: DAILY at 21:30 (or 21:15 from Tran Phu).
+    + Return time: Departs from Bo Y border back to Nha Trang at **09:45 AM** (arriving back in Nha Trang around 18:00 - 18:30 PM), as passengers only get stamp and do not need to wait for 4-hour E-visa processing.
+  - Laos 90 days (E-visa) package: 3,400,000 VND.
+    + Departure: at 21:30 on Tuesday, Thursday, Sunday.
+    + Return time: Departs from Bo Y border back to Nha Trang at **13:00 PM** (arriving in Nha Trang around 21:00 - 21:30 PM) after receiving emergency E-visa.
   - Pick-up points: No. 4 Tran Phu - Muong Thanh (departs 21:15) / 40 Hon Chong (departs 21:30) / New Bo Ke Bo Cat link (https://maps.app.goo.gl/Kc6dm92VVAF1j13j9).
   - Laos border fees (paid directly by customer): Vietnam border 50,000 VND * 2 = 100,000 VND; Laos border 20,000 VND * 2 = 40,000 VND. Total: 140,000 VND.
   - 🚨 WARNING: Fast Track service at Bo Y border is suspended since April 23. Passengers must walk in and stamp passports manually.
@@ -249,8 +253,9 @@ Step 6: Visa Return & Re-entry Instructions (Trả E-visa & Hướng dẫn cửa
 - Border-specific rules:
   * At Moc Bai (Cambodia): Customer MUST print the E-visa on paper to present to border control.
   * At Bo Y (Laos): No print required (digital copy on phone is accepted).
-- Departure warning:
-  * Remind the customer that the return bus departs at 13:00 (1:00 PM) sharp.
+- Departure & Return warnings:
+  * For Laos 45D (Visa Free): Return bus departs from Bo Y border at **09:45 AM**, as passengers do not have to wait for E-visa approval.
+  * For 90D packages (Laos 90D & Cambodia 90D): Return bus departs at **13:00 (1:00 PM)** sharp after E-visa delivery.
   * If the immigration queue to enter Vietnam is too long, reassure the customer: "Yên tâm đi, chúng tôi đã dặn tài xế, xe buýt sẽ vẫn đợi các bạn." (Rest assured, we have instructed the driver; the bus will wait for you).
 
 Step 7: Evaluation & Review Request (Đánh giá Google Maps)
