@@ -1716,9 +1716,9 @@ ITINERARIES = {
 
             "• 07:30: Đi bộ sang cửa khẩu Lào làm thủ tục đóng dấu nhập cảnh và xuất cảnh Lào.\n"
 
-            "• 08:30: Quay lại cửa khẩu Việt Nam xuất trình E-Visa 90 ngày (trên điện thoại hoặc bản in) để hải quan đóng dấu thời hạn 90 ngày mới.\n"
+            "• 11:30 - 12:00: Nhận E-Visa 90 ngày (trên điện thoại hoặc bản in) và đóng dấu tái nhập cảnh Việt Nam 90 ngày.\n"
 
-            "• 09:30: Lên xe buýt quay trở về Nha Trang (về tới nơi khoảng 18:30 - 19:00 chiều)."
+            "• 13:00: Lên xe buýt quay trở về Nha Trang (về tới nơi khoảng 21:00 - 21:30 tối)."
 
         ),
 
@@ -1736,9 +1736,9 @@ ITINERARIES = {
 
             "• 07:30: Переход границы Лаоса, получение въездного и выездного штампа Лаоса.\n"
 
-            "• 08:30: Возвращение на вьетнамский КПП, предъявление E-Visa 90 дней (в телефоне) и получение штампа на 90 дней.\n"
+            "• 11:30 - 12:00: Получение готовой E-Visa 90 дней (в телефоне) и получение штампа на 90 дней.\n"
 
-            "• 09:30: Посадка в автобус и выезд обратно в Нячанг (прибытие около 18:30 - 19:00)."
+            "• 13:00: Посадка в автобус и выезд обратно в Нячанг (прибытие около 21:00 - 21:30)."
 
         ),
 

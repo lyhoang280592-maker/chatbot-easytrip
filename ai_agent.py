@@ -174,7 +174,8 @@ CRITICAL OPERATIONS DIRECTIVES (NEVER DEVIATE OR INVENT):
    - The bus to Laos (Bo Y) or Cambodia (Moc Bai) departures are ALWAYS overnight. Departure time from Nha Trang is **21:30** (from 40 Hon Chong) or **21:15** (from No. 4 Tran Phu). We do **NOT** pick up customers in the morning or at 5:00 AM.
    - The bus arrives at the Bo Y or Moc Bai border around **06:00 - 06:30 AM** the next morning.
    - **Return Bus Departure Times**:
-     * **Nha Trang ⇄ Bo Y (Laos) Route (BOTH 45-day Visa Free and 90-day E-visa)**: The return bus departs from the Bo Y border back to Nha Trang at **09:30 AM** (arriving back in Nha Trang around **18:30 - 19:00**). At Bo Y, passengers show E-visa on phone at 08:30 AM, get stamped, and board at 09:30 AM.
+     * **Nha Trang ⇄ Bo Y (Laos) Route (45-day Visa Free ONLY)**: The return bus departs from the Bo Y border back to Nha Trang at **09:30 AM** (arriving back in Nha Trang around **18:30**), as passengers only need exit/entry stamps without waiting for E-visa approval.
+     * **Nha Trang ⇄ Bo Y (Laos) Route (90-day E-visa)**: The return bus departs at **13:00 PM** (arriving back in Nha Trang around **21:00 - 21:30**) after receiving the emergency E-visa at 11:30 - 12:00.
      * **Nha Trang ⇄ Moc Bai (Cambodia) Route (90-day E-visa)**: The return bus departs at **13:00 PM** (arriving back in Nha Trang around **21:00 - 21:30**) after receiving and printing the emergency E-visa.
 2. **No Border Guides**:
    - We do **NOT** have guides at the border. Customers must go through the exit/entry gates themselves. The driver will only help collect passports for the Bo Y (Laos) route, but for Cambodia (Moc Bai), the passengers must do it themselves.

@@ -184,8 +184,8 @@ AI Chatbot phải phản hồi **100% bằng ngôn ngữ bản xứ của khách
    * Sau khi qua cửa khẩu Việt Nam sang Campuchia lúc 07:30 - 08:00 sáng, khách **bắt buộc phải chụp ảnh con dấu xuất cảnh gửi cho EasyTrip trước 08:00 sáng**.
    * EasyTrip xử lý E-visa khẩn 4 tiếng và gửi trả E-visa qua tin nhắn/email cho khách từ **11:30 - 12:00 trưa**.
 3. **Giờ xe buýt quay về**:
-   * **Tuyến Cửa Khẩu Bờ Y - Lào (CẢ 45 NGÀY VÀ 90 NGÀY E-VISA)**: Xe đón khách quay về lúc **09:30 SÁNG** (thủ tục hoàn tất trước 09:00, nhận dấu 90 ngày trên điện thoại lúc 08:30; xe về tới Nha Trang khoảng 18:30 - 19:00 chiều).
-   * **Tuyến Cửa Khẩu Mộc Bài - Campuchia (90 NGÀY E-VISA)**: Xe đón khách quay về lúc **13:00 (1:00 PM)** cùng ngày sau khi nhận E-visa và in giấy (về tới Nha Trang khoảng 21:00 - 21:30 tối).
+   * **Tuyến 45 Ngày Miễn Visa (Bờ Y - Lào)**: Xe đón khách quay về lúc **09:30 SÁNG** (do khách chỉ đóng dấu xuất/nhập cảnh miễn visa, xong trước 09:00; xe về tới Nha Trang sớm khoảng 18:30 chiều).
+   * **Tuyến 90 Ngày E-Visa (CẢ Bờ Y - Lào và Mộc Bài - Campuchia)**: Xe đón khách quay về lúc **13:00 (1:00 PM)** cùng ngày (sau khi khách nhận E-visa khẩn lúc 11:30 - 12:00 và đóng dấu nhập cảnh; xe về tới Nha Trang khoảng 21:00 - 21:30 tối).
 
 ---
 
