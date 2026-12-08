@@ -121,14 +121,46 @@ latest_seat_maps = {}
 scheme_history = {}  
 recent_scheme_requests = {}  
 
-# Load topic map from file if exists
+def is_allowed_bus_group(chat_id: str, thread_id: Optional[int] = None) -> bool:
+    """
+    Chỉ cho phép luồng nhận sơ đồ / điều hành xe buýt hoạt động trong đúng nhóm BUS_GROUP_CHAT_ID.
+    Tuyệt đối chặn nhóm nội bộ/tài chính (ADMIN_GROUP_CHAT_ID như Easy Trip & Visa Operation,
+    topic Thu/Chi/Marketing...) và mọi group lạ khác.
+    """
+    bus_gid = str(BUS_GROUP_CHAT_ID or "").strip()
+    admin_gid = str(ADMIN_GROUP_CHAT_ID or "").strip()
+    admin_tid = str(ADMIN_GROUP_TOPIC_ID or "").strip()
+    cid = str(chat_id or "").strip()
+
+    if not bus_gid or cid != bus_gid:
+        return False
+    if admin_gid and cid == admin_gid:
+        return False
+    if admin_tid and thread_id is not None and str(thread_id) == admin_tid:
+        return False
+    return True
+
+
+# Load topic map from file if exists (tự động dọn sạch topic tài chính bị lưu nhầm nếu có)
 TOPIC_MAP_FILE = "topic_map.json"
 try:
     import os
     if os.path.exists(TOPIC_MAP_FILE):
         with open(TOPIC_MAP_FILE, "r") as f:
-            date_to_topic_id_map = json.load(f)
-        print(f"Loaded topic map: {date_to_topic_id_map}")
+            loaded_map = json.load(f)
+        admin_tid_str = str(ADMIN_GROUP_TOPIC_ID or "").strip()
+        if isinstance(loaded_map, dict):
+            cleaned_map = {
+                k: v for k, v in loaded_map.items()
+                if not (admin_tid_str and str(v) == admin_tid_str)
+            }
+            date_to_topic_id_map = cleaned_map
+            if len(cleaned_map) != len(loaded_map):
+                with open(TOPIC_MAP_FILE, "w") as f:
+                    json.dump(date_to_topic_id_map, f)
+                print(f"🧹 Đã dọn topic nội bộ khỏi topic_map.json: {date_to_topic_id_map}")
+            else:
+                print(f"Loaded topic map: {date_to_topic_id_map}")
 except Exception as e:
     print("Lỗi load topic_map.json:", e)
 
@@ -1779,12 +1811,21 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
         memory_store[f"{session_id}_business_connection_id"] = getattr(update.edited_business_message, "business_connection_id", None)
 
     try:
-        # ----- ADMIN COMMANDS (Reply to message) -----
-        if (chat_id == ADMIN_TELEGRAM_ID or update.effective_chat.type in ["group", "supergroup"]) and message.reply_to_message:
+        eff_msg = getattr(update, "effective_message", None)
+        thread_id = getattr(eff_msg, "message_thread_id", None) if eff_msg else None
+
+        # ----- ADMIN COMMANDS (Reply to message — chỉ trong đúng nhóm xe hoặc chat riêng Admin) -----
+        if (chat_id == str(ADMIN_TELEGRAM_ID) or is_allowed_bus_group(chat_id, thread_id)) and message.reply_to_message:
             cmd_text = text.lower().strip()
             reply_text = message.reply_to_message.text or ""
+            is_scheme_reply = (
+                "#sid:" in reply_text
+                or "scheme" in reply_text.lower()
+                or "sơ đồ" in reply_text.lower()
+                or bool(getattr(message.reply_to_message.from_user, "is_bot", False))
+            )
             
-            if "full" in cmd_text or "hết chỗ" in cmd_text:
+            if is_scheme_reply and ("full" in cmd_text or "hết chỗ" in cmd_text):
                 target_session_id = None
                 sid_match = re.search(r"#sid:([\w\d_]+)", reply_text)
                 if sid_match: target_session_id = sid_match.group(1)
@@ -1876,11 +1917,11 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 await message.reply_text(f"Đã xử lý thanh toán cho {customer_name}")
             return
 
-        # ----- BUS GROUP HANDLER (Hỗ trợ cả nhóm chính và nhóm TESTBOT) -----
+        # ----- BUS GROUP HANDLER (Chỉ chạy trong đúng BUS_GROUP_CHAT_ID, bỏ qua hoàn toàn các group/topic khác) -----
         if update.effective_chat.type in ["group", "supergroup"]:
+            if not is_allowed_bus_group(chat_id, thread_id):
+                return
             memory_store["LAST_ACTIVE_GROUP_ID"] = chat_id
-            eff_msg = update.effective_message
-            thread_id = eff_msg.message_thread_id if eff_msg else None
             
             # 1. HỖ TRỢ LỆNH /link <ngày> <loại hình>
             if text.startswith("/link"):
@@ -2126,18 +2167,21 @@ async def handle_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
         memory_store[f"{session_id}_business_connection_id"] = update.business_message.business_connection_id
 
     try:
-        # ----- LUỒNG ĐỐI TÁC / ADMIN: GỬI SƠ ĐỒ GHẾ VÀO TOPIC HOẶC NHÓM (BAO GỒM TESTBOT) -----
-        is_group_or_admin = (
-            update.effective_chat.type in ["group", "supergroup"] 
-            or chat_id in [str(BUS_GROUP_CHAT_ID), str(ADMIN_GROUP_CHAT_ID), str(ADMIN_TELEGRAM_ID)]
-            or not BUS_GROUP_CHAT_ID
-        )
-        
-        if is_group_or_admin:
+        # ----- LUỒNG ĐỐI TÁC / ADMIN: CHỈ NHẬN SƠ ĐỒ GHẾ TỪ ĐÚNG BUS_GROUP_CHAT_ID (HOẶC CHAT RIÊNG ADMIN) -----
+        eff_msg = getattr(update, "effective_message", None)
+        thread_id = getattr(eff_msg, "message_thread_id", None) if eff_msg else None
+
+        if update.effective_chat.type in ["group", "supergroup"]:
+            # Tuyệt đối KHÔNG đọc/phản hồi ảnh trong nhóm vận hành/tài chính (Thu, Chi, Marketing...) hay bất kỳ group lạ nào
+            if not is_allowed_bus_group(chat_id, thread_id):
+                return
+            is_bus_seatmap_source = True
+        else:
+            is_bus_seatmap_source = bool(ADMIN_TELEGRAM_ID and chat_id == str(ADMIN_TELEGRAM_ID))
+
+        if is_bus_seatmap_source:
             if update.effective_chat.type in ["group", "supergroup"]:
                 memory_store["LAST_ACTIVE_GROUP_ID"] = chat_id
-            eff_msg = update.effective_message
-            thread_id = eff_msg.message_thread_id if eff_msg else None
             
             ngay = None
             service = "45D"  # Mặc định
@@ -2177,8 +2221,8 @@ async def handle_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
                             service = p_serv
                             explicit_service = True
                         
-            # 3. Thử tìm từ topic id hiện tại
-            if not ngay and thread_id is not None:
+            # 3. Thử tìm từ topic id hiện tại (chỉ trong đúng BUS_GROUP_CHAT_ID)
+            if not ngay and thread_id is not None and update.effective_chat.type in ["group", "supergroup"]:
                 bot_instance = context.bot if context else tg_app.bot
                 linked_key = await get_or_register_topic_key(bot_instance, thread_id)
                 if linked_key:
@@ -2196,7 +2240,7 @@ async def handle_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
                     service = latest_req.get("service", "45D")
                     print(f"📌 Nhận diện sơ đồ từ recent_scheme_requests: {ngay} ({service})")
                     
-            # 5. Thử tìm từ khách hàng đang chờ sơ đồ trong memory_store (kể cả khi khách chỉ mới cung cấp ngày hết hạn visa)
+            # 5. Thử tìm từ khách hàng đang chờ sơ đồ có ngày đi rõ ràng trong memory_store
             if not ngay:
                 for k_sess, d_obj in reversed(list(memory_store.items())):
                     if k_sess.endswith("_data") and not getattr(d_obj, "ghe_chon", None):
@@ -2208,18 +2252,9 @@ async def handle_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
                             print(f"📌 Nhận diện sơ đồ từ khách hàng đang đợi {k_sess}: {ngay} ({service})")
                             break
 
-            # 6. Fallback cuối cùng: tìm bất kỳ khách nào có ngày đi hoặc dùng ngày hiện tại để KHÔNG BAO GIỜ bỏ sót ảnh sơ đồ trong nhóm TESTBOT
+            # KHÔNG tự đoán ngày mặc định hôm nay nếu không xác định được ngữ cảnh ngày đi
             if not ngay:
-                for k_sess, d_obj in reversed(list(memory_store.items())):
-                    if k_sess.endswith("_data"):
-                        c_ngay = normalize_date(getattr(d_obj, "ngay_khoi_hanh", "") or getattr(d_obj, "ngay_het_han_visa", ""))
-                        if c_ngay:
-                            ngay = c_ngay
-                            cust_hist = " ".join([m.get("content", "") for m in memory_store.get(k_sess.replace("_data", ""), []) if isinstance(m, dict)])
-                            service = get_customer_service_type(d_obj, history_text=cust_hist) or "45D"
-                            break
-                if not ngay:
-                    ngay = datetime.now().strftime("%d/%m")
+                return
 
             if ngay:
                 os.makedirs("static", exist_ok=True)
@@ -2228,9 +2263,24 @@ async def handle_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
                     return
                 photo_file = await media_obj.get_file()
                 
-                # Lưu dưới định dạng chuẩn có hậu tố _service (ví dụ: map_13_09_90D.jpg)
+                # Tải về file tạm trước để xác thực xem ảnh có ĐÚNG là sơ đồ ghế xe buýt hay không
+                tmp_check_path = f"static/_tmp_seatmap_check_{getattr(message, 'message_id', int(time.time()))}.jpg"
+                await photo_file.download_to_drive(tmp_check_path)
+                seat_analysis = analyze_seat_map_image(tmp_check_path)
+                if not seat_analysis.get("is_seat_map"):
+                    try:
+                        os.remove(tmp_check_path)
+                    except Exception:
+                        pass
+                    return
+
+                # Đã xác thực đúng là sơ đồ xe buýt -> lưu chính thức
                 local_path = f"static/map_{ngay.replace('/', '_')}_{service}.jpg"
-                await photo_file.download_to_drive(local_path)
+                try:
+                    import shutil
+                    shutil.move(tmp_check_path, local_path)
+                except Exception:
+                    await photo_file.download_to_drive(local_path)
                 
                 # Lưu thêm bản fallback không có service
                 local_path_fallback = f"static/map_{ngay.replace('/', '_')}.jpg"
@@ -2240,8 +2290,6 @@ async def handle_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 except Exception:
                     pass
                 
-                # Phân tích tự động các ghế đã đánh dấu màu vàng (booked) và ghế trắng (available)
-                seat_analysis = analyze_seat_map_image(local_path)
                 booked_seats = seat_analysis.get("booked_seats", [])
                 avail_seats = seat_analysis.get("available_seats", [])
                 lower_avail = seat_analysis.get("lower_available", [])
@@ -2260,7 +2308,7 @@ async def handle_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 latest_seat_maps[ngay] = map_data  # Fallback
                 latest_seat_maps["latest"] = map_data
                 
-                if thread_id is not None:
+                if thread_id is not None and is_allowed_bus_group(chat_id, thread_id):
                     date_to_topic_id_map[f"{ngay}_{service}"] = thread_id
                     date_to_topic_id_map[ngay] = thread_id
                     try:
@@ -2274,6 +2322,17 @@ async def handle_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 
                 booked_str = ", ".join(booked_seats) if booked_seats else "Chưa có ghế bị đánh dấu"
                 avail_str = ", ".join(avail_seats) if avail_seats else "Hết ghế"
+
+                # Nếu chế độ Auto-Reply đang tắt -> chỉ lưu nội bộ, KHÔNG tự gửi sơ đồ cho khách hàng
+                if not is_auto_reply_enabled():
+                    await message.reply_text(
+                        f"✅ Đã lưu sơ đồ ngày {ngay} ({service}) vào bộ nhớ!\n"
+                        f"🟨 Ghế đã đặt: {booked_str}\n"
+                        f"⬜ Ghế còn trống: {avail_str}\n"
+                        f"⏸️ Chế độ Auto-Reply đang tắt — không tự động gửi cho khách."
+                    )
+                    return
+
                 await message.reply_text(
                     f"✅ Đã nhận & phân tích sơ đồ ngày {ngay} ({service})!\n"
                     f"🟨 Ghế đã có người ngồi (đánh dấu vàng): {booked_str}\n"

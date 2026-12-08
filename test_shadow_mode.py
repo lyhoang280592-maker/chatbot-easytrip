@@ -100,6 +100,55 @@ class TestShadowModeAllChannels(unittest.TestCase):
             ("888", "Zalo", "staff", "Anh gửi ảnh hộ chiếu giúp em nhé", "zalo_888"),
         ])
 
+    def test_group_seatmap_isolation_blocks_ops_and_thu_topic(self):
+        orig_bus = tr.BUS_GROUP_CHAT_ID
+        orig_admin = tr.ADMIN_GROUP_CHAT_ID
+        orig_admin_tid = tr.ADMIN_GROUP_TOPIC_ID
+        try:
+            tr.BUS_GROUP_CHAT_ID = "-1002646043809"
+            tr.ADMIN_GROUP_CHAT_ID = "-1003887071472"
+            tr.ADMIN_GROUP_TOPIC_ID = "3315"
+
+            # Nhóm vận hành/tài chính (Easy Trip & Visa Operation - Thu 3315, Marketing 6) -> PHẢI CHẶN
+            self.assertFalse(tr.is_allowed_bus_group("-1003887071472", 3315))
+            self.assertFalse(tr.is_allowed_bus_group("-1003887071472", 6))
+            # Nhóm lạ -> PHẢI CHẶN
+            self.assertFalse(tr.is_allowed_bus_group("-1009999999999", 1))
+            # Đúng nhóm xe buýt -> CHO PHÉP
+            self.assertTrue(tr.is_allowed_bus_group("-1002646043809", 123))
+
+            # Gửi ảnh bill vào topic Thu (-1003887071472 / 3315) -> bot im lặng tuyệt đối
+            reply_mock = AsyncMock()
+            get_file_mock = AsyncMock()
+            fake_photo = types.SimpleNamespace(file_id="bill_123", get_file=get_file_mock)
+            fake_chat = types.SimpleNamespace(id=-1003887071472, type="supergroup")
+            fake_msg = types.SimpleNamespace(
+                message_id=999,
+                chat=fake_chat,
+                message_thread_id=3315,
+                photo=[fake_photo],
+                document=None,
+                caption="",
+                reply_to_message=None,
+                reply_text=reply_mock,
+            )
+            fake_update = types.SimpleNamespace(
+                effective_chat=fake_chat,
+                effective_message=fake_msg,
+                message=fake_msg,
+                business_message=None,
+            )
+
+            tr.latest_seat_maps.clear()
+            asyncio.run(tr.handle_photo(fake_update, None))
+            reply_mock.assert_not_called()
+            get_file_mock.assert_not_called()
+            self.assertEqual(tr.latest_seat_maps, {})
+        finally:
+            tr.BUS_GROUP_CHAT_ID = orig_bus
+            tr.ADMIN_GROUP_CHAT_ID = orig_admin
+            tr.ADMIN_GROUP_TOPIC_ID = orig_admin_tid
+
 
 if __name__ == "__main__":
     unittest.main()
