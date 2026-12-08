@@ -2198,6 +2198,213 @@ async def preview_visa_reminders_api():
     return {"total": len(preview_list), "customers": preview_list}
 
 
+@app.get("/api/internal/crm-analytics")
+async def internal_crm_analytics(request: Request):
+    """
+    API nội bộ cho pnl-dashboard (Render) đọc dữ liệu SLA (< 5 phút) & Tín hiệu chat 2 chiều
+    trực tiếp từ easytrip_chat.db trên máy chủ chatbot-easytrip.
+    """
+    expected_key = os.getenv("INTERNAL_SYNC_KEY", "easytrip-crm-sync-2026").strip()
+    provided_key = (request.query_params.get("key") or request.headers.get("X-Internal-Key") or "").strip()
+    if expected_key and provided_key != expected_key:
+        raise HTTPException(status_code=403, detail="Invalid internal sync key")
+
+    import sqlite3
+    import statistics
+    from collections import Counter, defaultdict
+
+    db_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "easytrip_chat.db")
+    if not os.path.exists(db_path):
+        return {"ok": False, "available": False, "message": "easytrip_chat.db not found on chatbot server"}
+
+    target_sec = int(os.getenv("CRM_SLA_TARGET_SECONDS", "300"))
+    cust_roles = {"user", "customer", "client"}
+    reply_roles = {"assistant", "bot", "staff", "admin", "agent", "sale", "cskh"}
+    topic_rules = [
+        ("price_compare", "Giá & So sánh gói", ("giá", "price", "cost", "сколько", "цена", "얼마", "가격", "bao nhiêu", "discount")),
+        ("urgent_evisa", "E-Visa khẩn (1h–4h)", ("urgent", "khẩn", "gấp", "4h", "1h", "same day", "срочно", "긴급", "fast")),
+        ("border_route", "Tuyến cửa khẩu (Bờ Y / Mộc Bài / Lao Bảo)", ("bờ y", "bo y", "mộc bài", "moc bai", "lao bảo", "lao bao", "cambodia", "laos", "камбодж", "лаос")),
+        ("overstay_policy", "Hạn Visa / Overstay / Hộ chiếu", ("overstay", "hết hạn", "expire", "passport", "hộ chiếu", "паспорт", "만료", "45d", "90d")),
+        ("bus_seat_family", "Xe buýt / Ghế / Trẻ em", ("ghế", "seat", "bus", "xe", "место", "автобус", "trẻ em", "baby", "kid", "child")),
+        ("fast_track", "VIP Airport Fast Track", ("fast track", "fasttrack", "airport", "sân bay", "аэропорт", "공항")),
+    ]
+
+    def _parse_ts(ts_s):
+        s = str(ts_s or "").strip().replace("T", " ").split(".")[0].rstrip("Z")
+        try:
+            return datetime.strptime(s, "%Y-%m-%d %H:%M:%S")
+        except Exception:
+            return None
+
+    def _norm_plat(p):
+        pl = (p or "").strip().lower()
+        if "tele" in pl: return "Telegram"
+        if "face" in pl or pl == "fb": return "Facebook"
+        if "zalo" in pl: return "Zalo"
+        if "web" in pl: return "Website"
+        if "whats" in pl or pl == "wa": return "WhatsApp"
+        return (p or "Khác").strip().title()
+
+    def _fmt_dur(sec):
+        if sec is None: return "-"
+        s_int = max(0, int(round(sec)))
+        if s_int < 60: return f"{s_int}s"
+        m, r = divmod(s_int, 60)
+        if m < 60: return f"{m}p {r}s" if r else f"{m}p"
+        h, rm = divmod(m, 60)
+        return f"{h}g {rm}p"
+
+    con = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True, timeout=5)
+    try:
+        cur = con.cursor()
+        total_customers = cur.execute("SELECT COUNT(*) FROM customers").fetchone()[0]
+        cust_map = {
+            cid: {"full_name": fn or "", "nationality": nat or "", "lang": lg or "en"}
+            for cid, fn, nat, lg in cur.execute("SELECT customer_id, full_name, nationality, preferred_lang FROM customers").fetchall()
+        }
+        lang_rows = cur.execute(
+            "SELECT COALESCE(NULLIF(LOWER(preferred_lang), ''), 'en') AS lg, COUNT(*) "
+            "FROM customers GROUP BY lg ORDER BY COUNT(*) DESC LIMIT 6"
+        ).fetchall()
+        rows = cur.execute(
+            "SELECT message_id, customer_id, session_id, platform, role, content, created_at "
+            "FROM chat_messages ORDER BY session_id ASC, created_at ASC, message_id ASC"
+        ).fetchall()
+        recent_rows = cur.execute(
+            "SELECT session_id, platform, role, content, created_at "
+            "FROM chat_messages ORDER BY message_id DESC LIMIT 400"
+        ).fetchall()
+    finally:
+        con.close()
+
+    # 1. Tính SLA
+    sessions = defaultdict(list)
+    total_messages = 0
+    for mid, cid, sid, plat, role, content, cat in rows:
+        if sid and ("test_user" in sid.lower() or sid.endswith("_999999")):
+            continue
+        total_messages += 1
+        sessions[sid].append({
+            "customer_id": cid, "platform": _norm_plat(plat),
+            "role": (role or "").strip().lower(), "content": (content or "").strip(),
+            "ts": _parse_ts(cat), "ts_str": str(cat or ""),
+        })
+
+    all_secs, slow_responses, unanswered_recent = [], [], []
+    sla_pass_count = 0
+    plat_stats = defaultdict(lambda: {"sessions": 0, "messages": 0, "measured_replies": 0, "sla_pass": 0, "response_secs": [], "unanswered": 0})
+
+    for sid, msgs in sessions.items():
+        if not msgs: continue
+        plat = msgs[-1]["platform"]
+        ps = plat_stats[plat]
+        ps["sessions"] += 1
+        ps["messages"] += len(msgs)
+        pending_u, last_r = None, None
+        for m in msgs:
+            if m["role"] in cust_roles:
+                if pending_u is None: pending_u = m
+                last_r = "user"
+            elif m["role"] in reply_roles:
+                if pending_u is not None and pending_u["ts"] and m["ts"]:
+                    diff = (m["ts"] - pending_u["ts"]).total_seconds()
+                    if 0 <= diff <= 86400:
+                        all_secs.append(diff)
+                        ps["measured_replies"] += 1
+                        ps["response_secs"].append(diff)
+                        if diff <= target_sec:
+                            sla_pass_count += 1
+                            ps["sla_pass"] += 1
+                        else:
+                            ci = cust_map.get(pending_u["customer_id"], {})
+                            slow_responses.append({
+                                "session_id": sid, "customer_name": ci.get("full_name") or sid,
+                                "nationality": ci.get("nationality") or "", "platform": plat,
+                                "asked_at": pending_u["ts_str"][:19], "replied_at": m["ts_str"][:19],
+                                "response_sec": int(round(diff)), "response_str": _fmt_dur(diff),
+                                "preview": pending_u["content"][:80],
+                            })
+                pending_u = None
+                last_r = "reply"
+        if last_r == "user" and pending_u is not None:
+            ps["unanswered"] += 1
+            ci = cust_map.get(pending_u["customer_id"], {})
+            unanswered_recent.append({
+                "session_id": sid, "customer_name": ci.get("full_name") or sid,
+                "nationality": ci.get("nationality") or "", "platform": plat,
+                "last_message_at": pending_u["ts_str"][:19], "preview": pending_u["content"][:80],
+            })
+
+    measured = len(all_secs)
+    sla_pct = round((sla_pass_count / measured) * 100, 1) if measured > 0 else None
+    med_sec = round(statistics.median(all_secs), 1) if measured > 0 else None
+    avg_sec = round(sum(all_secs) / measured, 1) if measured > 0 else None
+
+    by_platform = []
+    for pn, st in sorted(plat_stats.items(), key=lambda kv: (-kv[1]["sessions"], kv[0])):
+        cnt = st["measured_replies"]
+        by_platform.append({
+            "platform": pn, "sessions": st["sessions"], "messages": st["messages"],
+            "measured_replies": cnt, "sla_pass_count": st["sla_pass"],
+            "sla_pass_pct": round((st["sla_pass"] / cnt) * 100, 1) if cnt > 0 else None,
+            "median_response_sec": round(statistics.median(st["response_secs"]), 1) if cnt > 0 else None,
+            "median_response_str": _fmt_dur(statistics.median(st["response_secs"]) if cnt > 0 else None),
+            "unanswered_sessions": st["unanswered"],
+        })
+
+    slow_responses.sort(key=lambda x: (-x["response_sec"], x["asked_at"]))
+    unanswered_recent.sort(key=lambda x: x["last_message_at"], reverse=True)
+
+    sla_obj = {
+        "available": True, "source": "remote_chatbot_api",
+        "sla_target_minutes": round(target_sec / 60, 1),
+        "summary": {
+            "total_customers": total_customers, "total_messages": total_messages,
+            "total_sessions": len(sessions), "measured_replies": measured,
+            "sla_pass_count": sla_pass_count, "sla_pass_pct": sla_pct,
+            "median_response_sec": med_sec, "median_response_str": _fmt_dur(med_sec),
+            "avg_response_sec": avg_sec, "avg_response_str": _fmt_dur(avg_sec),
+            "unanswered_sessions": len(unanswered_recent),
+        },
+        "by_platform": by_platform,
+        "slow_responses": slow_responses[:15],
+        "unanswered_recent": unanswered_recent[:15],
+    }
+
+    # 2. Tín hiệu hội thoại 2 chiều cho Marketing Radar
+    topic_counts = Counter()
+    topic_labels = {c: l for c, l, _ in topic_rules}
+    u_msgs, s_msgs, recent_qs = 0, 0, []
+    for sid, plat, role, content, cat in recent_rows:
+        if sid and ("test_user" in sid.lower() or sid.endswith("_999999")):
+            continue
+        rl, txt = (role or "").strip().lower(), (content or "").strip()
+        if not txt: continue
+        if rl in cust_roles:
+            u_msgs += 1
+            tl = txt.lower()
+            matched = []
+            for c, _, kws in topic_rules:
+                if any(k in tl for k in kws):
+                    topic_counts[c] += 1
+                    matched.append(topic_labels[c])
+            if len(recent_qs) < 12 and len(txt) >= 8:
+                recent_qs.append({"platform": _norm_plat(plat), "created_at": str(cat or "")[:16], "text": txt[:140], "topics": matched[:2]})
+        elif rl in reply_roles:
+            s_msgs += 1
+
+    chat_signals = {
+        "available": True, "source": "remote_chatbot_api",
+        "sla_summary": sla_obj["summary"],
+        "by_platform": by_platform,
+        "topics": [{"code": c, "label": topic_labels[c], "count": n} for c, n in topic_counts.most_common()],
+        "languages": [{"lang": lg.upper(), "customers": n} for lg, n in lang_rows],
+        "recent_customer_questions": recent_qs,
+        "two_way_stats": {"user_msgs": u_msgs, "staff_msgs": s_msgs},
+    }
+    return {"ok": True, "available": True, "sla": sla_obj, "chat_signals": chat_signals}
+
+
 app.include_router(telegram_router)
 
 if __name__ == "__main__":
