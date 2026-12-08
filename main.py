@@ -616,6 +616,38 @@ def reset_session_if_expired(session_id: str) -> bool:
     return True
 
 
+SHADOW_CAPTURE_ALWAYS_ON = True
+
+
+def record_omnichannel_staff_reply(platform: str, user_id: str, text: str, session_id: str):
+    """
+    Ghi nhận tin nhắn chiều nhân viên trả lời thủ công (Meta is_echo / Zalo oa_send_*)
+    vào SQLite CRM (easytrip_chat.db) với role='staff' để tra cứu, đối soát & đo SLA < 5 phút.
+    """
+    clean_text = (text or "").strip()
+    if not user_id or not clean_text:
+        return
+    # Chống ghi trùng nếu bot vừa gửi đúng nội dung này ngay trước đó
+    hist = memory_store.get(session_id)
+    if isinstance(hist, list) and hist:
+        last_m = hist[-1]
+        if isinstance(last_m, dict) and last_m.get("role") == "assistant" and (last_m.get("content") or "").strip() == clean_text:
+            return
+    cust_id = None
+    try:
+        cust = customer_memory.get_or_create_customer(platform.lower(), str(user_id))
+        cust_id = cust.get("customer_id") if isinstance(cust, dict) else None
+    except Exception as e_cust:
+        print(f"⚠️ [ShadowMode/{platform}] Không tìm/tạo được customer {user_id}: {e_cust}")
+    log_message(str(user_id), platform, "staff", clean_text, customer_id=cust_id, session_id=session_id)
+    if session_id not in memory_store or not isinstance(memory_store.get(session_id), list):
+        memory_store[session_id] = []
+    memory_store[session_id].append({"role": "assistant", "content": clean_text})
+    if len(memory_store[session_id]) > 40:
+        memory_store[session_id] = memory_store[session_id][-40:]
+    print(f"📝 [ShadowMode/{platform}] Đã ghi nhận tin nhắn NHÂN VIÊN gửi cho {user_id}")
+
+
 async def process_omnichannel_logic(user_id, platform, user_text, session_id, agent="Direct", customer_name: Optional[str] = None):
     # 1. Truy xuất hoặc tạo mới hồ sơ khách hàng từ SQLite
     cust_profile = customer_memory.get_or_create_customer(platform.lower(), str(user_id), full_name=customer_name)
@@ -646,11 +678,12 @@ async def process_omnichannel_logic(user_id, platform, user_text, session_id, ag
     elif not existing_name:
         memory_store[f"{session_id}_name"] = f"Khách {platform} ({str(user_id)[:6]})"
 
-    # Kiểm tra chế độ Bot (Ưu tiên chế độ riêng của phiên, nếu chưa đặt thì lấy chế độ toàn hệ thống)
-    global_mode = memory_store.get("GLOBAL_BOT_MODE", os.getenv("DEFAULT_BOT_MODE", "auto"))
+    # Luồng SHADOW_CAPTURE luôn đã ghi nhận tin nhắn khách ở dòng log_message phía trên.
+    # Luồng điều khiển Bot (auto | copilot | off | manual) chạy độc lập theo GLOBAL_BOT_MODE / session_mode.
+    global_mode = memory_store.get("GLOBAL_BOT_MODE", os.getenv("DEFAULT_BOT_MODE", "off"))
     session_mode = memory_store.get(f"{session_id}_mode")
     mode = session_mode if session_mode is not None else global_mode
-    if mode in ["manual", "off"]:
+    if mode in ["manual", "off", "shadow"]:
         # Chế độ thủ công hoàn toàn / tắt bot, không tự động trả lời
         print(f"⏸️ [Bot Paused/Manual] Bỏ qua tự động trả lời cho {session_id} (Mode: {mode})")
         await notify_admin_incoming_message(
@@ -1145,6 +1178,22 @@ async def zalo_webhook(request: Request, background_tasks: BackgroundTasks):
                 else:
                     text = f"[{event_name}]"
             background_tasks.add_task(handle_zalo_flow, u_id, text)
+        elif event_name.startswith("oa_send_"):
+            # Nhân viên trả lời thủ công trên Zalo OA -> ghi log chiều 'staff' để đối soát & đo SLA < 5 phút
+            u_id = data.get("recipient", {}).get("id")
+            msg_obj = data.get("message", {})
+            text = msg_obj.get("text", "")
+            if not text:
+                if event_name == "oa_send_image":
+                    text = "[Nhân viên gửi hình ảnh]"
+                elif event_name == "oa_send_file":
+                    text = "[Nhân viên gửi tệp đính kèm]"
+                elif event_name == "oa_send_sticker":
+                    text = "[Nhân viên gửi sticker]"
+                else:
+                    text = f"[{event_name}]"
+            if u_id:
+                background_tasks.add_task(record_omnichannel_staff_reply, "Zalo", str(u_id), text, f"zalo_{u_id}")
     except Exception as e:
         print(f"❌ Zalo Webhook Error: {e}")
     return Response(status_code=200)
@@ -1297,6 +1346,22 @@ async def facebook_webhook(request: Request, background_tasks: BackgroundTasks):
                 for event in entry.get("messaging", []):
                     if "message" in event:
                         if event["message"].get("is_echo"):
+                            # Nhân viên trả lời thủ công từ Meta Business Suite / Page Inbox -> ghi log chiều 'staff'
+                            cust_uid = event.get("recipient", {}).get("id")
+                            echo_text = event["message"].get("text")
+                            if not echo_text:
+                                attachments = event["message"].get("attachments", [])
+                                att_type = attachments[0].get("type", "tệp") if attachments else "tệp/hình ảnh"
+                                echo_text = f"[Nhân viên gửi {att_type}]"
+                            if cust_uid:
+                                plat_name = "Instagram" if obj == "instagram" else "Facebook"
+                                background_tasks.add_task(
+                                    record_omnichannel_staff_reply,
+                                    plat_name,
+                                    str(cust_uid),
+                                    echo_text,
+                                    f"fb_{cust_uid}",
+                                )
                             continue
                         u_id = event["sender"]["id"]
                         text = event["message"].get("text")
@@ -1649,12 +1714,13 @@ async def root_index_redirect():
 @app.get("/api/system/bot-mode")
 async def get_system_bot_mode():
     """Lấy trạng thái hoạt động của Bot toàn hệ thống"""
-    global_mode = memory_store.get("GLOBAL_BOT_MODE", os.getenv("DEFAULT_BOT_MODE", "auto"))
+    global_mode = memory_store.get("GLOBAL_BOT_MODE", os.getenv("DEFAULT_BOT_MODE", "off"))
     enable_meta = os.getenv("ENABLE_META_BOT", "true").lower() in ["true", "1", "yes"]
     return {
         "success": True,
         "global_mode": global_mode,
-        "enable_meta": enable_meta
+        "shadow_capture_always_on": SHADOW_CAPTURE_ALWAYS_ON,
+        "enable_meta": enable_meta,
     }
 
 

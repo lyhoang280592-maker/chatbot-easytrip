@@ -55,6 +55,66 @@ BUS_GROUP_TOPIC_ID = os.getenv("BUS_GROUP_TOPIC_ID", "")
 ADMIN_GROUP_CHAT_ID = os.getenv("ADMIN_GROUP_CHAT_ID") or os.getenv("ID_NHOM_CHAT_QUAN_TRI", "")
 ADMIN_GROUP_TOPIC_ID = os.getenv("ADMIN_GROUP_TOPIC_ID", "")
 
+
+def is_auto_reply_enabled(session_id: Optional[str] = None) -> bool:
+    """
+    Điều khiển quyền tự động trả lời của Bot theo luồng `GLOBAL_BOT_MODE` / `session_mode`
+    (auto | copilot | off | manual) — hoàn toàn độc lập với luồng Shadow Capture luôn bật 24/7.
+    """
+    if session_id:
+        sess_mode = memory_store.get(f"{session_id}_mode")
+        if sess_mode is not None:
+            return str(sess_mode).strip().lower() == "auto"
+    global_mode = str(memory_store.get("GLOBAL_BOT_MODE", os.getenv("DEFAULT_BOT_MODE", "off"))).strip().lower()
+    return global_mode == "auto"
+
+
+def record_shadow_message(
+    user_id: str,
+    role: str,
+    content: str,
+    chat_obj: Any = None,
+    platform: str = "Telegram",
+) -> Optional[int]:
+    """
+    Ghi nhận tin nhắn 2 chiều (role='user' hoặc 'staff') vào SQLite CRM (easytrip_chat.db)
+    và memory_store để làm cơ sở dữ liệu tra cứu, đối soát & đo SLA < 5 phút.
+    """
+    clean_text = (content or "").strip()
+    if not clean_text or not user_id:
+        return None
+    full_name = None
+    if chat_obj is not None:
+        fn = getattr(chat_obj, "first_name", None) or ""
+        ln = getattr(chat_obj, "last_name", None) or ""
+        uname = getattr(chat_obj, "username", None) or ""
+        combined = f"{fn} {ln}".strip()
+        full_name = combined or (f"@{uname}" if uname else None)
+
+    cust_id = None
+    try:
+        cust = customer_memory.get_or_create_customer(
+            platform="telegram",
+            user_id=str(user_id),
+            full_name=full_name,
+        )
+        cust_id = cust.get("customer_id") if isinstance(cust, dict) else None
+    except Exception as e_cust:
+        print(f"⚠️ [ShadowMode] Không tạo/tìm được customer telegram_{user_id}: {e_cust}")
+
+    log_message(str(user_id), platform, role, clean_text, customer_id=cust_id)
+
+    session_id = f"telegram_{user_id}"
+    if full_name and not memory_store.get(f"{session_id}_name"):
+        memory_store[f"{session_id}_name"] = full_name
+    if session_id not in memory_store or not isinstance(memory_store.get(session_id), list):
+        memory_store[session_id] = []
+    mem_role = "assistant" if role.lower() in ("staff", "bot", "assistant") else "user"
+    memory_store[session_id].append({"role": mem_role, "content": clean_text})
+    if len(memory_store[session_id]) > 40:
+        memory_store[session_id] = memory_store[session_id][-40:]
+    return cust_id
+
 # Biến toàn cục
 date_to_topic_id_map = {}
 latest_seat_maps = {}  
@@ -1915,15 +1975,35 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
                     print(f"Sơ đồ {key} đã được cập nhật thành công!")
             return
 
-        # ----- CUSTOMER FLOW -----
+        # ----- CUSTOMER FLOW (2-WAY SHADOW MODE + AUTO-REPLY GATE) -----
         if not update.effective_chat or update.effective_chat.type != "private" or not update.effective_user:
             return
-        # Trong Telegram Business: nếu người gửi (from_user.id) khác với chat.id của khách, nghĩa là chủ tài khoản EASYTRIP visa đang tự nhắn cho khách -> không tự động trả lời đè lên tin nhắn của chủ shop!
-        if (update.business_message or getattr(update, "edited_business_message", None)):
-            if message.from_user and message.chat and message.from_user.id != message.chat.id:
-                print(f"ℹ️ Bỏ qua tin nhắn do chính chủ tài khoản Business gửi trong chat {message.chat.id}")
-                return
-        user_id = str(update.effective_chat.id) if (update.business_message or getattr(update, "edited_business_message", None)) else str(update.effective_user.id)
+        is_business = bool(update.business_message or getattr(update, "edited_business_message", None))
+        # Trong Telegram Business: nếu người gửi (from_user.id) khác chat.id của khách -> nhân viên/chủ shop tự nhắn cho khách
+        # Ghi log với role='staff' để đo SLA < 5 phút & đối soát, tuyệt đối không tự trả lời đè!
+        if is_business and message.from_user and message.chat and message.from_user.id != message.chat.id:
+            record_shadow_message(
+                user_id=str(message.chat.id),
+                role="staff",
+                content=text,
+                chat_obj=message.chat,
+                platform="Telegram",
+            )
+            print(f"📝 [ShadowMode/Business] Đã ghi nhận tin nhắn NHÂN VIÊN gửi trong chat {message.chat.id}")
+            return
+
+        user_id = str(update.effective_chat.id) if is_business else str(update.effective_user.id)
+        if not is_auto_reply_enabled(f"telegram_{user_id}"):
+            record_shadow_message(
+                user_id=user_id,
+                role="user",
+                content=text,
+                chat_obj=message.chat,
+                platform="Telegram",
+            )
+            print(f"👁️ [ShadowMode/Telegram] Đã ghi nhận tin nhắn KHÁCH {user_id} (AUTO_REPLY_ENABLED=false, không trả lời)")
+            return
+
         await process_customer_text_message(update, context, user_id, text)
 
     except Exception as e:
@@ -2327,9 +2407,18 @@ async def handle_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
         # ----- LUỒNG KHÁCH HÀNG: GỬI ẢNH (HỘ CHIẾU/HOÁ ĐƠN THANH TOÁN/VÉ CŨ) -----
         if not update.effective_chat or update.effective_chat.type != "private": return
-        # Nếu chính chủ tài khoản Business (EASYTRIP visa) tự gửi ảnh sơ đồ xe trực tiếp vào cuộc trò chuyện với khách:
-        # Tự động phân tích các ghế đánh dấu màu vàng trên ảnh đó để Bot biết ghế nào đã kín / còn trống!
+        # Nếu chính chủ tài khoản Business (EASYTRIP visa) tự gửi ảnh trực tiếp vào cuộc trò chuyện với khách:
+        # Ghi log role='staff' vào CRM để đối soát + phân tích sơ đồ ghế (nếu là sơ đồ xe).
         if update.business_message and message.from_user and message.chat and message.from_user.id != message.chat.id:
+            caption_txt = (getattr(message, "caption", None) or "").strip()
+            staff_media_log = f"[Nhân viên gửi ảnh] {caption_txt}".strip()
+            record_shadow_message(
+                user_id=str(message.chat.id),
+                role="staff",
+                content=staff_media_log,
+                chat_obj=message.chat,
+                platform="Telegram",
+            )
             try:
                 media_obj_owner = message.photo[-1] if getattr(message, "photo", None) else getattr(message, "document", None)
                 if media_obj_owner:
@@ -2353,6 +2442,20 @@ async def handle_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
                         os.remove(owner_temp_path)
             except Exception as e_owner_map:
                 print(f"⚠️ Lỗi phân tích ảnh của chủ shop gửi: {e_owner_map}")
+            return
+
+        # SHADOW_MODE cho ảnh khách gửi: ghi log đầy đủ, không tự trả lời
+        photo_uid = str(update.effective_chat.id) if update.business_message else str(update.effective_user.id if update.effective_user else update.effective_chat.id)
+        if not is_auto_reply_enabled(f"telegram_{photo_uid}"):
+            caption_txt = (getattr(message, "caption", None) or "").strip()
+            record_shadow_message(
+                user_id=photo_uid,
+                role="user",
+                content=f"[Khách gửi ảnh] {caption_txt}".strip(),
+                chat_obj=message.chat,
+                platform="Telegram",
+            )
+            print(f"👁️ [ShadowMode/Telegram] Đã ghi nhận ẢNH từ khách {photo_uid} (không tự trả lời)")
             return
         
         # Bắn tín hiệu typing tức thì
