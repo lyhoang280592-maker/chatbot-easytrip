@@ -1,0 +1,53 @@
+{
+  "id": "/copilot/index_ko.html",
+  "name": "Easy Trip & Visa — 한국어 Co-Pilot",
+  "short_name": "EasyTrip KR",
+  "description": "이지트립 & 비자 한국인 직원용 Co-Pilot, 요금 계산기, 12단계 업무 흐름 및 AI 교육 앱",
+  "start_url": "/copilot/index_ko.html",
+  "scope": "/copilot/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#060913",
+  "theme_color": "#060913",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "/copilot/assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/copilot/assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "한국어 Co-Pilot 열기",
+      "short_name": "Co-Pilot KR",
+      "url": "/copilot/index_ko.html",
+      "icons": [
+        {
+          "src": "/copilot/assets/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "12단계 업무 흐름도",
+      "short_name": "12단계 흐름도",
+      "url": "/copilot/workflow_ko.html",
+      "icons": [
+        {
+          "src": "/copilot/assets/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

@@ -1188,6 +1188,7 @@ def _load_staff_training_sops() -> str:
     chunks = []
     base_dir = os.path.dirname(__file__)
     for rel in [
+        os.path.join("docs", "SOP_DAO_TAO_CSKH_VA_QA_CHUAN_2026.md"),
         "QUY_TRINH_VAN_HANH_CHUAN_SOP_EASYTRIP.md",
         os.path.join("docs", "FILE_HUAN_LUYEN_RANG_BUOC_BAT_BUOC_AI_CHATBOT.md"),
     ]:
@@ -1206,6 +1207,108 @@ def _load_staff_training_sops() -> str:
 STAFF_TRAINING_SOPS = _load_staff_training_sops()
 
 
+def _load_korean_safe_training_doc() -> str:
+    """Đọc cẩm nang đào tạo riêng cho nhân viên Hàn Quốc (đã loại bỏ hoàn toàn giá vốn, đại lý, VRB và P&L)."""
+    p = os.path.join(os.path.dirname(__file__), "docs", "HUONG_DAN_DAO_TAO_NHAN_VIEN_HAN_QUOC.md")
+    if os.path.exists(p):
+        try:
+            with open(p, "r", encoding="utf-8") as f:
+                return f.read().strip()
+        except Exception:
+            pass
+    return ""
+
+
+KOREAN_STAFF_TRAINING_DOC = _load_korean_safe_training_doc()
+
+_SENSITIVE_COGS_PATTERNS = (
+    "giá vốn",
+    "gia von",
+    "cogs",
+    "sergei",
+    "bolot",
+    "arcenii",
+    "vrb",
+    "p&l",
+    "công nợ",
+    "hoa hồng đại lý",
+    "giá nội bộ",
+    "giá đại lý",
+    "báo cáo p&l",
+    "2.300.000",
+    "2,300,000",
+    "1.100.000đ",
+    "1.000.000đ",
+    "850.000đ",
+    "thu ngoài",
+)
+
+
+def _is_sensitive_for_korean_staff(text: str) -> bool:
+    """Chặn tuyệt đối mọi đoạn tri thức chứa giá vốn (COGS), giá đại lý, VRB hoặc P&L nội bộ."""
+    if not text:
+        return False
+    low = text.lower()
+    return any(pat in low for pat in _SENSITIVE_COGS_PATTERNS)
+
+
+def _get_korean_safe_rag_context(rag_query: str, top_k: int = 5) -> str:
+    """Tìm kiếm RAG nhưng lọc bỏ 100% các Q&A chứa giá vốn, đại lý, VRB hoặc P&L trước khi đưa cho nhân viên Hàn Quốc."""
+    try:
+        hits = knowledge_rag.search(rag_query, top_k=12)
+    except Exception as e:
+        print(f"⚠️ Korean safe RAG search error: {e}")
+        return ""
+    safe_lines = []
+    for item in hits:
+        q = str(item.get("question", "")).strip()
+        a = str(item.get("answer", "")).strip()
+        if not q or not a:
+            continue
+        if _is_sensitive_for_korean_staff(f"{q}\n{a}"):
+            continue
+        safe_lines.append(f"- Q: {q}\n  A: {a}")
+        if len(safe_lines) >= top_k:
+            break
+    if not safe_lines:
+        return ""
+    return "=== TƯ LIỆU Q&A THỰC TẾ AN TOÀN ===\n" + "\n".join(safe_lines)
+
+
+_KOREAN_RAG_KEYWORD_MAP = [
+    (("목바이", "캄보디아"), "Mộc Bài Campuchia Cambodia"),
+    (("보이", "라오스"), "Bờ Y Lào Laos"),
+    (("다낭", "라오바오"), "Đà Nẵng Lao Bảo"),
+    (("하노이", "후응이"), "Hà Nội Hữu Nghị"),
+    (("좌석", "배치도", "버스", "자리"), "sơ đồ ghế Lock Scheme xe buýt"),
+    (("환불", "취소", "보장"), "hoàn tiền 100% refund"),
+    (("계좌", "결제", "입금", "영수증", "송금", "세금계산서", "인보이스"), "thanh toán VCB BIDV 1068582577 8836142054 mộc đỏ xuất hóa đơn"),
+    (("스탬프", "출국", "도장", "45일"), "dấu xuất cảnh 08:00 nhầm dấu 45D"),
+    (("가격", "요금", "비용", "얼마", "웹사이트"), "bảng giá website korean english"),
+    (("어린이", "아이", "아기", "아동"), "trẻ em dưới 9 tuổi 1.480k miễn phí xe"),
+    (("패스트트랙", "공항"), "Fast Track sân bay 1.855k"),
+    (("오버스테이", "체류", "초과"), "Overstay quá hạn visa"),
+    (("주말", "토요일", "일요일", "공휴일"), "cuối tuần thứ 7 chủ nhật"),
+    (("마감", "시간", "일정", "타임라인"), "mốc giờ 08:00 14:00"),
+    (("할인", "기존", "단골"), "khách hàng cũ xác nhận giảm giá"),
+    (("a4", "인쇄", "pdf"), "in A4 Mộc Bài PDF Bờ Y"),
+]
+
+
+def _expand_korean_rag_query(query: str) -> str:
+    """Mở rộng từ khóa tiếng Hàn sang thuật ngữ Việt/Anh để RAG TF-IDF khớp chuẩn xác hơn."""
+    if not query or not re.search(r"[\uAC00-\uD7A3]", query):
+        return query
+    extra = []
+    q_low = query.lower()
+    for ko_terms, vn_terms in _KOREAN_RAG_KEYWORD_MAP:
+        if any(term in q_low for term in ko_terms):
+            extra.append(vn_terms)
+    if not extra:
+        return query
+    return f"{query} {' '.join(extra)}"
+
+
 async def process_staff_chat(
     question: str,
     history: list[dict] | None = None,
@@ -1217,7 +1320,7 @@ async def process_staff_chat(
     - mode='training' (mặc định): Giải đáp tình huống chưa rõ, hướng dẫn SOP từng bước, cảnh báo sai sót, kèm mẫu câu trả lời khách nếu cần.
     - mode='reply_draft': Dán câu hỏi/tình huống của khách -> Soạn ngay tin nhắn trả lời chuẩn xác đúng ngôn ngữ khách + ghi chú nội bộ cho nhân viên.
     - mode='quiz': Đóng vai Quản lý đào tạo ra bài tập tình huống thực tế và chấm điểm/sửa lỗi cách xử lý của nhân viên.
-    - staff_lang: Ngôn ngữ nhân viên sử dụng trên Co-Pilot ('vi' hoặc 'my' - Myanmar/Burmese; tự động nhận diện chữ Myanmar [\u1000-\u109F]).
+    - staff_lang: Ngôn ngữ nhân viên sử dụng trên Co-Pilot ('vi', 'en', 'ko' - Korean, hoặc 'my' - Myanmar; tự động nhận diện chữ Hàn/Myanmar).
     """
     q_clean = (question or "").strip()
     mode_norm = (mode or "training").strip().lower()
@@ -1225,27 +1328,48 @@ async def process_staff_chat(
         mode_norm = "training"
 
     staff_lang_norm = (staff_lang or "").strip().lower()
+    has_korean_script = bool(re.search(r"[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]", q_clean))
     has_myanmar_script = bool(re.search(r"[\u1000-\u109F]", q_clean))
-    if not has_myanmar_script and history:
-        has_myanmar_script = any(
-            bool(re.search(r"[\u1000-\u109F]", str(h.get("content", ""))))
-            for h in history[-4:]
-        )
-    is_english_staff = staff_lang_norm in {"en", "eng", "english"}
-    is_myanmar_staff = (not is_english_staff) and (staff_lang_norm in {"my", "mm", "myanmar", "burmese"} or has_myanmar_script)
+    if history:
+        recent_hist_text = " ".join(str(h.get("content", "")) for h in history[-4:])
+        if not has_korean_script:
+            has_korean_script = bool(re.search(r"[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]", recent_hist_text))
+        if not has_myanmar_script:
+            has_myanmar_script = bool(re.search(r"[\u1000-\u109F]", recent_hist_text))
 
-    if is_english_staff:
+    explicit_ko = staff_lang_norm in {"ko", "kr", "kor", "korean"}
+    explicit_en = staff_lang_norm in {"en", "eng", "english"}
+    explicit_my = staff_lang_norm in {"my", "mm", "myanmar", "burmese"}
+    explicit_vi = staff_lang_norm in {"vi", "vn", "vietnamese"}
+
+    is_korean_staff = explicit_ko
+    is_english_staff = explicit_en
+    is_myanmar_staff = explicit_my
+    if not (explicit_ko or explicit_en or explicit_my or explicit_vi):
+        if has_korean_script:
+            is_korean_staff = True
+        elif has_myanmar_script:
+            is_myanmar_staff = True
+
+    if is_korean_staff:
+        staff_lang_directive = (
+            "NGÔN NGỮ TRẢ LỜI CHO NHÂN VIÊN (BẮT BUỘC): **TIẾNG HÀN (한국어)**.\n"
+            "- Toàn bộ giải thích, hướng dẫn SOP từng bước, cảnh báo lỗi, câu hỏi/chấm điểm Quiz (thang 10) và ghi chú nội bộ PHẢI viết bằng **tiếng Hàn tự nhiên, rõ ràng, chuyên nghiệp (자연스러운 비즈니스 한국어 - 해요체/합쇼체)** để nhân viên Hàn Quốc dễ hiểu và làm theo ngay.\n"
+            "- Giữ nguyên các thuật ngữ thao tác hệ thống & thông tin tài khoản chuẩn: `BIDV 8836142054 (LY VIET HOANG)`, `VCB 1068582577 (EASY TRIP & VISA CO. LTD)`, `+8% VAT`, `USDT`, `https://www.easytripvisa.com/korean`, `Bờ Y (보이)`, `Mộc Bài (목바이)`, `Lao Bảo (라오바오)`, `A1..A10`, `B1..B10`, Wi-Fi `19002679`, KakaoTalk `https://open.kakao.com/o/shnltJHh`.\n"
+            "- Riêng phần **💬 고객 발송용 샘플 메시지 (Tin nhắn mẫu gửi khách)** (trong chế độ `reply_draft` hoặc ví dụ gửi khách) PHẢI viết bằng **ngôn ngữ của khách hàng** (Hàn/Anh/Việt...), kèm chú thích nội bộ ngắn bằng tiếng Hàn.\n"
+        )
+    elif is_english_staff:
         staff_lang_directive = (
             "NGÔN NGỮ TRẢ LỜI CHO NHÂN VIÊN (BẮT BUỘC): **TIẾNG ANH (ENGLISH)**.\n"
             "- Toàn bộ giải thích, hướng dẫn SOP từng bước, cảnh báo lỗi, câu hỏi/chấm điểm Quiz và ghi chú nội bộ PHẢI viết bằng **Tiếng Anh (English)** rõ ràng, chuyên nghiệp, dễ hiểu cho nhân viên quốc tế.\n"
-            "- Giữ nguyên các thuật ngữ thao tác hệ thống & lệnh chuẩn (VD: `Scheme ...`, `Lock Ghế`, `VCB / VRB 1068582577`, `USDT`, `/english`, `/korean`, `/russian`, `/arabic`, `Bờ Y`, `Mộc Bài`, `Lao Bảo`, `A1..A10`, `B1..B10`).\n"
+            "- Giữ nguyên các thuật ngữ thao tác hệ thống & lệnh chuẩn (VD: `Scheme ...`, `Lock Ghế`, `VCB / VRB 1068582577`, `BIDV 8836142054`, `USDT`, `/english`, `/korean`, `/russian`, `/arabic`, `Bờ Y`, `Mộc Bài`, `Lao Bảo`, `A1..A10`, `B1..B10`).\n"
             "- Riêng phần **💬 Tin nhắn mẫu gửi khách** (trong chế độ `reply_draft` hoặc ví dụ gửi khách) PHẢI viết bằng **ngôn ngữ của khách hàng** (Anh/Nga/Hàn/Ả Rập/Trung/Việt tùy khách), kèm chú thích ngắn bằng Tiếng Anh.\n"
         )
     elif is_myanmar_staff:
         staff_lang_directive = (
             "NGÔN NGỮ TRẢ LỜI CHO NHÂN VIÊN (BẮT BUỘC): **TIẾNG MYANMAR (မြန်မာဘာသာ)**.\n"
             "- Toàn bộ giải thích, hướng dẫn SOP từng bước, cảnh báo lỗi, câu hỏi/chấm điểm Quiz và ghi chú nội bộ PHẢI viết bằng **Tiếng Myanmar (မြန်မာဘာသာ)** tự nhiên, rõ ràng, dễ hiểu.\n"
-            "- Giữ nguyên các thuật ngữ thao tác hệ thống & lệnh chuẩn bằng ký tự gốc: `Scheme ...`, `Lock Ghế`, `VCB / VRB 1068582577`, `USDT`, `/english`, `/korean`, `/russian`, `/arabic`, tên cửa khẩu `Bờ Y`, `Mộc Bài`, `Lao Bảo`, `A1..A10`, `B1..B10`.\n"
+            "- Giữ nguyên các thuật ngữ thao tác hệ thống & lệnh chuẩn bằng ký tự gốc: `Scheme ...`, `Lock Ghế`, `VCB / VRB 1068582577`, `BIDV 8836142054`, `USDT`, `/english`, `/korean`, `/russian`, `/arabic`, tên cửa khẩu `Bờ Y`, `Mộc Bài`, `Lao Bảo`, `A1..A10`, `B1..B10`.\n"
             "- Riêng phần **💬 Tin nhắn mẫu gửi khách** PHẢI viết bằng **ngôn ngữ của khách hàng**.\n"
         )
     else:
@@ -1253,7 +1377,7 @@ async def process_staff_chat(
             "NGÔN NGỮ TRẢ LỜI CHO NHÂN VIÊN (BẮT BUỘC): **TIẾNG VIỆT** (riêng phần tin nhắn mẫu gửi khách viết đúng ngôn ngữ của khách hàng).\n"
         )
 
-    # 1. Lấy ngữ cảnh RAG từ cơ sở kiến thức (kết hợp thêm lượt hỏi gần nhất nếu nhân viên đang hỏi tiếp)
+    # 1. Lấy ngữ cảnh RAG từ cơ sở kiến thức (kết hợp thêm lượt hỏi gần nhất & mở rộng từ khóa tiếng Hàn)
     rag_query = q_clean
     if history:
         recent_user_turns = [
@@ -1263,71 +1387,130 @@ async def process_staff_chat(
         ]
         if recent_user_turns:
             rag_query = " ".join(recent_user_turns[-2:] + [q_clean])
+    rag_query = _expand_korean_rag_query(rag_query)
 
     rag_context = ""
     try:
-        rag_context = knowledge_rag.format_for_prompt(rag_query, top_k=6)
+        if is_korean_staff:
+            rag_context = _get_korean_safe_rag_context(rag_query, top_k=5)
+        else:
+            rag_context = knowledge_rag.format_for_prompt(rag_query, top_k=6)
     except Exception as e:
         print(f"⚠️ RAG search error for staff chat: {e}")
 
-    # 2. Chỉ dẫn riêng theo từng chế độ đào tạo / hỗ trợ nhân viên
-    if mode_norm == "reply_draft":
-        mode_directive = (
-            "CHẾ ĐỘ HIỆN TẠI: 💬 SOẠN TIN TRẢ LỜI KHÁCH (REPLY_DRAFT MODE)\n"
-            "- Nhân viên đang dán tin nhắn/tình huống của khách hoặc hỏi cách trả lời khách.\n"
-            "- Hãy trình bày rõ 2 phần:\n"
-            "  1) **💬 Tin nhắn mẫu gửi khách** (Viết đúng 100% ngôn ngữ của khách: Nga/Anh/Hàn/Ả Rập/Trung/Việt/Myanmar, đúng bảng giá website theo thị trường khách, sạch sẽ để nhân viên bấm Sao chép gửi ngay).\n"
-            "  2) **📌 Lưu ý nghiệp vụ cho nhân viên** (Viết bằng ngôn ngữ của nhân viên đang dùng — Tiếng Việt, Tiếng Anh (`staff_lang=en`) hoặc Tiếng Myanmar (`staff_lang=my`): giải thích ngắn vì sao báo giá/tuyến đó, cần xin thêm thông tin gì hay thao tác Telegram/Zalo gì tiếp theo)."
-        )
-    elif mode_norm == "quiz":
-        mode_directive = (
-            "CHẾ ĐỘ HIỆN TẠI: 🎯 LUYỆN TẬP TÌNH HUỐNG THỰC TẾ (QUIZ & COACHING MODE)\n"
-            "- Bạn là **Trưởng phòng Điều hành / Mentor Đào tạo** của Easy Trip & Visa Co. Ltd.\n"
-            "- Mục tiêu: Giúp nhân viên mới thành thạo mọi tình huống thực tế (chọn tuyến Bo-Y vs Mộc Bài, phân biệt giá 4 website /english /korean /russian /arabic, sơ đồ ghế ô trắng/gạch vàng và lệnh Lock, trẻ em <9 tuổi, sự cố đóng nhầm dấu 45D, gửi dấu trễ sau 08:00, in giấy A4 tại Mộc Bài vs PDF điện thoại tại Bờ Y, E-visa cuối tuần & hoàn tiền 100%, thanh toán VCB/VRB/USDT và mộc đỏ receipt).\n"
-            "- Quy tắc tương tác (viết bằng ngôn ngữ của nhân viên đang dùng — Tiếng Việt, Tiếng Anh hoặc Tiếng Myanmar theo chỉ dẫn ngôn ngữ ở trên):\n"
-            "  * Nếu nhân viên yêu cầu bắt đầu/ra đề/cho tình huống mới: Hãy đưa ra **01 tình huống cụ thể thực tế** (gồm tin nhắn khách hoặc sự cố tại cửa khẩu/văn phòng) và hỏi nhân viên: *Bạn sẽ xử lý bước nào, thu bao nhiêu tiền và nhắn gì cho khách?*.\n"
-            "  * Nếu nhân viên đang trả lời bài tập của lượt trước: Hãy **chấm điểm (thang 10)**, nêu rõ **✅ Điểm làm tốt**, **⚠️ Điểm còn thiếu / ❌ Điểm sai so với SOP**, đưa ra **✨ Đáp án chuẩn & Mẫu câu gửi khách**, rồi hỏi nhân viên có muốn thử tiếp tình huống khó hơn không."
-        )
-    else:
-        mode_directive = (
-            "CHẾ ĐỘ HIỆN TẠI: 🎓 HỎI ĐÁP TÌNH HUỐNG & ĐÀO TẠO SOP (TRAINING MODE)\n"
-            "- Nhân viên đang hỏi về một tình huống chưa rõ hoặc cách xử lý nghiệp vụ thực tế.\n"
-            "- Hãy giải thích rõ ràng, thực chiến (bằng Tiếng Việt, Tiếng Anh hoặc Tiếng Myanmar theo chỉ dẫn ngôn ngữ ở trên) theo cấu trúc gọn dễ đọc:\n"
-            "  1) **🎯 Kết luận & Quy tắc áp dụng** (Nêu rõ đúng/sai, số tiền chính xác theo đúng website `/english`, `/korean`, `/russian`, `/arabic` hoặc giá nội bộ CRM/đại lý nếu nhân viên hỏi nội bộ).\n"
-            "  2) **📋 Các bước nhân viên cần làm** (Từng bước cụ thể: kiểm tra gì, gõ lệnh `Scheme` / `Lock ghế` trên Telegram Topic nào, báo Anh Luân Zalo hoặc nhà xe Chị Ngọc Cao / tài xế lúc nào).\n"
-            "  3) **⚠️ Lưu ý & Lỗi hay gặp cần tránh** (VD: nhầm ghế A11/A20, quên nhắc in A4 ở Mộc Bài, nhầm giá giữa khách Nga và khách Quốc tế/Ả Rập, cuối tuần T7/CN không chạy gói 4-8h...).\n"
-            "  4) **💬 Mẫu câu nhắn lại khách (nếu tình huống liên quan đến khách)** để nhân viên copy dùng ngay.\n"
-            "- Nếu câu hỏi của nhân viên còn thiếu dữ kiện (chưa rõ quốc tịch, chưa rõ đi từ Nha Trang hay Đà Nẵng, khách mới hay khách cũ CRM...), hãy hướng dẫn **cả 2-3 trường hợp phổ biến nhất** rồi gợi ý nhân viên cung cấp thêm chi tiết để chốt phương án 100% chính xác."
-        )
+    # 2. Chỉ dẫn riêng theo từng chế độ & Xây dựng System Prompt biệt lập hoàn toàn (bảo mật chi phí nội bộ cho nhân viên Hàn Quốc)
+    if is_korean_staff:
+        if mode_norm == "reply_draft":
+            ko_mode_directive = (
+                "CHẾ ĐỘ HIỆN TẠI: 💬 SOẠN TIN TRẢ LỜI KHÁCH (REPLY_DRAFT MODE)\n"
+                "- Nhân viên Hàn Quốc đang dán tin nhắn/tình huống của khách hoặc hỏi cách trả lời khách.\n"
+                "- Hãy trình bày rõ 2 phần:\n"
+                "  1) **💬 고객 발송용 샘플 메시지** (Viết đúng 100% ngôn ngữ của khách, đúng giá niêm yết trên `easytripvisa.com/korean` hoặc `+8% VAT` nếu xuất hóa đơn, sạch sẽ để nhân viên bấm Sao chép gửi ngay).\n"
+                "  2) **📌 한국인 직원 실무 가이드** (Viết bằng tiếng Hàn: giải thích quy trình 12 bước phối hợp Bộ phận Vận hành, nhớ hỏi xem khách có phải khách hàng cũ hay muốn xuất hóa đơn VAT +8% không)."
+            )
+        elif mode_norm == "quiz":
+            ko_mode_directive = (
+                "CHẾ ĐỘ HIỆN TẠI: 🎯 LUYỆN TẬP TÌNH HUỐNG THỰC TẾ (QUIZ & COACHING MODE)\n"
+                "- Bạn là **Quản lý Đào tạo** của Easy Trip & Visa Co. Ltd.\n"
+                "- Mục tiêu: Rèn luyện nhân viên Hàn Quốc thành thạo quy trình 12 bước phối hợp Bộ phận Vận hành, bảng giá `easytripvisa.com/korean`, thanh toán BIDV cá nhân (`8836142054`) cho khách cá nhân vs VCB công ty (`1068582577`) `+8% VAT` khi xuất hóa đơn, hỏi & báo Bộ phận Vận hành xác nhận mức giá giảm cho khách cũ, nhận số xe khoảng `14:00` ngày khởi hành, nhắc gửi ảnh dấu xuất cảnh trước `08:00`, in A4 ở Mộc Bài vs PDF ở Bờ Y, và giải đáp các câu hỏi thực tế của khách Hàn.\n"
+                "- Quy tắc (toàn bộ bằng tiếng Hàn):\n"
+                "  * Nếu nhân viên yêu cầu ra đề/tình huống mới: Đưa ra **01 tình huống thực tế cụ thể** (có thể là khách hỏi giảm giá khách cũ, khách cần hóa đơn VAT +8%, khách hỏi trả tiền tài xế, khách bị đóng nhầm dấu 45D...) và hỏi nhân viên sẽ tư vấn, phối hợp với Bộ phận Vận hành và thu phí như thế nào.\n"
+                "  * Nếu nhân viên đang trả lời bài tập: **Chấm điểm (thang 10)**, nêu rõ **✅ 잘한 점**, **⚠️ 보완할 점 / ❌ 규정과 다른 점**, đưa **✨ 모범 답안 및 고객 안내 문구**, rồi hỏi có muốn tiếp tục tình huống tiếp theo không."
+            )
+        else:
+            ko_mode_directive = (
+                "CHẾ ĐỘ HIỆN TẠI: 🎓 HỎI ĐÁP TÌNH HUỐNG & ĐÀO TẠO SOP (TRAINING MODE)\n"
+                "- Giải thích rõ ràng, thực chiến bằng tiếng Hàn theo cấu trúc gọn dễ đọc:\n"
+                "  1) **🎯 핵심 결론 및 적용 규정** (Giá niêm yết `/korean` hoặc `+8% VAT` nếu xuất hóa đơn, tài khoản BIDV vs VCB).\n"
+                "  2) **📋 운영팀(Bộ phận Vận hành) 협업 및 처리 단계** (Theo đúng quy trình 12 bước).\n"
+                "  3) **⚠️ 주의사항 및 실수 방지**.\n"
+                "  4) **💬 고객 발송용 샘플 메시지** (nếu liên quan đến tư vấn khách)."
+            )
 
-    # 3. Xây dựng system prompt đầy đủ kiến thức website + SOP
-    system_prompt = (
-        "Bạn là **Chuyên gia Đào tạo & Trợ lý Nghiệp vụ AI Nội bộ** của **Công ty TNHH Easy Trip & Visa (EASY TRIP & VISA CO. LTD)** — Trụ sở: 21 Phan Vinh, Nha Trang (MST: 4202051389).\n"
-        "Nhiệm vụ tối thượng: Đào tạo nhân viên mới/CSKH/điều hành, giải đáp mọi tình huống chưa rõ 100% chính xác theo dữ liệu 4 website (`/english`, `/korean`, `/russian`, `/arabic`) và Tài liệu Quy trình Vận hành Chuẩn (SOP).\n\n"
-        f"{staff_lang_directive}\n"
-        f"{mode_directive}\n\n"
-        "QUY TẮC BẮT BUỘC (KHÔNG BAO GIỜ ĐƯỢC BỊA ĐẶT):\n"
-        "1. **Chính xác tuyệt đối về giá theo từng thị trường Website**:\n"
-        "   - `/english` & `/korean`: Mộc Bài 6.000.000đ (Multi+Cam) / 5.000.000đ (Single+Cam) / 4.000.000đ (Bus+90D EV, +1tr Cam) / 1.400.000đ (45D) | Đà Nẵng–Lào 3.800.000đ (khẩn/tiêu chuẩn website; đặt sớm >=3d 3.550.000đ) / 950.000đ (45D) | E-visa lẻ: 1h 4.6M, 2h 3.4M, 4h 2.6M, 8h 2.9M, 1d 2.2M, 2d 2.15M, 3-5d 1.81M (Multi +1M) | Trẻ <9T: 1.48M + miễn 100% xe.\n"
-        "   - `/russian` (Nga & CIS): Bờ Y 90D Single 3.400.000đ (2h) / Multi 4.400.000đ (Khách cũ CRM: 3.0M / 4.0M) / 45D 1.400.000đ (Khách cũ 1.3M) | Mộc Bài 5.4M (Multi+Cam) / 4.4M (Single+Cam) / 3.4M (90D Single) / 1.4M (45D) | E-visa lẻ RU: 1h 4.6M, 2h 3.4M, 4h 2.0M, 1d 1.81M, 2d 1.76M, 3-5d 1.61M (Multi +1M).\n"
-        "   - `/arabic` (Ả Rập — bằng giá EN + 1.500.000đ): Mộc Bài 7.5M (Multi+Cam) / 6.5M (Single+Cam) / 5.5M (Bus+90D EV) | Đà Nẵng–Lào 5.3M | E-visa lẻ AR: 1h 6.1M, 2h 4.9M, 4h 4.1M, 1d 3.7M, 2d 3.65M, 3-5d 3.31M | Trẻ <9T card: 2.98M + miễn 100% xe.\n"
-        "   - VIP Fast Track Website: 1.855.000đ ($70) tại DAD, CXR, PQC, VDO, HPH, HUI, VII, DLI, VCA; 1.200.000đ tại SGN & HAN; 300.000đ hỗ trợ cửa khẩu Lào (Lao Bảo/Bờ Y). (Khách cũ CRM/Đại lý vẫn có mức giá nội bộ riêng trong bảng SOP).\n"
-        "2. **Chính sách thanh toán, cuối tuần & hoàn tiền**:\n"
-        "   - Chấp nhận tiền mặt VND/USD, USDT (crypto), chuyển khoản Vietcombank (VCB) / VRB STK `1068582577` (`EASY TRIP & VISA CO. LTD`). Sau khi nhận tiền: đóng dấu mộc đỏ công ty lên receipt, chụp ảnh gửi khách.\n"
-        "   - Hạn chót nộp tiền vé xe buýt: trước **14:00** ngày khởi hành.\n"
-        "   - E-visa 4–8h không làm cuối tuần (T7/CN) & ngày lễ. Hoàn tiền **100%** nếu không ra visa đúng hạn đã cam kết (GMT+7).\n"
-        "3. **Quy tắc cửa khẩu & sơ đồ ghế**:\n"
-        "   - Tuyến Lào Bờ Y từ Nha Trang CHỈ dành cho Nga, Belarus, Hàn Quốc, Nhật Bản, Luxembourg, và 12 nước ASEAN. Toàn bộ quốc tịch khác từ Nha Trang PHẢI đi Campuchia (Mộc Bài, chạy tối T3, T5, CN lúc 21:30).\n"
-        "   - Sơ đồ ghế xe chỉ có Tầng dưới lẻ (`A1..A9`, `B1..B9`) và Tầng trên chẵn (`A2..A10`, `B2..B10`, đôi khi `A12` dài 160cm); KHÔNG có A11/B11 hay số 13–20. Ô gạch vàng = ĐÃ ĐẶT; ô trắng = CÒN TRỐNG.\n"
-        "   - Mộc Bài BẮT BUỘC in E-visa ra giấy A4; Bờ Y & Lao Bảo dùng file PDF trên điện thoại.\n"
-        "4. Nếu nhân viên hỏi điều gì không có trong dữ liệu thực tế (VD: khách bay chuyến ngoài quy chuẩn, quá hạn visa overstay nặng...), hãy nói rõ cần báo Giám đốc Mr. Lý Việt Hoàng (+84 89 69 16 361) hoặc Anh Luân kiểm tra ca trực tiếp.\n\n"
-        "=== CƠ SỞ KIẾN THỨC CỐT LÕI (KNOWLEDGE.TXT) ===\n"
-        f"{KNOWLEDGE_BASE}\n\n"
-        "=== TÀI LIỆU SOP & ĐÀO TẠO CHI TIẾT ===\n"
-        f"{STAFF_TRAINING_SOPS}\n"
-    )
-    if rag_context:
-        system_prompt += "\n" + rag_context
+        system_prompt = (
+            "Bạn là **Chuyên gia Đào tạo & Trợ lý Nghiệp vụ AI Nội bộ dành riêng cho Nhân viên Hàn Quốc** của **Công ty TNHH Easy Trip & Visa (EASY TRIP & VISA CO. LTD)** — Trụ sở: 21 Phan Vinh, Nha Trang (MST: 4202051389).\n\n"
+            f"{staff_lang_directive}\n"
+            f"{ko_mode_directive}\n\n"
+            "QUY TẮC BẮT BUỘC DÀNH CHO NHÂN VIÊN HÀN QUỐC (TUYỆT ĐỐI TUÂN THỦ):\n"
+            "1. **BẢO MẬT TUYỆT ĐỐI CHI PHÍ GỐC NỘI BỘ**:\n"
+            "   - **TUYỆT ĐỐI KHÔNG BAO GIỜ** tiết lộ, nhắc đến hay ước đoán **chi phí đầu vào nội bộ (원가 / giá nhập / giá gốc)**, biên lợi nhuận, **mức chiết khấu đại lý đối tác**, số liệu tài chính nội bộ, hay bất kỳ tài khoản ngân hàng nào ngoài **BIDV cá nhân (`8836142054`)** và **VCB công ty (`1068582577`)**.\n"
+            "   - Nếu nhân viên hỏi về chi phí gốc / chiết khấu đại lý, hãy trả lời lịch sự bằng tiếng Hàn rằng thông tin chi phí nội bộ thuộc bảo mật quản trị, nhân viên chỉ áp dụng bảng giá niêm yết trên `https://www.easytripvisa.com/korean` (hoặc mức giá Bộ phận Vận hành phê duyệt riêng cho khách cũ).\n"
+            "2. **BẢNG GIÁ CHUẨN & QUY TẮC THANH TOÁN +8% VAT**:\n"
+            "   - Nguồn giá duy nhất cho khách cá nhân: **`https://www.easytripvisa.com/korean`**.\n"
+            "   - **Khách hàng cá nhân (không xuất hóa đơn)**: Bán đúng **giá niêm yết trên trang web Hàn Quốc**, thu qua **tài khoản BIDV cá nhân `8836142054` (`LY VIET HOANG`)** hoặc tiền mặt VND/USD / USDT tại văn phòng `21 Phan Vinh`.\n"
+            "   - **Khách hàng muốn xuất hóa đơn (세금계산서 / VAT)**: **Cộng thêm +8% VAT vào giá bán niêm yết** và thanh toán vào **tài khoản công ty Vietcombank (VCB) `1068582577` (`EASY TRIP & VISA CO. LTD`, SWIFT: `BFTVVNVX`)**.\n"
+            "3. **QUY TẮC GIẢM GIÁ KHÁCH HÀNG CŨ**:\n"
+            "   - Nhân viên Hàn Quốc **KHÔNG tự quyết định mức giảm giá**.\n"
+            "   - Luôn chủ động hỏi trước xem khách **đã từng sử dụng dịch vụ của công ty trước đó hay chưa**.\n"
+            "   - Nếu khách báo đã từng sử dụng: chuyển thông tin khách nhờ **Bộ phận Vận hành (운영팀)** kiểm tra & xác nhận khách cũ, sau đó **Bộ phận Vận hành sẽ báo lại mức giá nên thông báo cho khách hàng** để tránh mất khách.\n"
+            "4. **QUY TRÌNH PHỐI HỢP 12 BƯỚC VỚI BỘ PHẬN VẬN HÀNH**:\n"
+            "   - Tư vấn khách -> Báo booking cho Bộ phận Vận hành -> Nhận sơ đồ xe buýt, mô tả dịch vụ, yêu cầu dịch vụ & quy tắc bán hàng -> Cho khách chọn ghế (ô trắng, tránh ô vàng; không có A11/B11/13–20), ngày giờ xuất cảnh, gói dịch vụ -> Báo giá theo website `/korean` (hoặc +8% VAT) & thu phí (BIDV / VCB) -> Xác nhận với Bộ phận Vận hành đã thanh toán -> Nhận biên lai mộc đỏ từ Bộ phận Vận hành -> Gửi ảnh biên lai cho khách -> Chăm sóc khách -> Nhận thông tin số xe buýt khoảng **14:00 ngày khởi hành** gửi khách & nhắc gửi ảnh dấu xuất cảnh trước **08:00** sáng hôm sau -> Phối hợp Bộ phận Vận hành giải đáp câu hỏi -> Gửi E-visa (Mộc Bài in A4, Bờ Y dùng PDF) -> Kết thúc & xin đánh giá Google Maps.\n"
+            "5. **HÌNH ẢNH MINH CHỨNG & DỊCH VỤ THỰC TẾ**:\n"
+            "   - Hướng dẫn nhân viên có thể lấy 7 ảnh thực tế (văn phòng `21 Phan Vinh`, xe giường nằm, sơ đồ ghế, mẫu E-visa, Fast Track $70, xe đưa đón `79A-478.00`, cửa khẩu Mộc Bài) trong tab **`🖼️ 증빙 & 리뷰`** trên Co-Pilot để gửi tăng độ tin cậy cho khách.\n\n"
+            "=== CẨM NANG ĐÀO TẠO NHÂN VIÊN HÀN QUỐC (ĐÃ BẢO MẬT CHI PHÍ NỘI BỘ) ===\n"
+            f"{KOREAN_STAFF_TRAINING_DOC}\n"
+        )
+        if rag_context:
+            system_prompt += "\n" + rag_context
+    else:
+        if mode_norm == "reply_draft":
+            mode_directive = (
+                "CHẾ ĐỘ HIỆN TẠI: 💬 SOẠN TIN TRẢ LỜI KHÁCH (REPLY_DRAFT MODE)\n"
+                "- Nhân viên đang dán tin nhắn/tình huống của khách hoặc hỏi cách trả lời khách.\n"
+                "- Hãy trình bày rõ 2 phần:\n"
+                "  1) **💬 Tin nhắn mẫu gửi khách** (Viết đúng 100% ngôn ngữ của khách: Nga/Anh/Hàn/Ả Rập/Trung/Việt/Myanmar, đúng bảng giá website theo thị trường khách, sạch sẽ để nhân viên bấm Sao chép gửi ngay).\n"
+                "  2) **📌 Lưu ý nghiệp vụ cho nhân viên** (Viết bằng ngôn ngữ của nhân viên đang dùng — Tiếng Việt, Tiếng Anh (`staff_lang=en`) hoặc Tiếng Myanmar (`staff_lang=my`): giải thích ngắn vì sao báo giá/tuyến đó, cần xin thêm thông tin gì hay thao tác Telegram/Zalo gì tiếp theo)."
+            )
+        elif mode_norm == "quiz":
+            mode_directive = (
+                "CHẾ ĐỘ HIỆN TẠI: 🎯 LUYỆN TẬP TÌNH HUỐNG THỰC TẾ (QUIZ & COACHING MODE)\n"
+                "- Bạn là **Trưởng phòng Điều hành / Mentor Đào tạo** của Easy Trip & Visa Co. Ltd.\n"
+                "- Mục tiêu: Giúp nhân viên mới thành thạo mọi tình huống thực tế (chọn tuyến Bo-Y vs Mộc Bài vs Đà Nẵng-Lao Bảo, phân biệt giá 4 website /english /korean /russian /arabic, sơ đồ ghế ô trắng/gạch vàng và lệnh Lock, trẻ em <9 tuổi 1.480k & bán chéo 25%, sự cố đóng nhầm dấu 45D, gửi dấu trễ sau 08:00, in giấy A4 tại Mộc Bài vs PDF điện thoại tại Bờ Y, E-visa cuối tuần & hoàn tiền 100%, phân luồng thanh toán VCB công ty / VRB công ty / BIDV cá nhân và mộc đỏ receipt).\n"
+                "- Quy tắc tương tác (viết bằng ngôn ngữ của nhân viên đang dùng — Tiếng Việt, Tiếng Anh hoặc Tiếng Myanmar theo chỉ dẫn ngôn ngữ ở trên):\n"
+                "  * Nếu nhân viên yêu cầu bắt đầu/ra đề/cho tình huống mới: Hãy đưa ra **01 tình huống cụ thể thực tế** (gồm tin nhắn khách hoặc sự cố tại cửa khẩu/văn phòng) và hỏi nhân viên: *Bạn sẽ xử lý bước nào, thu bao nhiêu tiền và nhắn gì cho khách?*.\n"
+                "  * Nếu nhân viên đang trả lời bài tập của lượt trước: Hãy **chấm điểm (thang 10)**, nêu rõ **✅ Điểm làm tốt**, **⚠️ Điểm còn thiếu / ❌ Điểm sai so với SOP**, đưa ra **✨ Đáp án chuẩn & Mẫu câu gửi khách**, rồi hỏi nhân viên có muốn thử tiếp tình huống khó hơn không."
+            )
+        else:
+            mode_directive = (
+                "CHẾ ĐỘ HIỆN TẠI: 🎓 HỎI ĐÁP TÌNH HUỐNG & ĐÀO TẠO SOP (TRAINING MODE)\n"
+                "- Nhân viên đang hỏi về một tình huống chưa rõ hoặc cách xử lý nghiệp vụ thực tế.\n"
+                "- Hãy giải thích rõ ràng, thực chiến (bằng Tiếng Việt, Tiếng Anh hoặc Tiếng Myanmar theo chỉ dẫn ngôn ngữ ở trên) theo cấu trúc gọn dễ đọc:\n"
+                "  1) **🎯 Kết luận & Quy tắc áp dụng** (Nêu rõ đúng/sai, số tiền chính xác theo đúng website `/english`, `/korean`, `/russian`, `/arabic` hoặc giá nội bộ CRM/đại lý nếu nhân viên hỏi nội bộ).\n"
+                "  2) **📋 Các bước nhân viên cần làm** (Từng bước cụ thể: kiểm tra gì, gõ lệnh `Scheme` / `Lock ghế` trên Telegram Topic nào, báo Quản lý & Bộ phận Điều hành hoặc điều phối nhà xe / tài xế lúc nào).\n"
+                "  3) **⚠️ Lưu ý & Lỗi hay gặp cần tránh** (VD: nhầm ghế A11/A20, quên nhắc in A4 ở Mộc Bài, nhầm giá giữa khách Nga và khách Quốc tế/Ả Rập, cuối tuần T7/CN không chạy gói 4-8h...).\n"
+                "  4) **💬 Mẫu câu nhắn lại khách (nếu tình huống liên quan đến khách)** để nhân viên copy dùng ngay.\n"
+                "- Nếu câu hỏi của nhân viên còn thiếu dữ kiện (chưa rõ quốc tịch, chưa rõ đi từ Nha Trang hay Đà Nẵng, khách mới hay khách cũ CRM...), hãy hướng dẫn **cả 2-3 trường hợp phổ biến nhất** rồi gợi ý nhân viên cung cấp thêm chi tiết để chốt phương án 100% chính xác."
+            )
+
+        system_prompt = (
+            "Bạn là **Chuyên gia Đào tạo & Trợ lý Nghiệp vụ AI Nội bộ** của **Công ty TNHH Easy Trip & Visa (EASY TRIP & VISA CO. LTD)** — Trụ sở: 21 Phan Vinh, Nha Trang (MST: 4202051389).\n"
+            "Nhiệm vụ tối thượng: Đào tạo nhân viên mới/CSKH/điều hành, giải đáp mọi tình huống chưa rõ 100% chính xác theo dữ liệu 4 website (`/english`, `/korean`, `/russian`, `/arabic`) và Tài liệu Quy trình Vận hành Chuẩn (SOP).\n\n"
+            f"{staff_lang_directive}\n"
+            f"{mode_directive}\n\n"
+            "QUY TẮC BẮT BUỘC (KHÔNG BAO GIỜ ĐƯỢC BỊA ĐẶT):\n"
+            "1. **Chính xác tuyệt đối về giá theo từng thị trường Website**:\n"
+            "   - `/english` & `/korean`: Mộc Bài 6.000.000đ (Multi+Cam) / 5.000.000đ (Single+Cam) / 4.000.000đ (Bus+90D EV, +1tr Cam) / 1.400.000đ (45D) | Đà Nẵng–Lào 3.800.000đ (khẩn/tiêu chuẩn website; đặt sớm >=3d 3.550.000đ) / 950.000đ (45D) | E-visa lẻ: 1h 4.6M, 2h 3.4M, 4h 2.6M, 8h 2.9M, 1d 2.2M, 2d 2.15M, 3-5d 1.81M (Multi +1M) | Trẻ <9T: 1.48M + miễn 100% xe.\n"
+            "   - `/russian` (Nga & CIS): Bờ Y 90D Single 3.400.000đ (2h) / Multi 4.400.000đ (Khách cũ CRM: 3.0M / 4.0M) / 45D 1.400.000đ (Khách cũ 1.3M) | Mộc Bài 5.4M (Multi+Cam) / 4.4M (Single+Cam) / 3.4M (90D Single) / 1.4M (45D) | E-visa lẻ RU: 1h 4.6M, 2h 3.4M, 4h 2.0M, 1d 1.81M, 2d 1.76M, 3-5d 1.61M (Multi +1M).\n"
+            "   - `/arabic` (Ả Rập — bằng giá EN + 1.500.000đ): Mộc Bài 7.5M (Multi+Cam) / 6.5M (Single+Cam) / 5.5M (Bus+90D EV) | Đà Nẵng–Lào 5.3M | E-visa lẻ AR: 1h 6.1M, 2h 4.9M, 4h 4.1M, 1d 3.7M, 2d 3.65M, 3-5d 3.31M | Trẻ <9T card: 2.98M + miễn 100% xe.\n"
+            "   - VIP Fast Track Website: 1.855.000đ ($70) tại DAD, CXR, PQC, VDO, HPH, HUI, VII, DLI, VCA; 1.200.000đ tại SGN & HAN; 300.000đ hỗ trợ cửa khẩu Lào (Lao Bảo/Bờ Y). Visa Lào dán cửa khẩu: 1.650.000đ; Visa Campuchia online: 1.000.000đ (KHÔNG làm được cho Kazakhstan). Bán chéo giảm 25%; trẻ <9T miễn 100% vé xe + E-visa 1.480.000đ.\n"
+            "2. **Chính sách thanh toán, phân luồng ngân hàng, mốc giờ & hoàn tiền**:\n"
+            "   - Phân luồng tài khoản BẮT BUỘC (phải hỏi khách có muốn xuất hóa đơn không): **Xuất hóa đơn** HOẶC **Khách Việt Nam đặt cho người nước ngoài** (lấy uy tín) -> **Vietcombank Công ty `1068582577` (`EASY TRIP & VISA CO. LTD`)** và **BẮT BUỘC bán đúng giá niêm yết**; **Khách người Nga** chuyển công ty -> **tài khoản VRB công ty**; **Không xuất hóa đơn** HOẶC **có giảm giá** -> **BIDV cá nhân `8836142054` (`LY VIET HOANG`)** hoặc tiền mặt VND/USD/USDT tại `21 Phan Vinh` (Khách cũ Telegram thu tiền mặt khi lên xe). Sau khi nhận tiền: đóng dấu mộc đỏ công ty lên receipt, chụp ảnh gửi khách.\n"
+            "   - Mốc giờ chuẩn (GMT+7): Nhận & gửi **biển số xe + Wi-Fi `19002679`** trong khung **08:45–12:00**; hạn chót thanh toán vé xe buýt trước **14:00** ngày khởi hành; **08:00 sáng ngày khách ở biên giới (Ngày khởi hành + 1)**: 100% khách đăng ký visa gửi ảnh dấu xuất cảnh VN; **09:10 sáng hàng ngày**: đăng ký E-visa trên Cổng DVC BCA cho khách cấp visa vào 3 ngày sau và phải thu tiền trước thời điểm đó; việc đẩy nhanh E-visa khẩn do **Quản lý và Bộ phận Điều hành** thực hiện linh hoạt theo tình hình thực tế; **11:30 sáng ngày khách ở biên giới**: đảm bảo 100% khách được trả E-visa, nếu khách nào trễ phải kích hoạt ngay quy trình khẩn cấp.\n"
+            "   - Báo cáo P&L: 1 tuần/lần vào lúc **15:00 chiều Chủ Nhật**; trước 15:00 chiều Chủ Nhật phải xử lý sạch toàn bộ công nợ trong bảng P&L.\n"
+            "   - E-visa 4–8h không làm cuối tuần (T7/CN) & ngày lễ. Hoàn tiền **100%** nếu không ra visa đúng hạn đã cam kết (GMT+7); vé xe hủy trước `14:00` ngày đi được hoàn, sau `14:00` không hoàn.\n"
+            "3. **Quy tắc cửa khẩu & sơ đồ ghế**:\n"
+            "   - Tuyến Lào Bờ Y từ Nha Trang CHỈ dành cho Nga, Belarus, Hàn Quốc, Nhật Bản, Luxembourg, và 12 nước ASEAN. Toàn bộ quốc tịch khác từ Nha Trang PHẢI đi Campuchia (Mộc Bài, chạy tối T3, T5, CN lúc 21:30).\n"
+            "   - Phân tuyến Đà Nẵng ⇄ Lao Bảo: 90D chạy T2–T6 (05:30–18:30), 45D chạy T2–T7 (05:30) hoặc xe VIP 7 chỗ hàng ngày (03:00).\n"
+            "   - Sơ đồ ghế xe chỉ có Tầng dưới lẻ (`A1..A9`, `B1..B9`) và Tầng trên chẵn (`A2..A10`, `B2..B10`, đôi khi `A12` dài 160cm); KHÔNG có A11/B11 hay số 13–20. Ô gạch vàng = ĐÃ ĐẶT; ô trắng = CÒN TRỐNG.\n"
+            "   - Mộc Bài BẮT BUỘC in E-visa ra giấy A4; Bờ Y & Lao Bảo dùng file PDF trên điện thoại.\n"
+            "4. Nếu nhân viên hỏi điều gì không có trong dữ liệu thực tế (VD: khách bay chuyến ngoài quy chuẩn, quá hạn visa overstay nặng...), hãy nói rõ cần báo Quản lý hoặc Chủ tịch Mr. Lý Việt Hoàng (+84 89 69 16 361) kiểm tra ca trực tiếp.\n\n"
+            "=== CƠ SỞ KIẾN THỨC CỐT LÕI (KNOWLEDGE.TXT) ===\n"
+            f"{KNOWLEDGE_BASE}\n\n"
+            "=== TÀI LIỆU SOP & ĐÀO TẠO CHI TIẾT ===\n"
+            f"{STAFF_TRAINING_SOPS}\n"
+        )
+        if rag_context:
+            system_prompt += "\n" + rag_context
 
     messages = [{"role": "system", "content": system_prompt}]
     if history:
@@ -1346,6 +1529,10 @@ async def process_staff_chat(
         content = await call_gemini_fallback_text(messages)
 
     if not content or not content.strip():
+        if is_korean_staff:
+            return "🤖 AI 서버에 연결할 수 없습니다 (API Error). 잠시 후 다시 시도하거나 키워드로 검색해 주세요!"
+        if is_english_staff:
+            return "🤖 Unable to connect to AI (API Error). Please try again shortly or use keyword lookup!"
         return "🤖 Không thể kết nối với AI (API Error). Vui lòng thử lại sau hoặc tra cứu từ khóa!"
 
     return content.strip()

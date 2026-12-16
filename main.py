@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 import httpx
 from fastapi import FastAPI, Request, BackgroundTasks, Response, UploadFile, File, Depends, Header, HTTPException
 import shutil
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, RedirectResponse, FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 import uvicorn
@@ -168,6 +168,37 @@ if not os.path.exists("static"):
 
 # Mount thư mục static để truy cập ảnh sơ đồ ghế từ URL
 app.mount("/static", StaticFiles(directory="static"), name="static")
+
+# Đường dẫn nhanh tới từng phiên bản ngôn ngữ của Co-Pilot Studio (đặt trước mount StaticFiles)
+@app.get("/copilot")
+@app.get("/copilot/")
+async def copilot_root_redirect():
+    return RedirectResponse(url="/copilot/index.html")
+
+
+@app.get("/copilot/ko")
+@app.get("/copilot/korean")
+async def copilot_ko_redirect():
+    return RedirectResponse(url="/copilot/index_ko.html")
+
+
+@app.get("/copilot/en")
+@app.get("/copilot/english")
+async def copilot_en_redirect():
+    return RedirectResponse(url="/copilot/index_en.html")
+
+
+@app.get("/copilot/sw.js")
+async def copilot_service_worker():
+    return FileResponse(
+        os.path.join(os.path.dirname(__file__), "copilot", "sw.js"),
+        media_type="application/javascript",
+        headers={
+            "Service-Worker-Allowed": "/copilot/",
+            "Cache-Control": "no-cache, no-store, must-revalidate",
+        },
+    )
+
 
 # Mount thư mục copilot để truy cập dashboard quản lý live chat
 if not os.path.exists("copilot"):
@@ -938,9 +969,7 @@ async def process_omnichannel_logic(user_id, platform, user_text, session_id, ag
                     f"🏷️ <b>Đại lý / Nguồn:</b> {agent or 'Trực tiếp'}\n\n"
                     f"👉 <i>Mau check tài khoản xem lúa về chưa rồi bấm xác nhận bên dưới nhé bạn iu!</i>"
                 )
-                admin_id = os.getenv("ADMIN_TELEGRAM_ID")
-                admin_group = os.getenv("ADMIN_GROUP_CHAT_ID")
-                topic_id = os.getenv("ADMIN_GROUP_TOPIC_ID", "")
+                admin_id = os.getenv("ADMIN_TELEGRAM_ID") or os.getenv("ID_TELEGRAM_QUAN_TRI")
                 bot = tg_app.bot
                 if admin_id:
                     try:
@@ -952,19 +981,6 @@ async def process_omnichannel_logic(user_id, platform, user_text, session_id, ag
                         )
                     except Exception as e_adm:
                         print(f"⚠️ Gửi thông báo đơn mới tới Admin cá nhân lỗi:", e_adm)
-
-                if admin_group and str(admin_group) != str(admin_id):
-                    try:
-                        t_id = int(topic_id) if topic_id else None
-                        await bot.send_message(
-                            chat_id=int(admin_group),
-                            message_thread_id=t_id,
-                            text=msg,
-                            parse_mode="HTML",
-                            reply_markup=keyboard
-                        )
-                    except Exception as e_grp:
-                        print(f"⚠️ Gửi thông báo đơn mới vào nhóm Admin lỗi:", e_grp)
 
         return reply, image_to_send
     except Exception as e:
@@ -988,7 +1004,7 @@ async def process_omnichannel_logic(user_id, platform, user_text, session_id, ag
 # === ENDPOINTS ===
 
 def verify_admin_access(authorization: str = Header(None)):
-    expected_password = os.getenv("ADMIN_ACCESS_PASSWORD", "Easytrip0301!")
+    expected_password = os.getenv("ADMIN_ACCESS_PASSWORD", "03012026")
     if not authorization:
         raise HTTPException(status_code=401, detail="Mã truy cập bị thiếu.")
     token = authorization.split(" ")[-1] if " " in authorization else authorization
@@ -1000,7 +1016,7 @@ def verify_admin_access(authorization: str = Header(None)):
 async def verify_code(request: Request):
     body = await request.json()
     code = body.get("code", "")
-    expected = os.getenv("ADMIN_ACCESS_PASSWORD", "Easytrip0301!")
+    expected = os.getenv("ADMIN_ACCESS_PASSWORD", "03012026")
     if code == expected:
         return {"success": True}
     return {"success": False, "message": "Mã truy cập không chính xác!"}
@@ -2155,7 +2171,13 @@ async def api_staff_chat(request: Request):
         if question:
             question = f"{question}\n\n{notes_str}"
         else:
-            question = f"Vui lòng kiểm tra và xử lý thông tin tệp/ảnh sau đây:\n{notes_str}"
+            lang_l = (staff_lang or "").strip().lower()
+            if lang_l in {"ko", "kr", "kor", "korean"}:
+                question = f"다음 첨부 파일/이미지를 확인하고 SOP 기준에 따라 안내해 주세요:\n{notes_str}"
+            elif lang_l in {"en", "eng", "english"}:
+                question = f"Please inspect and analyze the following attached file(s)/image(s):\n{notes_str}"
+            else:
+                question = f"Vui lòng kiểm tra và xử lý thông tin tệp/ảnh sau đây:\n{notes_str}"
             
     try:
         from ai_agent import process_staff_chat

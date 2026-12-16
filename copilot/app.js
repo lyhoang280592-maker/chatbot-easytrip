@@ -4,7 +4,14 @@
 
 const isArabicUI = window.location.pathname.includes('index_ar.html') || window.location.pathname.includes('arabic.html');
 const isFrenchUI = window.location.pathname.includes('index_fr.html') || window.location.pathname.includes('french.html');
+const isKoreanUI = window.location.pathname.includes('index_ko.html') || window.location.pathname.includes('korean.html');
 const isEnglishUI = window.location.pathname.includes('index_en.html') || window.location.pathname.includes('english.html') || window.location.pathname.includes('index_my.html');
+
+function uiText(vi, en, ko) {
+    if (isKoreanUI) return ko;
+    if (isEnglishUI) return en;
+    return vi;
+}
 
 // Các phần tử giao diện
 const customerChatHistory = document.getElementById('customer-chat-history');
@@ -63,6 +70,33 @@ const defaultLessons = [
     }
 ];
 
+const defaultLessonsKo = [
+    {
+        id: 'def-ko-1',
+        keywords: ['한국', '한국인', '라오스', '보이', '비자런', '45일', '90일'],
+        promptText: "한국인인데 나트랑에서 라오스 비자런을 가고 싶어요.",
+        response: "🚌 안녕하세요! 한국 국적 고객님은 라오스 무비자 입국이 가능하여 **나트랑 ↔ 라오스(보이 국경 Bờ Y)** 노선으로 안내해 드립니다.\n\n* **45일 무비자 버스 왕복:** 1,400,000 VND (매일 21:30 출발 → 익일 09:30 귀환)\n* **90일 E-비자 + 버스 패키지:** 4,000,000 VND (화·목·일 21:30 출발 → 익일 13:00 귀환)\n👉 출발 희망일과 기존 이용 여부, 세금계산서 필요 여부를 알려주시면 좌석 배치도를 확인해 드리겠습니다!"
+    },
+    {
+        id: 'def-ko-2',
+        keywords: ['캄보디아', '목바이', '미국', '영국', '캐나다', '호주', '국경'],
+        promptText: "캄보디아 목바이 90일 비자런 요금과 일정이 궁금합니다.",
+        response: "🇰🇭 안녕하세요! **나트랑 ↔ 캄보디아(목바이 국경 Mộc Bài)** 노선은 매주 화·목·일 21:30에 출발합니다.\n\n* **45일 무비자 버스:** 1,400,000 VND\n* **버스 + 90일 단수 E-비자:** 4,000,000 VND (캄보디아 비자 포함 시 5,000,000 VND / 복수+캄보디아 비자 6,000,000 VND)\n👉 목바이 국경에서는 E-비자 A4 용지 인쇄가 필수입니다. 국적과 현재 비자 만료일을 알려주시면 일정을 잡아드리겠습니다."
+    },
+    {
+        id: 'def-ko-3',
+        keywords: ['e-비자', '단독', '3~5일', '비용', '요금', '가격', '발급'],
+        promptText: "베트남 90일 E-비자 단독 신청 요금은 얼마인가요?",
+        response: "💳 한국어 공식 웹사이트(easytripvisa.com/korean) 기준 **베트남 E-비자 단독 신청(단수 입국)** 요금 안내입니다:\n* **일반 (3~5영업일):** 1,810,000 VND\n* **급행 2영업일 / 1영업일:** 2,150,000 VND / 2,200,000 VND\n* **긴급 당일 (8시간 / 4시간 / 2시간 / 1시간):** 2,900,000 / 2,600,000 / 3,400,000 / 4,600,000 VND\n*(복수 입국 선택 시 +1,000,000 VND · 세금계산서 발행 시 +8% VAT 가산)*"
+    },
+    {
+        id: 'def-ko-4',
+        keywords: ['공항', '패스트트랙', 'vip', '나트랑', '깜란', '다낭'],
+        promptText: "나트랑 공항 VIP 패스트트랙 요금이 얼마인가요?",
+        response: "✈️ Easy Trip & Visa **공항 VIP 패스트트랙** 서비스 안내입니다!\n* **나트랑(CXR) · 다낭(DAD) · 푸꾸옥(PQC) 등 지방 공항:** 1,855,000 VND ($70)\n* **호치민(SGN) · 하노이(HAN) 공항:** 1,200,000 VND\n👉 대기 줄 없이 신속한 입출국 심사를 도와드립니다. 이용하실 공항과 항공편 일정을 알려주세요!"
+    }
+];
+
 // Khởi tạo bộ não học tập (Tải từ localStorage hoặc rỗng)
 let learnedLessons = [];
 const BACKEND_URL = window.location.origin;
@@ -117,7 +151,7 @@ async function submitAuthCode() {
     const input = document.getElementById('auth-password-input');
     const password = input.value.trim();
     if (!password) {
-        showNotification("Vui lòng nhập mã bảo mật!", "warning");
+        showNotification(uiText("Vui lòng nhập mã bảo mật!", "Please enter the access code!", "보안 접속 코드를 입력해 주세요!"), "warning");
         return;
     }
     
@@ -130,19 +164,22 @@ async function submitAuthCode() {
         const data = await response.json();
         if (data.success) {
             localStorage.setItem('admin_access_code', password);
-            showNotification("Đăng nhập quản trị thành công!");
+            showNotification(uiText("Đăng nhập quản trị thành công!", "Admin verification successful!", "인증이 완료되었습니다!"));
             showAuthGate(false);
             if (document.getElementById('tab-btn-live') && document.getElementById('tab-btn-live').classList.contains('active')) {
                 startLivePolling();
                 loadLiveBrainLessons();
             }
         } else {
-            showNotification(data.message || "Mã truy cập không chính xác!", "warning");
+            const errMsg = isKoreanUI
+                ? "접속 비밀번호가 올바르지 않습니다!"
+                : (isEnglishUI ? "Invalid access code!" : (data.message || "Mã truy cập không chính xác!"));
+            showNotification(errMsg, "warning");
             input.value = '';
             input.focus();
         }
     } catch (e) {
-        showNotification("Lỗi kết nối server xác thực.", "warning");
+        showNotification(uiText("Lỗi kết nối server xác thực.", "Auth server connection error.", "인증 서버 연결 오류가 발생했습니다."), "warning");
     }
 }
 
@@ -150,8 +187,25 @@ function checkAuthOnStartup() {
     const token = localStorage.getItem('admin_access_code');
     if (!token) {
         showAuthGate(true);
-    } else {
-        showAuthGate(false);
+        return;
+    }
+    showAuthGate(false);
+    if (window.location.protocol.startsWith('http')) {
+        originalFetch(`${BACKEND_URL}/api/verify_code`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ code: token })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (!data || !data.success) {
+                localStorage.removeItem('admin_access_code');
+                showAuthGate(true);
+            }
+        })
+        .catch(() => {
+            // Keep cached token during temporary network outage
+        });
     }
 }
 
@@ -238,13 +292,13 @@ function setBackendOnline(online) {
     if (online) {
         indicator.classList.remove('offline');
         indicator.classList.add('online');
-        text.textContent = 'Backend Online';
-        indicator.title = 'Đang đồng bộ thời gian thực với server!';
+        text.textContent = uiText('Backend Online', 'Backend Online', '서버 연결됨');
+        indicator.title = uiText('Đang đồng bộ thời gian thực với server!', 'Synced in real time with backend server!', '백엔드 서버와 실시간 동기화 중입니다.');
     } else {
         indicator.classList.remove('online');
         indicator.classList.add('offline');
-        text.textContent = 'Backend Offline';
-        indicator.title = 'Nhấp để kiểm tra lại kết nối';
+        text.textContent = uiText('Backend Offline', 'Backend Offline', '오프라인 모드');
+        indicator.title = uiText('Nhấp để kiểm tra lại kết nối', 'Click to re-check server connection', '클릭하여 서버 연결을 다시 확인하세요.');
     }
 }
 
@@ -264,9 +318,10 @@ function initBrain() {
     checkBackendConnection();
     // Đăng ký sự kiện click nút kết nối để kiểm tra lại
     const indicator = document.getElementById('backend-sync-indicator');
-    if (indicator) {
+    if (indicator && !indicator.dataset.boundClick) {
+        indicator.dataset.boundClick = '1';
         indicator.addEventListener('click', () => {
-            showNotification('Đang kiểm tra kết nối với server...', 'info');
+            showNotification(uiText('Đang kiểm tra kết nối với server...', 'Checking server connection...', '서버 연결 상태를 확인하는 중...'), 'info');
             checkBackendConnection();
         });
     }
@@ -301,16 +356,16 @@ function learnLesson(keywords, promptText, response) {
         .then(res => res.json())
         .then(data => {
             if (data.success) {
-                showNotification('Đã đồng bộ trực tiếp vào Tri thức thực tế của AI Agent!');
+                showNotification(uiText('Đã đồng bộ trực tiếp vào Tri thức thực tế của AI Agent!', 'Synced directly to live AI knowledge!', 'AI 지식 허브에 실시간 반영되었습니다!'));
             } else {
-                showNotification('Lỗi đồng bộ: ' + data.message, 'warning');
+                showNotification(uiText('Lỗi đồng bộ: ', 'Sync error: ', '동기화 오류: ') + (data.message || ''), 'warning');
             }
         })
         .catch(err => {
-            showNotification('Lỗi kết nối đồng bộ backend.', 'warning');
+            showNotification(uiText('Lỗi kết nối đồng bộ backend.', 'Backend sync connection error.', '백엔드 동기화 연결 오류가 발생했습니다.'), 'warning');
         });
     } else {
-        showNotification('Đã học trên máy (Chế độ giả lập).');
+        showNotification(uiText('Đã học trên máy (Chế độ giả lập).', 'Saved locally (Sandbox simulation).', '로컬 샌드박스에 학습 내용이 저장되었습니다.'));
     }
     
     setTimeout(() => {
@@ -325,7 +380,11 @@ function learnLesson(keywords, promptText, response) {
 
 // Xóa bài học
 btnClearBrain.addEventListener('click', () => {
-    if (confirm('Bạn có chắc chắn muốn xoá toàn bộ bài học đã dạy cho Bot không?')) {
+    if (confirm(uiText(
+        'Bạn có chắc chắn muốn xoá toàn bộ bài học đã dạy cho Bot không?',
+        'Are you sure you want to clear all taught lessons?',
+        '봇에게 직접 학습시킨 모든 내용을 초기화하시겠습니까?'
+    ))) {
         learnedLessons = [];
         localStorage.removeItem('hitl_bot_lessons');
         updateBrainUI();
@@ -337,34 +396,40 @@ btnClearBrain.addEventListener('click', () => {
 function updateBrainUI() {
     // Giữ lại các bài học mặc định
     let html = '';
+    const activeDefaultLessons = isKoreanUI ? defaultLessonsKo : defaultLessons;
+    const labelLearned = uiText('Được Dạy Trực Tiếp', 'Taught Directly', '직접 학습됨');
+    const labelDefault = uiText('Tri Thức Gốc', 'Core Knowledge', '기본 지식');
+    const labelMatch = uiText('Khớp:', 'Match:', '키워드:');
+    const labelAsk = uiText('Nếu khách hỏi:', 'Client asks:', '고객 질문:');
+    const labelAns = uiText('Bot sẽ trả lời:', 'Bot replies:', 'AI 추천 답변:');
     
     // Render bài học đã học trước
     learnedLessons.forEach(l => {
         html += `
         <div class="lesson-card" id="card-${l.id}">
             <div class="lesson-meta">
-                <span class="badge learned">Được Dạy Trực Tiếp</span>
-                <span>Khớp: <code>${l.keywords.join(', ')}</code></span>
+                <span class="badge learned">${labelLearned}</span>
+                <span>${labelMatch} <code>${l.keywords.join(', ')}</code></span>
             </div>
             <div class="lesson-qa">
-                <div><strong>Nếu khách hỏi:</strong> "${l.promptText}"</div>
-                <div><strong>Bot sẽ trả lời:</strong> "${formatResponseForPreview(l.response)}"</div>
+                <div><strong>${labelAsk}</strong> "${l.promptText}"</div>
+                <div><strong>${labelAns}</strong> "${formatResponseForPreview(l.response)}"</div>
             </div>
         </div>
         `;
     });
 
     // Render bài học mặc định ban đầu
-    defaultLessons.forEach(l => {
+    activeDefaultLessons.forEach(l => {
         html += `
         <div class="lesson-card default">
             <div class="lesson-meta">
-                <span class="badge default">Tri Thức Gốc</span>
-                <span>Khớp: <code>${l.keywords.slice(0, 3).join(', ')}</code></span>
+                <span class="badge default">${labelDefault}</span>
+                <span>${labelMatch} <code>${l.keywords.slice(0, 3).join(', ')}</code></span>
             </div>
             <div class="lesson-qa">
-                <div><strong>Nếu khách hỏi:</strong> "${l.promptText}"</div>
-                <div><strong>Bot sẽ trả lời:</strong> "${formatResponseForPreview(l.response)}"</div>
+                <div><strong>${labelAsk}</strong> "${l.promptText}"</div>
+                <div><strong>${labelAns}</strong> "${formatResponseForPreview(l.response)}"</div>
             </div>
         </div>
         `;
@@ -433,7 +498,8 @@ function calculateConfidence(inputText) {
     });
 
     // 2. Kiểm tra trong các bài học gốc
-    defaultLessons.forEach(lesson => {
+    const activeDefaultLessons = isKoreanUI ? defaultLessonsKo : defaultLessons;
+    activeDefaultLessons.forEach(lesson => {
         let matchCount = 0;
         lesson.keywords.forEach(kw => {
             if (cleanedInput.includes(kw)) {
@@ -457,8 +523,12 @@ function calculateConfidence(inputText) {
     if (maxScore < 20) {
         return {
             confidence: Math.max(5, Math.round(maxScore)),
-            draftText: "Dạ, Easy Trip xin ghi nhận thông tin của bạn. Bạn vui lòng đợi trong giây lát, nhân viên tư vấn sẽ liên hệ và giải đáp trực tiếp cho bạn ngay ạ! 📞",
-            keywords: ['nhân viên', 'đợi']
+            draftText: uiText(
+                "Dạ, Easy Trip xin ghi nhận thông tin của bạn. Bạn vui lòng đợi trong giây lát, nhân viên tư vấn sẽ liên hệ và giải đáp trực tiếp cho bạn ngay ạ! 📞",
+                "Thank you for contacting Easy Trip & Visa! Please wait a moment, our specialist will reply to you shortly. 📞",
+                "문의 감사합니다! Easy Trip & Visa 담당자가 확인 후 곧바로 정확하게 안내해 드리겠습니다. 잠시만 기다려 주세요! 📞"
+            ),
+            keywords: ['support', 'wait']
         };
     }
 
@@ -489,7 +559,7 @@ function handleCustomerSend(text) {
 
     lastCustomerMessage = text;
     appendMessageToPhone('user', text);
-    appendMessageToAgent('user', 'Khách hàng', text);
+    appendMessageToAgent('user', uiText('Khách hàng', 'Customer', '고객'), text);
     processCopilotDraft(text);
 }
 
@@ -552,7 +622,7 @@ function formatMarkdown(text) {
 
 function processCopilotDraft(question) {
     customerQuestionText.textContent = `"${question}"`;
-    draftTextarea.value = "Đang phân tích và soạn bản nháp...";
+    draftTextarea.value = uiText("Đang phân tích và soạn bản nháp...", "Analyzing and drafting reply...", "질문을 분석하고 초안을 작성 중입니다...");
     
     btnApprove.disabled = true;
     btnEditSend.disabled = true;
@@ -587,7 +657,7 @@ function processCopilotDraft(question) {
 btnApprove.addEventListener('click', () => {
     const finalReply = draftTextarea.value;
     appendMessageToPhone('bot', finalReply);
-    appendMessageToAgent('bot', 'Bot AI (Bạn đã duyệt)', finalReply);
+    appendMessageToAgent('bot', uiText('Bot AI (Bạn đã duyệt)', 'AI Assistant (Approved)', 'AI 어시스턴트 (승인 완료)'), finalReply);
 
     approvedCount++;
     updateStats();
@@ -598,7 +668,7 @@ btnApprove.addEventListener('click', () => {
 btnEditSend.addEventListener('click', () => {
     const editedReply = draftTextarea.value;
     appendMessageToPhone('bot', editedReply);
-    appendMessageToAgent('bot', 'Bot AI (Đã sửa & dạy học)', editedReply);
+    appendMessageToAgent('bot', uiText('Bot AI (Đã sửa & dạy học)', 'AI Assistant (Edited & Taught)', 'AI 어시스턴트 (수정 및 학습)'), editedReply);
 
     const keywords = extractKeywords(lastCustomerMessage);
     learnLesson(keywords, lastCustomerMessage, editedReply);
@@ -612,7 +682,7 @@ btnEditSend.addEventListener('click', () => {
 btnTakeover.addEventListener('click', () => {
     const manualReply = draftTextarea.value;
     appendMessageToPhone('agent', manualReply);
-    appendMessageToAgent('agent', 'Agent (Bạn trực tiếp chat)', manualReply);
+    appendMessageToAgent('agent', uiText('Agent (Bạn trực tiếp chat)', 'Agent (Manual Reply)', '상담원 (직접 응대)'), manualReply);
 
     const keywords = extractKeywords(lastCustomerMessage);
     learnLesson(keywords, lastCustomerMessage, manualReply);
@@ -623,7 +693,7 @@ btnTakeover.addEventListener('click', () => {
 });
 
 function resetDraftArea() {
-    customerQuestionText.textContent = "Đang đợi tin nhắn mới từ khách hàng...";
+    customerQuestionText.textContent = uiText("Đang đợi tin nhắn mới từ khách hàng...", "Waiting for new message from customer...", "고객의 새 메시지를 기다리는 중입니다...");
     draftTextarea.value = "";
     copilotConfidenceBadge.textContent = "--%";
     copilotConfidenceBadge.className = 'conf-low';
@@ -658,6 +728,83 @@ queryChips.forEach(chip => {
     });
 });
 
+// ===================================================================
+// PWA (PROGRESSIVE WEB APP) — SERVICE WORKER & MOBILE INSTALL SUPPORT
+// ===================================================================
+let deferredPwaPrompt = null;
+
+function isIosSafariDevice() {
+    const ua = window.navigator.userAgent || '';
+    const isIos = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    return isIos;
+}
+
+function isRunningStandalonePwa() {
+    return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+
+function initPwaSupport() {
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/copilot/sw.js', { scope: '/copilot/' })
+            .catch(err => console.warn('PWA SW registration error:', err));
+    }
+
+    const installBtn = document.getElementById('btn-pwa-install');
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPwaPrompt = e;
+        if (installBtn && !isRunningStandalonePwa()) {
+            installBtn.style.display = 'inline-flex';
+        }
+    });
+
+    window.addEventListener('appinstalled', () => {
+        deferredPwaPrompt = null;
+        if (installBtn) installBtn.style.display = 'none';
+        showNotification(uiText(
+            'Đã cài đặt Easy Trip Co-Pilot lên màn hình chính!',
+            'Easy Trip Co-Pilot installed to your home screen!',
+            'Easy Trip Co-Pilot 앱이 홈 화면에 설치되었습니다!'
+        ));
+    });
+
+    if (installBtn && isIosSafariDevice() && !isRunningStandalonePwa()) {
+        installBtn.style.display = 'inline-flex';
+    }
+}
+
+async function triggerPwaInstall() {
+    const installBtn = document.getElementById('btn-pwa-install');
+    if (deferredPwaPrompt) {
+        deferredPwaPrompt.prompt();
+        try {
+            const choice = await deferredPwaPrompt.userChoice;
+            if (choice && choice.outcome === 'accepted' && installBtn) {
+                installBtn.style.display = 'none';
+            }
+        } catch (e) {
+            // ignore
+        }
+        deferredPwaPrompt = null;
+        return;
+    }
+
+    if (isIosSafariDevice()) {
+        showNotification(uiText(
+            'Trên iPhone Safari: bấm nút Chia sẻ (⬆️) ở dưới ➔ chọn "Thêm vào MH chính".',
+            'On iPhone Safari: tap Share (⬆️) ➔ select "Add to Home Screen".',
+            '아이폰 Safari: 하단 공유(⬆️) 버튼 클릭 ➔ "홈 화면에 추가"를 선택하세요!'
+        ), 'info');
+    } else {
+        showNotification(uiText(
+            'Mở menu trình duyệt Chrome (⋮) ➔ chọn "Cài đặt ứng dụng / Thêm vào màn hình chính".',
+            'Open Chrome menu (⋮) ➔ tap "Install app" or "Add to Home screen".',
+            '크롬 메뉴(⋮)에서 "앱 설치" 또는 "홈 화면에 추가"를 눌러 설치해 주세요!'
+        ), 'info');
+    }
+}
+
 // Khởi chạy khi tải trang
 window.addEventListener('DOMContentLoaded', () => {
     initBrain();
@@ -667,6 +814,7 @@ window.addEventListener('DOMContentLoaded', () => {
     switchTab(savedTab);
     setupStaffChatDragAndDrop();
     setupStaffChatPaste();
+    initPwaSupport();
 });
 
 
@@ -719,9 +867,7 @@ function switchTab(tabName) {
         stopLivePolling();
         // Initialize Operations defaults
         calculateOps();
-        updateGreetingTemplate();
-        updatePaymentTemplate();
-        updateFeedbackTemplate();
+        changeSopLanguage();
     }
 }
 
@@ -743,7 +889,7 @@ function stopLivePolling() {
 // Ép làm mới danh sách phiên từ Backend SQLite
 async function reloadLiveSessions() {
     const btn = document.getElementById('btn-reload-channels');
-    if (btn) btn.innerHTML = '<span>⏳</span> <span>Đang tải...</span>';
+    if (btn) btn.innerHTML = `<span>⏳</span> <span>${uiText('Đang tải...', 'Loading...', '로딩 중...')}</span>`;
     try {
         await fetch(`${BACKEND_URL}/api/sessions/reload`, { method: 'POST' });
         await pollLiveSessions();
@@ -751,24 +897,24 @@ async function reloadLiveSessions() {
             await updateActiveLiveSessionDetail(true, true);
         }
     } catch (e) {
-        console.error("Lỗi reload sessions:", e);
+        console.error("Reload sessions error:", e);
     } finally {
-        if (btn) btn.innerHTML = '<span>🔄</span> <span>Tải lại</span>';
+        if (btn) btn.innerHTML = `<span>🔄</span> <span>${uiText('Tải lại', 'Reload', '새로고침')}</span>`;
     }
 }
 
 // Ép làm mới tin nhắn phiên hiện tại từ Database
 async function reloadCurrentActiveSession() {
     const btn = document.getElementById('btn-reload-chat');
-    if (btn) btn.innerHTML = '<span>⏳</span> <span>Đang tải...</span>';
+    if (btn) btn.innerHTML = `<span>⏳</span> <span>${uiText('Đang tải...', 'Loading...', '로딩 중...')}</span>`;
     try {
         if (activeSessionId) {
             await updateActiveLiveSessionDetail(true, true);
         }
     } catch (e) {
-        console.error("Lỗi reload active session:", e);
+        console.error("Reload active session error:", e);
     } finally {
-        if (btn) btn.innerHTML = '<span>🔄</span> <span>Làm mới</span>';
+        if (btn) btn.innerHTML = `<span>🔄</span> <span>${uiText('Làm mới', 'Refresh', '대화 갱신')}</span>`;
     }
 }
 
@@ -799,7 +945,7 @@ function renderLiveChannelsList() {
     if (!container) return;
     
     if (liveSessions.length === 0) {
-        container.innerHTML = `<div class="no-channels">Không có cuộc trò chuyện nào đang hoạt động.</div>`;
+        container.innerHTML = `<div class="no-channels">${uiText('Không có cuộc trò chuyện nào đang hoạt động.', 'No active conversations.', '현재 진행 중인 대화가 없습니다.')}</div>`;
         return;
     }
     
@@ -818,7 +964,7 @@ function renderLiveChannelsList() {
             modeClass = 'mode-manual';
         }
         
-        const draftIndicator = session.pending_draft ? ' <span class="badge learned" style="font-size:0.6rem; margin-left:4px;">Draft</span>' : '';
+        const draftIndicator = session.pending_draft ? ` <span class="badge learned" style="font-size:0.6rem; margin-left:4px;">${uiText('Draft', 'Draft', '초안')}</span>` : '';
         
         html += `
         <div class="channel-item ${isActive}" onclick="selectLiveSession('${session.session_id}')">
@@ -826,7 +972,7 @@ function renderLiveChannelsList() {
                 <span class="channel-name">${session.customer_name}</span>
                 <span class="channel-platform ${platformClass}">${session.platform}</span>
             </div>
-            <div class="channel-item-last-msg">${session.last_message || 'Không có nội dung'}</div>
+            <div class="channel-item-last-msg">${session.last_message || uiText('Không có nội dung', 'No content', '메시지 내용 없음')}</div>
             <div class="channel-item-footer">
                 <span>${session.last_update ? session.last_update.split(' ')[1] : ''}</span>
                 <span class="channel-mode-badge ${modeClass}">${modeLabel}${draftIndicator}</span>
@@ -877,17 +1023,17 @@ async function updateActiveLiveSessionDetail(forceScroll = false, forceRefresh =
         const historyContainer = document.getElementById('live-chat-history-container');
         let html = '';
         if (data.history.length === 0) {
-            html = `<div class="no-active-chat"><p>Không có tin nhắn nào trong cuộc trò chuyện.</p></div>`;
+            html = `<div class="no-active-chat"><p>${uiText('Không có tin nhắn nào trong cuộc trò chuyện.', 'No messages in this conversation.', '이 대화에 아직 메시지가 없습니다.')}</p></div>`;
         } else {
             data.history.forEach(msg => {
-                let sender = 'Khách hàng';
+                let sender = uiText('Khách hàng', 'Customer', '고객');
                 let roleClass = 'user';
                 
                 if (msg.role === 'assistant' || msg.role === 'model') {
                     sender = 'Bot AI';
                     roleClass = 'bot';
                 } else if (msg.role === 'agent') {
-                    sender = 'Agent (Bạn)';
+                    sender = uiText('Agent (Bạn)', 'Agent (You)', '상담원 (나)');
                     roleClass = 'agent-manual';
                 }
                 
@@ -980,13 +1126,17 @@ async function changeGlobalBotMode() {
         const data = await response.json();
         if (data.success) {
             updateGlobalBotUI(newMode);
-            const modeText = newMode === 'auto' ? '🟢 BẬT Tự Động (Auto)' : (newMode === 'copilot' ? '🟡 Co-Pilot (Nháp & Duyệt)' : '🔴 TẮT Bot (Tạm Dừng / Test)');
-            showNotification(`Đã chuyển trạng thái Bot toàn hệ thống sang: ${modeText}`);
+            const modeText = newMode === 'auto'
+                ? uiText('🟢 BẬT Tự Động (Auto)', '🟢 Auto Reply (Auto)', '🟢 자동 응답 (Auto)')
+                : (newMode === 'copilot'
+                    ? uiText('🟡 Co-Pilot (Nháp & Duyệt)', '🟡 Co-Pilot (Draft & Review)', '🟡 초안 검수 (Co-Pilot)')
+                    : uiText('🔴 TẮT Bot (Tạm Dừng / Test)', '🔴 Bot Off (Paused / Test)', '🔴 봇 정지 (Off)'));
+            showNotification(uiText(`Đã chuyển trạng thái Bot toàn hệ thống sang: ${modeText}`, `Global bot mode switched to: ${modeText}`, `전체 시스템 봇 모드가 전환되었습니다: ${modeText}`));
         } else {
-            showNotification(data.message || "Không thể đổi trạng thái", "warning");
+            showNotification(data.message || uiText("Không thể đổi trạng thái", "Unable to change bot mode", "봇 모드를 변경할 수 없습니다."), "warning");
         }
     } catch (e) {
-        showNotification("Lỗi kết nối máy chủ", "warning");
+        showNotification(uiText("Lỗi kết nối máy chủ", "Server connection error", "서버 연결 오류가 발생했습니다."), "warning");
     }
 }
 
@@ -1006,11 +1156,14 @@ async function changeSessionMode() {
         
         const data = await response.json();
         if (data.success) {
-            showNotification(`Đã chuyển sang chế độ ${newMode === 'auto' ? 'Tự Động' : (newMode === 'copilot' ? 'Co-Pilot' : 'Agent Takeover')}`);
+            const modeLabel = newMode === 'auto'
+                ? uiText('Tự Động', 'Auto', '자동 응답')
+                : (newMode === 'copilot' ? uiText('Co-Pilot', 'Co-Pilot', '초안 검수') : uiText('Agent Takeover', 'Manual', '수동 응대'));
+            showNotification(uiText(`Đã chuyển sang chế độ ${modeLabel}`, `Switched session mode to ${modeLabel}`, `${modeLabel} 모드로 전환되었습니다.`));
             updateActiveLiveSessionDetail(true);
         }
     } catch (e) {
-        showNotification("Lỗi kết nối khi đổi chế độ", "warning");
+        showNotification(uiText("Lỗi kết nối khi đổi chế độ", "Connection error changing mode", "모드 변경 중 서버 연결 오류가 발생했습니다."), "warning");
     }
 }
 
@@ -1033,14 +1186,14 @@ async function sendLiveManualMessage() {
         
         const data = await response.json();
         if (data.success) {
-            showNotification("Đã gửi tin nhắn trực tiếp!");
+            showNotification(uiText("Đã gửi tin nhắn trực tiếp!", "Direct message sent!", "고객에게 메시지를 발송했습니다!"));
             document.getElementById('session-mode-select').value = 'manual';
             updateActiveLiveSessionDetail(true);
         } else {
-            showNotification("Lỗi: " + data.message, "warning");
+            showNotification(uiText("Lỗi: ", "Error: ", "오류: ") + (data.message || ''), "warning");
         }
     } catch (e) {
-        showNotification("Lỗi kết nối server.", "warning");
+        showNotification(uiText("Lỗi kết nối server.", "Server connection error.", "서버 연결 오류가 발생했습니다."), "warning");
     }
 }
 
@@ -1055,13 +1208,13 @@ async function approveLiveDraft() {
         
         const data = await response.json();
         if (data.success) {
-            showNotification("Đã duyệt và gửi tin nhắn!");
+            showNotification(uiText("Đã duyệt và gửi tin nhắn!", "Draft approved and sent!", "초안을 승인하여 발송했습니다!"));
             updateActiveLiveSessionDetail(true);
         } else {
-            showNotification("Lỗi: " + data.message, "warning");
+            showNotification(uiText("Lỗi: ", "Error: ", "오류: ") + (data.message || ''), "warning");
         }
     } catch (e) {
-        showNotification("Lỗi kết nối server.", "warning");
+        showNotification(uiText("Lỗi kết nối server.", "Server connection error.", "서버 연결 오류가 발생했습니다."), "warning");
     }
 }
 
@@ -1082,14 +1235,14 @@ async function editSendLiveDraft() {
         
         const data = await response.json();
         if (data.success) {
-            showNotification("Đã sửa, gửi và dạy Bot bài học thành công!");
+            showNotification(uiText("Đã sửa, gửi và dạy Bot bài học thành công!", "Edited, sent & taught AI successfully!", "답변을 수정하여 발송하고 AI에 학습시켰습니다!"));
             updateActiveLiveSessionDetail(true);
             loadLiveBrainLessons();
         } else {
-            showNotification("Lỗi: " + data.message, "warning");
+            showNotification(uiText("Lỗi: ", "Error: ", "오류: ") + (data.message || ''), "warning");
         }
     } catch (e) {
-        showNotification("Lỗi kết nối server.", "warning");
+        showNotification(uiText("Lỗi kết nối server.", "Server connection error.", "서버 연결 오류가 발생했습니다."), "warning");
     }
 }
 
@@ -1102,17 +1255,22 @@ async function loadLiveBrainLessons() {
         if (!data.success) return;
         
         let html = '';
+        const lblManual = uiText('Đã dạy tay', 'Manual Taught', '직접 학습됨');
+        const lblOrigin = uiText('Tri thức gốc', 'Core Knowledge', '기본 지식');
+        const lblQ = uiText('Hỏi:', 'Q:', '질문:');
+        const lblA = uiText('Bot sẽ đáp:', 'A:', 'AI 답변:');
+        const lblDelTitle = uiText('Xoá tri thức này', 'Delete lesson', '이 지식 삭제');
         
         data.manual.forEach((l, idx) => {
             html += `
             <div class="lesson-card" style="position:relative;">
-                <button class="live-lessons-list-item-delete" onclick="deleteLiveLesson(${idx})" title="Xoá tri thức này">🗑️</button>
+                <button class="live-lessons-list-item-delete" onclick="deleteLiveLesson(${idx})" title="${lblDelTitle}">🗑️</button>
                 <div class="lesson-meta">
-                    <span class="badge learned">Đã dạy tay</span>
+                    <span class="badge learned">${lblManual}</span>
                 </div>
                 <div class="lesson-qa">
-                    <div><strong>Hỏi:</strong> "${l.question}"</div>
-                    <div><strong>Bot sẽ đáp:</strong> "${formatResponseForPreview(l.answer)}"</div>
+                    <div><strong>${lblQ}</strong> "${l.question}"</div>
+                    <div><strong>${lblA}</strong> "${formatResponseForPreview(l.answer)}"</div>
                 </div>
             </div>
             `;
@@ -1122,11 +1280,11 @@ async function loadLiveBrainLessons() {
             html += `
             <div class="lesson-card default">
                 <div class="lesson-meta">
-                    <span class="badge default">Tri thức gốc</span>
+                    <span class="badge default">${lblOrigin}</span>
                 </div>
                 <div class="lesson-qa">
-                    <div><strong>Hỏi:</strong> "${l.question}"</div>
-                    <div><strong>Bot sẽ đáp:</strong> "${formatResponseForPreview(l.answer)}"</div>
+                    <div><strong>${lblQ}</strong> "${l.question}"</div>
+                    <div><strong>${lblA}</strong> "${formatResponseForPreview(l.answer)}"</div>
                 </div>
             </div>
             `;
@@ -1137,13 +1295,13 @@ async function loadLiveBrainLessons() {
             container.innerHTML = html;
         }
     } catch (e) {
-        console.error("Lỗi tải tri thức thực tế:", e);
+        console.error("Load live brain lessons error:", e);
     }
 }
 
 // Xoá một tri thức thực tế đã học
 async function deleteLiveLesson(index) {
-    if (!confirm("Bạn có chắc chắn muốn xoá tri thức đã dạy này không?")) return;
+    if (!confirm(uiText("Bạn có chắc chắn muốn xoá tri thức đã dạy này không?", "Are you sure you want to delete this learned lesson?", "학습된 이 지식 항목을 삭제하시겠습니까?"))) return;
     
     try {
         const response = await fetch(`${BACKEND_URL}/api/knowledge`, {
@@ -1154,13 +1312,13 @@ async function deleteLiveLesson(index) {
         
         const data = await response.json();
         if (data.success) {
-            showNotification("Đã xoá tri thức thành công!");
+            showNotification(uiText("Đã xoá tri thức thành công!", "Lesson deleted!", "지식 항목이 삭제되었습니다!"));
             loadLiveBrainLessons();
         } else {
-            showNotification("Lỗi: " + data.message, "warning");
+            showNotification(uiText("Lỗi: ", "Error: ", "오류: ") + (data.message || ''), "warning");
         }
     } catch (e) {
-        showNotification("Lỗi kết nối khi xoá tri thức.", "warning");
+        showNotification(uiText("Lỗi kết nối khi xoá tri thức.", "Connection error deleting lesson.", "삭제 중 서버 연결 오류가 발생했습니다."), "warning");
     }
 }
 
@@ -1169,7 +1327,7 @@ async function syncExcelMaster() {
     const btn = document.getElementById('btn-sync-excel');
     const oldText = btn.innerHTML;
     btn.disabled = true;
-    btn.innerHTML = '🔄 Đang đồng bộ...';
+    btn.innerHTML = uiText('🔄 Đang đồng bộ...', '🔄 Syncing...', '🔄 동기화 중...');
     
     try {
         const response = await fetch(`${BACKEND_URL}/api/sync-excel`, {
@@ -1177,13 +1335,13 @@ async function syncExcelMaster() {
         });
         const data = await response.json();
         if (data.success) {
-            showNotification("Đồng bộ Excel Master thành công!");
+            showNotification(uiText("Đồng bộ Excel Master thành công!", "Excel Master synced!", "Excel 마스터 동기화가 완료되었습니다!"));
             loadLiveBrainLessons();
         } else {
-            showNotification("Lỗi đồng bộ: " + data.message, "warning");
+            showNotification(uiText("Lỗi đồng bộ: ", "Sync error: ", "동기화 오류: ") + (data.message || ''), "warning");
         }
     } catch (e) {
-        showNotification("Lỗi kết nối server.", "warning");
+        showNotification(uiText("Lỗi kết nối server.", "Server connection error.", "서버 연결 오류가 발생했습니다."), "warning");
     } finally {
         btn.disabled = false;
         btn.innerHTML = oldText;
@@ -1228,7 +1386,7 @@ async function uploadLiveMedia(inputElement) {
     const formData = new FormData();
     formData.append('file', file);
     
-    showNotification("Đang gửi ảnh/file...", "info");
+    showNotification(uiText("Đang gửi ảnh/file...", "Sending media/file...", "사진 및 파일을 전송하는 중..."), "info");
     
     try {
         const response = await fetch(`${BACKEND_URL}/api/session/${activeSessionId}/media`, {
@@ -1238,14 +1396,14 @@ async function uploadLiveMedia(inputElement) {
         
         const data = await response.json();
         if (data.success) {
-            showNotification("Đã gửi ảnh/file trực tiếp!");
+            showNotification(uiText("Đã gửi ảnh/file trực tiếp!", "Media/file sent!", "사진 및 파일이 전송되었습니다!"));
             document.getElementById('session-mode-select').value = 'manual';
             updateActiveLiveSessionDetail(true);
         } else {
-            showNotification("Lỗi gửi: " + data.message, "warning");
+            showNotification(uiText("Lỗi gửi: ", "Send error: ", "전송 오류: ") + (data.message || ''), "warning");
         }
     } catch (e) {
-        showNotification("Lỗi kết nối server khi gửi tệp.", "warning");
+        showNotification(uiText("Lỗi kết nối server khi gửi tệp.", "Server connection error sending file.", "파일 전송 중 서버 연결 오류가 발생했습니다."), "warning");
     } finally {
         clearInput();
     }
@@ -1271,12 +1429,12 @@ function copyText(elementId) {
     try {
         const successful = document.execCommand('copy');
         if (successful) {
-            showNotification('Đã sao chép vào bộ nhớ tạm!');
+            showNotification(uiText('Đã sao chép vào bộ nhớ tạm!', 'Copied to clipboard!', '클립보드에 복사되었습니다!'));
         } else {
-            showNotification('Lỗi khi sao chép.', 'warning');
+            showNotification(uiText('Lỗi khi sao chép.', 'Copy failed.', '복사에 실패했습니다.'), 'warning');
         }
     } catch (err) {
-        showNotification('Lỗi trình duyệt không hỗ trợ sao chép.', 'warning');
+        showNotification(uiText('Lỗi trình duyệt không hỗ trợ sao chép.', 'Browser does not support clipboard copy.', '브라우저에서 클립보드 복사를 지원하지 않습니다.'), 'warning');
     }
     
     document.body.removeChild(tempTextarea);
@@ -1329,7 +1487,10 @@ function showBorderGuide(guideId) {
 function isCISGroup(nationality) {
     if (!nationality) return false;
     const norm = removeVietnameseTones(nationality).toLowerCase();
-    const cisKws = ['nga', 'russia', 'kyrgyz', 'kazakh', 'uzbek', 'ukrain', 'tajik', 'belarus', 'armenia', 'azerbaijan', 'moldova', 'turkmenistan', 'cis', 'sng'];
+    const cisKws = [
+        'nga', 'russia', 'kyrgyz', 'kazakh', 'uzbek', 'ukrain', 'tajik', 'belarus', 'armenia', 'azerbaijan', 'moldova', 'turkmenistan', 'cis', 'sng',
+        '러시아', '벨라루스', '우크라이나', '카자흐스탄', '우즈베키스탄', '키르기스스탄', '타지키스탄', '아르메니아', '아제르바이잔', '몰도바', '투르크메니스탄'
+    ];
     return cisKws.some(kw => norm.includes(kw));
 }
 
@@ -1345,7 +1506,10 @@ function calculateOps() {
     const adults = parseInt(document.getElementById('ops-adults').value) || 1;
     const children = parseInt(document.getElementById('ops-children').value) || 0;
     const fasttrack = document.getElementById('ops-fasttrack').value;
-    const isLoyalty = document.getElementById('ops-loyalty').checked;
+    const loyaltyEl = document.getElementById('ops-loyalty');
+    const isLoyalty = loyaltyEl ? loyaltyEl.checked : false;
+    const vatEl = document.getElementById('ops-vat-invoice');
+    const isVatInvoice = vatEl ? vatEl.checked : false;
     const isUrgent24h = document.getElementById('ops-urgent-24h').checked;
 
     let route = '--';
@@ -1364,15 +1528,15 @@ function calculateOps() {
         
         // Tự động chuyển đổi ngôn ngữ cẩm nang/tin nhắn mẫu
         let autoLang = 'en'; // mặc định tiếng Anh
-        if (natNorm.includes('nga') || natNorm.includes('russia')) {
+        if (natNorm.includes('nga') || natNorm.includes('russia') || natNorm.includes('러시아')) {
             autoLang = 'ru';
-        } else if (natNorm.includes('han') || natNorm.includes('korea')) {
+        } else if (natNorm.includes('han') || natNorm.includes('korea') || natNorm.includes('한국')) {
             autoLang = 'kr';
-        } else if (natNorm.includes('phap') || natNorm.includes('france')) {
+        } else if (natNorm.includes('phap') || natNorm.includes('france') || natNorm.includes('프랑스')) {
             autoLang = 'fr';
-        } else if (natNorm.includes('viet') || natNorm.includes('kinh')) {
+        } else if (natNorm.includes('viet') || natNorm.includes('kinh') || natNorm.includes('베트남')) {
             autoLang = 'vi';
-        } else if (natNorm.includes('ai cap') || natNorm.includes('egypt') || natNorm.includes('arab') || natNorm.includes('morocco') || natNorm.includes('ma roc') || natNorm.includes('tunisia') || natNorm.includes('uae')) {
+        } else if (natNorm.includes('ai cap') || natNorm.includes('egypt') || natNorm.includes('arab') || natNorm.includes('morocco') || natNorm.includes('ma roc') || natNorm.includes('tunisia') || natNorm.includes('uae') || natNorm.includes('아랍') || natNorm.includes('이집트') || natNorm.includes('사우디') || natNorm.includes('모로코')) {
             autoLang = 'ar';
         }
         
@@ -1382,8 +1546,14 @@ function calculateOps() {
             changeSopLanguage();
         }
 
-        // Nhóm đi Lào (Miễn visa Lào)
-        const laosKws = ['nga', 'russia', 'han quoc', 'korea', 'belarus', 'malaysia', 'czech', 'sec', 'asean', 'thailand', 'singapore', 'philippines', 'indonesia', 'myanmar', 'cambodia', 'laos'];
+        // Nhóm đi Lào (Miễn visa Lào: Nga, Belarus, Hàn Quốc, Nhật Bản, Luxembourg, và 12 nước ASEAN)
+        const laosKws = [
+            'nga', 'russia', 'han quoc', 'korea', 'belarus', 'japan', 'nhat', 'luxembourg',
+            'malaysia', 'asean', 'thailand', 'thai lan', 'singapore', 'philippines', 'indonesia',
+            'myanmar', 'cambodia', 'campuchia', 'laos', 'lao', 'brunei', 'timor', 'vietnam', 'viet nam',
+            '러시아', '벨라루스', '한국', '대한민국', '일본', '룩셈부르크', '태국', '싱가포르',
+            '말레이시아', '인도네시아', '필리핀', '미얀마', '캄보디아', '라오스', '브루나이', '동티모르', '베트남'
+        ];
         let matchesLaos = false;
         laosKws.forEach(kw => {
             if (natNorm.includes(kw)) matchesLaos = true;
@@ -1394,6 +1564,8 @@ function calculateOps() {
                 route = 'نها ترانغ ↔ لاوس (معبر بو إي الحدودي)';
             } else if (isFrenchUI) {
                 route = 'Nha Trang ↔ LAOS (Frontière de Bo Y)';
+            } else if (isKoreanUI) {
+                route = '나트랑 ↔ 라오스 (보이 국경 Bờ Y)';
             } else if (isEnglishUI) {
                 route = 'Nha Trang ↔ LAOS (Bo Y Border)';
             } else {
@@ -1404,6 +1576,8 @@ function calculateOps() {
                 route = 'نها ترانغ ↔ كمبوديا (معبر موk باي الحدودي)';
             } else if (isFrenchUI) {
                 route = 'Nha Trang ↔ CAMBODGE (Frontière de Moc Bai)';
+            } else if (isKoreanUI) {
+                route = '나트랑 ↔ 캄보디아 (목바이 국경 Mộc Bài)';
             } else if (isEnglishUI) {
                 route = 'Nha Trang ↔ CAMBODIA (Moc Bai Border)';
             } else {
@@ -1412,8 +1586,8 @@ function calculateOps() {
         }
         
         // Nhóm phụ phí quốc tịch khó
-        const difficult850 = ['ai cap', 'egypt', 'algeria', 'tunisia', 'tunusia', 'sri lanka', 'srilanka', 'mauritius'];
-        const difficult650 = ['tho nhi ky', 'turkey', 'morocco', 'morroco', 'ma roc', 'uae', 'cac tieu vuong quoc arab thong nhat'];
+        const difficult850 = ['ai cap', 'egypt', 'algeria', 'tunisia', 'tunusia', 'sri lanka', 'srilanka', 'mauritius', '이집트', '알제리', '튀니지', '스리랑카', '모리셔스'];
+        const difficult650 = ['tho nhi ky', 'turkey', 'turkiye', 'morocco', 'morroco', 'ma roc', 'uae', 'cac tieu vuong quoc arab thong nhat', '터키', '튀르키예', '모로코', '아랍에미리트'];
         
         difficult850.forEach(kw => {
             if (natNorm.includes(kw)) {
@@ -1433,6 +1607,8 @@ function calculateOps() {
             route = 'يرجى إدخال الجنسية';
         } else if (isFrenchUI) {
             route = 'Veuillez saisir la nationalité';
+        } else if (isKoreanUI) {
+            route = '국적을 입력해 주세요';
         } else if (isEnglishUI) {
             route = 'Please enter nationality';
         } else {
@@ -1457,6 +1633,8 @@ function calculateOps() {
                 warnMsg = "⚠️ هذه الجنسية غير معفاة من تأشيرة فيتنام، لا يمكن اختيار إعفاء 45 يومًا.";
             } else if (isFrenchUI) {
                 warnMsg = "⚠️ Cette nationalité n'est pas exemptée de visa pour le VN, le forfait de 45 jours n'est pas disponible.";
+            } else if (isKoreanUI) {
+                warnMsg = "⚠️ 해당 국적은 베트남 45일 무비자 면제 대상이 아니므로 90일 E-비자 패키지로 자동 변경되었습니다.";
             } else if (isEnglishUI) {
                 warnMsg = "⚠️ This nationality is not visa-exempt for 45 days in Vietnam. Switched to 90-Day E-Visa package.";
             }
@@ -1471,10 +1649,10 @@ function calculateOps() {
     const finalVisaType = document.getElementById('ops-visa-type').value;
 
     // 2. Tính toán Giá nền theo đúng 4 bảng giá Website (/english, /korean, /russian, /arabic)
-    const isLaos = route.includes('LÀO') || route.includes('LAOS') || route.includes('لاوس');
+    const isLaos = route.includes('LÀO') || route.includes('LAOS') || route.includes('لاوس') || route.includes('라오스');
     const isCIS = isCISGroup(nationalityRaw);
     const natNormLower = nationalityRaw ? removeVietnameseTones(nationalityRaw).toLowerCase() : '';
-    const isArabNat = ['arab', 'saudi', 'uae', 'emirates', 'egypt', 'ai cap', 'qatar', 'kuwait', 'oman', 'bahrain', 'jordan', 'iraq', 'morocco', 'ma roc', 'algeria', 'tunisia', 'tunusia'].some(k => natNormLower.includes(k));
+    const isArabNat = ['arab', 'saudi', 'uae', 'emirates', 'egypt', 'ai cap', 'qatar', 'kuwait', 'oman', 'bahrain', 'jordan', 'iraq', 'morocco', 'ma roc', 'algeria', 'tunisia', 'tunusia', '아랍', '사우디', '이집트', '카타르', '쿠웨이트', '오만', '바레인', '요르단', '이라크', '모로코', '알제리', '튀니지', '아랍에미리트'].some(k => natNormLower.includes(k));
     const tierSelect = document.getElementById('ops-market-tier');
     const selectedTier = tierSelect ? tierSelect.value : 'auto';
     const marketTier = selectedTier === 'auto' ? (isArabNat ? 'ar' : (isCIS ? 'ru' : 'en_kr')) : selectedTier;
@@ -1580,9 +1758,11 @@ function calculateOps() {
     }
 
     total = basePrice + surchargeNation + surchargeMulti + surchargeFasttrack;
+    const vatAmount = isVatInvoice ? Math.round(total * 0.08) : 0;
+    total += vatAmount;
 
     // 4. Tính toán ngày đi (Hạn visa - 1 ngày)
-    let departureDateStr = isEnglishUI ? 'Waiting for expiry date...' : 'Đang chờ nhập ngày...';
+    let departureDateStr = uiText('Đang chờ nhập ngày...', 'Waiting for expiry date...', '만료일 입력 대기 중...');
     let formattedDepDate = '';
     const dateWarningEl = document.getElementById('ops-date-warning');
 
@@ -1597,23 +1777,29 @@ function calculateOps() {
         formattedDepDate = `${dd}/${mm}/${yyyy}`;
         
         const depDayOfWeek = departureDate.getDay();
-        const weekdays = isEnglishUI
-            ? ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
-            : ['Chủ Nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+        const weekdays = isKoreanUI
+            ? ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일']
+            : (isEnglishUI
+                ? ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+                : ['Chủ Nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7']);
         departureDateStr = `${formattedDepDate} (${weekdays[depDayOfWeek]})`;
         
         if (!isLaos && nationalityRaw && (depDayOfWeek !== 0 && depDayOfWeek !== 2 && depDayOfWeek !== 4)) {
             if (dateWarningEl) {
-                dateWarningEl.textContent = isEnglishUI
-                    ? "⚠️ Cambodia (Moc Bai) bus only departs on Tuesday, Thursday, and Sunday at 21:30."
-                    : "⚠️ Xe đi Campuchia chỉ khởi hành vào Thứ 3, Thứ 5, Chủ Nhật.";
+                dateWarningEl.textContent = uiText(
+                    "⚠️ Xe đi Campuchia chỉ khởi hành vào Thứ 3, Thứ 5, Chủ Nhật.",
+                    "⚠️ Cambodia (Moc Bai) bus only departs on Tuesday, Thursday, and Sunday at 21:30.",
+                    "⚠️ 캄보디아(목바이) 버스는 매주 화요일, 목요일, 일요일 21:30에만 출발합니다."
+                );
                 dateWarningEl.style.display = 'block';
             }
         } else if ((finalVisaType === 'ev-4h' || finalVisaType === 'ev-8h') && (depDayOfWeek === 0 || depDayOfWeek === 6)) {
             if (dateWarningEl) {
-                dateWarningEl.textContent = isEnglishUI
-                    ? "⚠️ 4–8h urgent E-Visa is unavailable on Sat/Sun & public holidays. 100% refund if missed GMT+7 deadline."
-                    : "⚠️ E-Visa 4–8h không xử lý cuối tuần (T7/CN) & ngày lễ. Hoàn 100% nếu trễ hạn GMT+7.";
+                dateWarningEl.textContent = uiText(
+                    "⚠️ E-Visa 4–8h không xử lý cuối tuần (T7/CN) & ngày lễ. Hoàn 100% nếu trễ hạn GMT+7.",
+                    "⚠️ 4–8h urgent E-Visa is unavailable on Sat/Sun & public holidays. 100% refund if missed GMT+7 deadline.",
+                    "⚠️ 4~8시간 긴급 E-비자는 주말(토/일) 및 공휴일에 처리되지 않습니다. GMT+7 약속 시간 지연 시 100% 환불."
+                );
                 dateWarningEl.style.display = 'block';
             }
         } else {
@@ -1622,9 +1808,11 @@ function calculateOps() {
     } else if (finalVisaType === 'ev-4h' || finalVisaType === 'ev-8h') {
         const todayDow = new Date().getDay();
         if ((todayDow === 0 || todayDow === 6) && dateWarningEl) {
-            dateWarningEl.textContent = isEnglishUI
-                ? "⚠️ Weekend (Sat/Sun): 4–8h packages are paused — instruct clients to contact WhatsApp/Telegram for urgent cases."
-                : "⚠️ Hôm nay là cuối tuần (T7/CN): gói 4–8h tạm nghỉ cuối tuần, hãy báo khách liên hệ WhatsApp/Telegram nếu khẩn.";
+            dateWarningEl.textContent = uiText(
+                "⚠️ Hôm nay là cuối tuần (T7/CN): gói 4–8h tạm nghỉ cuối tuần, hãy báo khách liên hệ WhatsApp/Telegram nếu khẩn.",
+                "⚠️ Weekend (Sat/Sun): 4–8h packages are paused — instruct clients to contact WhatsApp/Telegram for urgent cases.",
+                "⚠️ 오늘은 주말(토/일)입니다: 4~8시간 상품이 중단되므로 초긴급 고객은 WhatsApp/Telegram으로 안내하세요."
+            );
             dateWarningEl.style.display = 'block';
         } else if (dateWarningEl) {
             dateWarningEl.style.display = 'none';
@@ -1650,47 +1838,51 @@ function calculateOps() {
         const stampMinutes = stampH * 60 + stampM;
         
         let recommendedPackage = 'ev-std';
-        let recommendedName = isEnglishUI ? 'Same-day urgent package unavailable' : 'Không khả dụng gói khẩn cấp cùng ngày';
+        let recommendedName = uiText('Không khả dụng gói khẩn cấp cùng ngày', 'Same-day urgent package unavailable', '당일 긴급 처리 불가');
         let warnMsg = '';
 
         if (releaseTimeStr === '11:30') {
             if (stampMinutes > 11 * 60) {
-                warnMsg = isEnglishUI
-                    ? "⚠️ Exit stamp after 11:00 AM. Please switch to the afternoon release slot (17:30)."
-                    : "⚠️ Thời điểm nộp/dấu xuất cảnh sau 11:00 sáng. Vui lòng chuyển sang khung giờ chiều 17:30.";
+                warnMsg = uiText(
+                    "⚠️ Thời điểm nộp/dấu xuất cảnh sau 11:00 sáng. Vui lòng chuyển sang khung giờ chiều 17:30.",
+                    "⚠️ Exit stamp after 11:00 AM. Please switch to the afternoon release slot (17:30).",
+                    "⚠️ 출국 스탬프가 오전 11:00 이후입니다. 오후 발급 시간대(17:30)로 변경해 주세요."
+                );
                 recommendedName = "N/A";
             } else {
                 if (stampMinutes <= 8 * 60 + 30) {
                     recommendedPackage = 'ev-4h';
-                    recommendedName = isEnglishUI ? "4-Hour Urgent (Stamp before 8:30 AM)" : "Gói khẩn cấp 4 tiếng (Dấu xuất cảnh trễ nhất 8:30)";
+                    recommendedName = uiText("Gói khẩn cấp 4 tiếng (Dấu xuất cảnh trễ nhất 8:30)", "4-Hour Urgent (Stamp before 8:30 AM)", "4시간 긴급 (08:30 이전 스탬프)");
                 } else if (stampMinutes <= 9 * 60) {
                     recommendedPackage = 'ev-3h';
-                    recommendedName = isEnglishUI ? "3-Hour Urgent (Stamp before 9:00 AM)" : "Gói khẩn cấp 3 tiếng (Nhận dấu trước 9:00)";
+                    recommendedName = uiText("Gói khẩn cấp 3 tiếng (Nhận dấu trước 9:00)", "3-Hour Urgent (Stamp before 9:00 AM)", "3시간 긴급 (09:00 이전 스탬프)");
                 } else if (stampMinutes <= 10 * 60) {
                     recommendedPackage = 'ev-2h';
-                    recommendedName = isEnglishUI ? "2-Hour Urgent (Stamp before 10:00 AM)" : "Gói khẩn cấp 2 tiếng (Nhận dấu trước 10:00)";
+                    recommendedName = uiText("Gói khẩn cấp 2 tiếng (Nhận dấu trước 10:00)", "2-Hour Urgent (Stamp before 10:00 AM)", "2시간 긴급 (10:00 이전 스탬프)");
                 } else if (stampMinutes <= 11 * 60) {
                     recommendedPackage = 'ev-1h';
-                    recommendedName = isEnglishUI ? "1-Hour Urgent (Stamp before 11:00 AM)" : "Gói khẩn cấp 1 tiếng (Nhận dấu trước 11:00)";
+                    recommendedName = uiText("Gói khẩn cấp 1 tiếng (Nhận dấu trước 11:00)", "1-Hour Urgent (Stamp before 11:00 AM)", "1시간 긴급 (11:00 이전 스탬프)");
                 }
             }
         } else {
             // Chiều 17:30
             if (stampMinutes > 16 * 60 + 30) {
-                warnMsg = isEnglishUI
-                    ? "⚠️ Exit stamp after 16:30. Cannot release same-day, please move to the next working day."
-                    : "⚠️ Nộp/dấu xuất cảnh sau 16:30. Không thể nhận kết quả trong ngày, vui lòng chuyển sang ngày hôm sau.";
+                warnMsg = uiText(
+                    "⚠️ Nộp/dấu xuất cảnh sau 16:30. Không thể nhận kết quả trong ngày, vui lòng chuyển sang ngày hôm sau.",
+                    "⚠️ Exit stamp after 16:30. Cannot release same-day, please move to the next working day.",
+                    "⚠️ 16:30 이후 스탬프는 당일 발급이 불가합니다. 다음 영업일로 안내해 주세요."
+                );
                 recommendedName = "N/A";
             } else {
                 if (stampMinutes <= 14 * 60) {
                     recommendedPackage = 'ev-4h';
-                    recommendedName = isEnglishUI ? "4-Hour Urgent (Stamp before 14:00)" : "Gói khẩn cấp 4 tiếng (Dấu xuất cảnh trễ nhất 14:00)";
+                    recommendedName = uiText("Gói khẩn cấp 4 tiếng (Dấu xuất cảnh trễ nhất 14:00)", "4-Hour Urgent (Stamp before 14:00)", "4시간 긴급 (14:00 이전 스탬프)");
                 } else if (stampMinutes <= 15 * 60) {
                     recommendedPackage = 'ev-2h';
-                    recommendedName = isEnglishUI ? "2-Hour or 3-Hour Urgent (Stamp before 15:00)" : "Gói khẩn cấp 2 tiếng hoặc 3 tiếng (Dấu trước 15:00)";
+                    recommendedName = uiText("Gói khẩn cấp 2 tiếng hoặc 3 tiếng (Dấu trước 15:00)", "2-Hour or 3-Hour Urgent (Stamp before 15:00)", "2~3시간 긴급 (15:00 이전 스탬프)");
                 } else if (stampMinutes <= 16 * 60 + 30) {
                     recommendedPackage = 'ev-1h';
-                    recommendedName = isEnglishUI ? "1-Hour Urgent (Stamp before 16:30)" : "Gói khẩn cấp 1 tiếng (Dấu trước 16:30)";
+                    recommendedName = uiText("Gói khẩn cấp 1 tiếng (Dấu trước 16:30)", "1-Hour Urgent (Stamp before 16:30)", "1시간 긴급 (16:30 이전 스탬프)");
                 }
             }
         }
@@ -1701,7 +1893,7 @@ function calculateOps() {
                 emergencyWarningEl.textContent = warnMsg;
                 emergencyWarningEl.style.display = 'block';
             } else {
-        emergencyWarningEl.style.display = 'none';
+                emergencyWarningEl.style.display = 'none';
             }
         }
     } else {
@@ -1711,33 +1903,52 @@ function calculateOps() {
 
     if (isUrgent24h) {
         if (emergencyWarningEl) {
-            emergencyWarningEl.textContent = isEnglishUI
-                ? "⚠️ Last-minute <24h booking — confirm surcharge and availability with operations first!"
-                : "⚠️ Đăng ký khẩn cấp trước 24 tiếng. Cần thỏa thuận lại mức giá và điều khoản!";
+            emergencyWarningEl.textContent = uiText(
+                "⚠️ Đăng ký khẩn cấp trước 24 tiếng. Cần thỏa thuận lại mức giá và điều khoản!",
+                "⚠️ Last-minute <24h booking — confirm surcharge and availability with operations first!",
+                "⚠️ 출발 24시간 이내 긴급 예약입니다. 운영팀과 요금 및 좌석 가능 여부를 먼저 확인하세요!"
+            );
             emergencyWarningEl.style.display = 'block';
         }
     }
 
     // 5. Cập nhật giao diện Kết quả
+    const numLocale = isKoreanUI ? 'ko-KR' : 'vi-VN';
     document.getElementById('calc-route').textContent = route;
     document.getElementById('calc-departure').textContent = departureDateStr;
-    document.getElementById('calc-surcharge-nation').textContent = surchargeNation.toLocaleString('vi-VN') + ' VND';
-    document.getElementById('calc-surcharge-multi').textContent = surchargeMulti.toLocaleString('vi-VN') + ' VND';
-    document.getElementById('calc-surcharge-fasttrack').textContent = surchargeFasttrack.toLocaleString('vi-VN') + ' VND';
-    document.getElementById('calc-total').textContent = total.toLocaleString('vi-VN') + ' VND';
+    document.getElementById('calc-surcharge-nation').textContent = surchargeNation.toLocaleString(numLocale) + ' VND';
+    document.getElementById('calc-surcharge-multi').textContent = surchargeMulti.toLocaleString(numLocale) + ' VND';
+    document.getElementById('calc-surcharge-fasttrack').textContent = surchargeFasttrack.toLocaleString(numLocale) + ' VND';
+    const vatDispEl = document.getElementById('calc-vat-8');
+    if (vatDispEl) vatDispEl.textContent = vatAmount.toLocaleString(numLocale) + ' VND';
+    const payAccEl = document.getElementById('calc-payment-account');
+    if (payAccEl) {
+        payAccEl.textContent = isVatInvoice
+            ? 'VCB 법인 1068582577 (EASY TRIP & VISA CO. LTD) · +8% VAT'
+            : 'BIDV 개인 8836142054 (LY VIET HOANG) · 웹사이트 정가';
+    }
+    document.getElementById('calc-total').textContent = total.toLocaleString(numLocale) + ' VND';
 
     // 6. Tạo lệnh Command Copy Telegram/WhatsApp
-    const depDateShort = formattedDepDate ? formattedDepDate.substring(0, 5) : '[Ngày/Tháng]';
+    const depDateShort = formattedDepDate ? formattedDepDate.substring(0, 5) : uiText('[Ngày/Tháng]', '[DD/MM]', '[일/월]');
     
     // Command 1: Lệnh đăng ký Bus General
     const visaCode = finalVisaType.includes('45d') ? '45D' : '90D';
     const destCode = isLaos ? 'Laos' : 'Cambodia';
-    const paxDetails = children > 0 ? `${adults}L+${children}TE` : `${adults} khách`;
+    const paxDetails = isKoreanUI
+        ? (children > 0 ? `성인 ${adults}명 + 어린이 ${children}명` : `${adults}명`)
+        : (children > 0 ? `${adults}L+${children}TE` : `${adults} khách`);
     document.getElementById('cmd-bus-booking').textContent = `Scheme ${depDateShort} - ${visaCode} ${destCode} x ${paxDetails}`;
 
     // Command 2: Lệnh khóa ghế
-    const seatLockCmd = 
-`${depDateShort} - ${visaCode} ${destCode}
+    const seatLockCmd = isKoreanUI
+        ? `${depDateShort} - ${visaCode} ${destCode}
+고객명: ${custName || '[고객 성함]'} · 성인 ${adults}석${children > 0 ? ` (만 9세 미만 어린이 ${children}명 보호자 동반)` : ''}
+희망 좌석: [운영팀 좌석 배치도 확인 후 선택]
+탑승 장소: [예: 40 Hòn Chồng 나트랑]
+상담 채널: KakaoTalk / WhatsApp
+결제 상태: 입금 대기 (출발 당일 14:00 전까지 결제 필수)${isVatInvoice ? '\n세금계산서: 발행 요청 (+8% VAT · VCB 법인)' : ''}`
+        : `${depDateShort} - ${visaCode} ${destCode}
 ${custName} x ${adults} ghế ${children > 0 ? `(+ ${children} trẻ em nằm chung cabin)` : ''}
 Số ghế: [Đợi nhà xe cập nhật sơ đồ]
 Điểm đón: [Chọn ví dụ: 40 Hòn Chồng Nha Trang]
@@ -1748,8 +1959,13 @@ Trạng thái: Unpaid (Cần thanh toán trước 14:00 ngày đi)`;
     // Command 3: Chi tiết nộp EV WhatsApp
     const entryBorder = isLaos ? 'Bờ Y' : 'Mộc Bài';
     const evType = (entryType === 'multi') ? 'MULTI' : 'SINGLE';
-    const evApplyCmd = 
-`${evType}
+    const evApplyCmd = isKoreanUI
+        ? `${evType}
+90일 E-비자 x 총 ${totalPax}명${children > 0 ? ` (성인 ${adults}명, 어린이 ${children}명)` : ''}
+${depDateShort} - 08:00 출국 ${entryBorder}
+${depDateShort} - 11:30 재입국 ${entryBorder}
+E-비자 효력 시작일: ${depDateShort}`
+        : `${evType}
 E-VISA 90 ngày x ${totalPax} khách ${children > 0 ? `(${adults} người lớn, ${children} trẻ em)` : ''}
 ${depDateShort} - 8:00 exit ${entryBorder}
 ${depDateShort} - 11:30 enter ${entryBorder}
@@ -1830,6 +2046,40 @@ Please tell us: your nationality, the city you are currently staying in Vietnam,
 1. ထွက်ခွာချိန် - ၁၅-၃၀ မိနစ်စော၍ နံနက် ၀၅:၃၀ တွင် Da Nang Central Bus Station ၌ စောင့်ဆိုင်းပါ။
 2. နေ့လယ်ပိုင်း Lao Bảo နယ်စပ်ဂိတ်သို့ ရောက်ရှိမည် (E-visa ၉၀ မိနစ်အတွင်း ရရှိမည်)။
 3. စုစုပေါင်း ကုန်ကျစရိတ် - 3,800,000 VND (၃ ရက်ကြိုတင်စာရင်းသွင်းပါက 3,550,000 VND) | 45D Visa-Free ဘတ်စ် 950,000 VND။`
+    },
+    kr: {
+        greet: `안녕하세요! 베트남 정식 비자런 전문 여행사 Easy Trip & Visa Co. Ltd입니다. (사업자등록번호: 4202051389)
+고객님께 가장 정확한 일정과 노선, 요금을 안내해 드리기 위해 아래 사항을 확인 부탁드립니다.
+
+1. 국적 (여권 기준)
+2. 현재 비자 만료일
+3. 현재 체류 중인 도시 (나트랑 / 다낭 / 호치민 / 하노이)
+4. 희망 서비스 (45일 무비자 연장 또는 90일 E-비자 단수/복수)
+5. 연락처 (카카오톡 / WhatsApp / 전화번호)
+6. 이전에 저희 Easy Trip & Visa 서비스를 이용해 보신 적이 있으신가요?
+7. 세금계산서(VAT 인보이스) 발행이 필요하신가요?`,
+        route: `🚌 국적별 추천 비자런 노선 안내 (공식 정가: https://www.easytripvisa.com/korean)
+
+▶ 라오스 노선 (보이 국경 Bờ Y) — 한국·일본·러시아·벨라루스·룩셈부르크·ASEAN 12개국 전용
+- 45일 무비자 버스 왕복: 1,400,000 VND
+  (매일 21:15 04 Trần Phú / 21:30 40 Hòn Chồng 출발 → 익일 09:30 귀환)
+- 90일 E-비자 + 버스 패키지: 4,000,000 VND
+  (매주 화·목·일 21:30 출발 → 익일 13:00 귀환 / 보이 국경은 모바일 PDF 제시 가능)
+
+▶ 캄보디아 노선 (목바이 국경 Mộc Bài) — 그 외 모든 국적 (매주 화·목·일 21:30 출발)
+- 45일 무비자 버스: 1,400,000 VND
+- 버스 + 90일 단수 E-비자: 4,000,000 VND
+  (캄보디아 비자 포함 올인클루시브: 단수 5,000,000 VND / 복수 6,000,000 VND)
+
+※ 세금계산서 발행을 요청하시는 경우 상기 판매 금액에 부가세 8%(VAT)가 별도 가산됩니다.`,
+        danang: `🚌 다낭 ↔ 라오바오(라오스) 90분 E-비자 당일 왕복 안내
+1. 출발: 오전 05:30 다낭 중앙 버스터미널 집결 (출발 15~30분 전 도착 권장)
+2. 오전 09:00경 라오바오 국경 도착 및 출국 수속 → 11:30~13:30 E-비자 발급 (현장 직원 Hanie 지원)
+3. 오후 18:30경 다낭 복귀 도착
+
+💰 공식 요금:
+- 45일 무비자 버스: 950,000 VND (월~토 운행)
+- 90일 E-비자 패키지: 3,800,000 VND (3일 전 사전 예약 시 3,550,000 VND, 라오스 비자 비용 별도)`
     }
 };
 
@@ -1851,7 +2101,18 @@ Please send us the following documents:
 1. နိုင်ငံကူးလက်မှတ် (Passport Bio Page) အချက်အလက်စာမျက်နှာ ဓာတ်ပုံ။
 2. မျက်နှာပုံ (နဖူးနှင့် နားရွက် ရှင်းလင်းစွာမြင်ရပြီး မျက်မှန်မတပ်ထားသော ပုံ)။
 🚨 ဓာတ်ပုံစည်းကမ်း - Passport ထောင့် ၄ ထောင့်လုံး ပါဝင်ရမည်၊ စာသားကြည်လင်ရမည်၊ အလင်းမပြန်ရပါ၊ လက်ချောင်းမပါရပါ (သက်တမ်း အနည်းဆုံး ၆ လ ကျန်ရမည်)။
-* Visa Run / ပြည်ပထွက်ခွာ ဧည့်သည်များ - ဗီယက်နမ် လဝက မှ ထွက်ခွာတံဆိပ်တုံး (Exit Stamp) ရိုက်ပြီးသည်နှင့် နံနက် ၀၈:၀၀ မတိုင်မီ ဓာတ်ပုံချက်ချင်းပို့ပေးပါ။`
+* Visa Run / ပြည်ပထွက်ခွာ ဧည့်သည်များ - ဗီယက်နမ် လဝက မှ ထွက်ခွာတံဆိပ်တုံး (Exit Stamp) ရိုက်ပြီးသည်နှင့် နံနက် ၀၈:၀၀ မတိုင်မီ ဓာတ်ပုံချက်ချင်းပို့ပေးပါ။`,
+    kr: `📷 E-비자 신청을 위한 여권 및 증명사진 촬영 가이드
+정확한 비자 발급 심사를 위해 아래 두 가지 사진을 선명하게 촬영하여 전달해 주세요.
+
+1. 여권 정보면 사진 (Passport Bio Page)
+   - 여권 페이지 네 모서리가 모두 잘리지 않고 나와야 하며, 하단 2줄 영문/숫자 코드가 선명하게 보여야 합니다.
+2. 정면 증명사진 (Portrait)
+   - 밝은 단색 배경에서 정면을 바라보고 촬영해 주세요. (안경·모자 착용 금지, 이마와 양쪽 귀 노출 필수)
+
+🚨 필수 유의사항:
+- 빛 반사나 손가락 가림이 없어야 하며, 여권 잔여 유효기간이 최소 6개월 이상 남아 있어야 합니다.
+- 비자런 고객님께서는 베트남 출국 심사 직후 익일 오전 08:00 이전까지 출국 스탬프 사진을 바로 보내주셔야 신속한 E-비자 접수가 진행됩니다.`
 };
 
 const busDispatchTemplates = {
@@ -1874,48 +2135,83 @@ Dear customer, here is the bus details for your upcoming visa run:
 - ကားနံပါတ် (License Plate) - [ဝန်ထမ်းမှ ဖြည့်သွင်းရန်]
 - ကြိုမည့်နေရာ (Pickup) - 40 Hòn Chồng, North Nha Trang (သို့) 04 Trần Phú
 - ထွက်ခွာချိန် - ည ၂၁:၃၀ (၁၅-၃၀ မိနစ် ကြိုတင်ရောက်ရှိပါ)
-- ဘတ်စ်ကား Wi-Fi စကားဝှက် - **19002679**`
+- ဘတ်စ်ကား Wi-Fi စကားဝှက် - **19002679**`,
+    kr: `🚍 출발 버스 탑승 안내 — Easy Trip & Visa (출발 당일 약 14:00 발송)
+안녕하세요, 고객님. 오늘 탑승하실 버스 운행 정보를 안내해 드립니다.
+
+- 차량 번호판: [운영팀에서 받은 실제 차량 번호 입력]
+- 지정 좌석: [예: A3 / B10]
+- 탑승 장소:
+  • 04 Trần Phú (21:15 출발): https://maps.app.goo.gl/ew7bXTr79tZfu4FLA
+  • 40 Hòn Chồng (21:30 출발): https://maps.app.goo.gl/AUkyctD6mwBtkiBF7
+  ※ 다리 인근 정류장은 버스가 매우 짧게 정차하므로 반드시 위 정식 탑승 장소로 출발 15~30분 전까지 도착해 주세요.
+- 기내 Wi-Fi 비밀번호: 19002679
+- 필수 준비물: 여권 원본(유효기간 6개월 이상), 국경 현금 수수료(라오스 총 140,000 VND), 볼펜, 가벼운 겉옷
+
+📸 [90일 E-비자 고객 필수 안내]
+내일 오전 베트남 출국 심사 직후 오전 08:00 이전까지 여권 출국 스탬프 사진을 꼭 전송해 주시기 바랍니다.`
 };
 
 const paymentTemplates = {
     vi: `💰 THÔNG TIN THANH TOÁN EASY TRIP & VISA:
 Quý khách có thể chọn thanh toán bằng chuyển khoản ngân hàng, USDT (crypto) hoặc tiền mặt VND/USD:
 
-🏦 Ngân hàng: Vietcombank (VCB) / VRB
+🏦 Ngân hàng: Vietcombank (VCB) Công ty (Khách xuất hóa đơn / VN đặt hộ, đúng giá niêm yết)
 👤 Chủ tài khoản: EASY TRIP & VISA CO. LTD
 🔢 Số tài khoản (VCB OneQR): QRPACQ1ZZZZ50600546
-🔢 Số tài khoản thường: 1068582577
-🌐 Mã SWIFT: BFTVVNVX
+🔢 Số tài khoản thường: 1068582577 | 🌐 SWIFT: BFTVVNVX
+---
+🏦 Khách không xuất hóa đơn / có giảm giá: BIDV Cá nhân - STK \`8836142054\` (LY VIET HOANG)
+🏦 Khách Nga chuyển công ty: Tài khoản VRB công ty
 🪙 Crypto: Hỗ trợ thanh toán USDT
 
-📍 Địa chỉ văn phòng Easy Trip & Visa Nha Trang: 21 Phan Vinh, Nha Trang.
-(Định vị Google Maps: https://maps.app.goo.gl/hPNMWxUAmm4VcgWK9)
+📍 Văn phòng Nha Trang: 21 Phan Vinh, Nha Trang (https://maps.app.goo.gl/hPNMWxUAmm4VcgWK9).
 
 🚨 LƯU Ý QUAN TRỌNG:
-- Thanh toán tiền xe buýt TRƯỚC 14:00 ngày khởi hành.
+- Hạn chót thanh toán vé xe buýt: TRƯỚC 14:00 ngày khởi hành.
 - E-Visa 4–8h không xử lý Thứ 7, Chủ Nhật & ngày lễ. Hoàn tiền 100% nếu không đạt đúng hạn GMT+7.
 - Sau khi nhận thanh toán, nhân viên đóng dấu mộc đỏ công ty lên receipt và chụp ảnh gửi khách hàng.`,
     en: `💰 PAYMENT DETAILS — EASY TRIP & VISA CO. LTD:
 You may pay via Bank Transfer, USDT (crypto), or Cash (VND / USD):
 
-🏦 Bank: Vietcombank (VCB) / VRB
+🏦 Company Account (Invoice / Listed Price): Vietcombank (VCB) / VRB (for Russian clients)
 👤 Recipient: EASY TRIP & VISA CO. LTD
 🔢 Account number (VCB OneQR): QRPACQ1ZZZZ50600546
-🔢 Standard Account number: 1068582577
-🌐 SWIFT Code: BFTVVNVX
+🔢 Standard Account number: 1068582577 | 🌐 SWIFT Code: BFTVVNVX
+---
+🏦 Non-Invoice / Discounted Retail Transfer: BIDV Personal - \`8836142054\` (LY VIET HOANG)
 🪙 Crypto: USDT accepted
 
-📍 Office address in Nha Trang: 21 Phan Vinh, South Nha Trang.
-(Google Maps: https://maps.app.goo.gl/hPNMWxUAmm4VcgWK9)
+📍 Office address in Nha Trang: 21 Phan Vinh, South Nha Trang (https://maps.app.goo.gl/hPNMWxUAmm4VcgWK9).
 
 🚨 IMPORTANT NOTES:
 - Bus ticket payment must be completed BEFORE 2:00 PM (14:00) on departure day.
 - 4–8h urgent E-visa processing is unavailable on Sat/Sun & public holidays. 100% full refund if E-visa is not delivered within promised GMT+7 hours.
 - We will issue a red-stamped confirmation receipt once payment is confirmed.`,
+    kr: `💰 결제 계좌 안내 — EASY TRIP & VISA CO. LTD
+고객님의 세금계산서 발행 필요 여부에 따라 아래 지정 계좌로 이체해 주시기 바랍니다.
+
+1️⃣ 일반 개인 고객 (세금계산서 미발행 · 공식 정가 기준)
+🏦 은행: BIDV
+👤 예금주: LY VIET HOANG
+🔢 계좌번호: 8836142054
+*(또는 21 Phan Vinh 사무실 방문 현금 VND/USD · USDT 결제 가능)*
+
+2️⃣ 세금계산서(VAT 인보이스) 발행 요청 고객 (판매가 +8% VAT 가산)
+🏦 은행: Vietcombank (VCB 법인 계좌)
+👤 예금주: EASY TRIP & VISA CO. LTD
+🔢 VCB OneQR: QRPACQ1ZZZZ50600546
+🔢 계좌번호: 1068582577 | 🌐 SWIFT 코드: BFTVVNVX
+
+📍 나트랑 사무실 위치: 21 Phan Vinh, Nha Trang (https://maps.app.goo.gl/hPNMWxUAmm4VcgWK9)
+
+🚨 중요 안내:
+- 계좌 이체 후 이체 확인증을 전달해 주시면 입금 확인 즉시 회사 공식 직인이 날인된 영수증 사진을 발송해 드립니다.
+- 출발 당일 오후 14:00 이전 취소 시 버스 요금 환불이 가능하며, E-비자는 베트남 시간(GMT+7) 기준 약속 기한 내 미발급 시 100% 전액 환불을 보장합니다.`,
     ru: `💰 СПОСОБЫ ОПЛАТЫ — EASY TRIP & VISA CO. LTD:
 Вы можете оплатить наличными (VND / USD), криптовалютой USDT или банковским переводом:
 
-🏦 Банк: Vietcombank (VCB) / VRB
+🏦 Банк: Vietcombank (VCB) / VRB (счет компании для клиентов из РФ)
 👤 Получатель: EASY TRIP & VISA CO. LTD
 🔢 Номер счета (VCB OneQR): QRPACQ1ZZZZ50600546
 🔢 Номер счета: 1068582577
@@ -1974,7 +2270,14 @@ If you are satisfied with our service, please leave us a positive review on Goog
 
 For direct feedback, please contact management:
 👤 Mr. Ly Viet Hoang - Chairman, Easy Trip & Visa Co. Ltd
-📞 +84 89 69 16 361 (باللغة الإنجليزية)`,
+📞 +84 89 69 16 361 (English support)`,
+    kr: `✨ Easy Trip & Visa를 이용해 주셔서 진심으로 감사드립니다!
+서비스에 만족하셨다면 다음 이용 시 추가 혜택(에코시스템 25% 할인 등)을 받으실 수 있도록 구글 지도 별점 5점 리뷰를 부탁드립니다:
+🔗 https://g.page/r/CREMymPQwmBuEBI/review
+
+직접 피드백 및 문의:
+👤 Mr. Ly Viet Hoang - 대표이사 (Easy Trip & Visa Co. Ltd)
+📞 +84 89 69 16 361 (영어/베트남어 지원) | 카카오 오픈채팅: https://open.kakao.com/o/shnltJHh`,
     fr: `✨ Merci de faire confiance à Easy Trip & Visa !
 
 Si vous êtes satisfait, veuillez laisser un avis sur Google Maps :
@@ -1999,9 +2302,10 @@ Tránh việc nhân viên biên giới đóng dấu sai hạn lưu trú (không 
     en: `🚨 BORDER CONTROL ENTRY STAMP WARNING:
 
 Please DOUBLE CHECK the entry stamp expiry date on your passport before leaving the border counter to ensure the officer stamped the correct date matching your E-visa.`,
-    kr: `🚨 입국 심사 날짜 스탬프 확인 경고:
+    kr: `🚨 입국 심사 도장(스탬프) 날짜 확인 필수 안내
 
-출입국 관리 직원의 업무 과다로 가끔 비자 기간과 다른 스탬프가 찍히는 경우가 발생합니다. 국경을 떠나기 전에 꼭 확인하시기 바랍니다.`,
+출입국 심사 창구 직원의 착오로 고객님의 90일 E-비자 기간과 다른 체류 기간(예: 45일)이 날인되는 경우가 간혹 발생할 수 있습니다.
+비자 심사대를 떠나시기 전에 반드시 여권에 찍힌 입국 스탬프의 체류 만료일을 확인하시고, 이상이 있을 경우 자리를 뜨지 마시고 즉시 담당 심사관에게 90일 E-비자를 제시하여 정정을 요청해 주시기 바랍니다.`,
     ru: `🚨 ВНИМАНИЕ: ПРОВЕРЯЙТЕ ДАТУ НА ШТАМПЕ!
 
 Во избежание ошибок сотрудников погранконтроля, пожалуйста, внимательно ПРОВЕРЬТЕ дату окончания пребывания на штампе в паспорте перед тем, как покинуть пункт контроля.`,
@@ -2119,12 +2423,16 @@ const staffAIDatabase = [
    - **Bờ Y & Lao Bảo (Lào):** Dùng file PDF trên điện thoại là được chấp nhận.`
     },
     {
-        keywords: ['gui dau tre', 'sau 08:00', 'sau 8:00', 'lo xe', '13:00', '2 gio chieu', 'xe quay ve'],
-        answer: `⏰ **XỬ LÝ KHI KHÁCH GỬI ẢNH DẤU XUẤT CẢNH TRỄ (>08:00) HOẶC LỠ CHUYẾN 13:00:**
-- Quy chuẩn Mộc Bài: Khách qua cửa khẩu 07:30–08:00, gửi ảnh dấu xuất cảnh **trước 08:00** để chạy gói 4h nhận E-visa lúc 11:30–12:00, kịp lên xe về lúc **13:00**.
-- Nếu khách gửi dấu trễ sau 08:30 (trễ mốc sáng):
-  1. Báo ngay cho nhóm điều hành / Anh Luân kiểm tra nâng cấp gói **2h hoặc 1h** (nếu còn kịp chốt 11:30) hoặc chuyển sang ca chiều trả lúc **17:30**.
-  2. Nếu nhà xe không thể đợi quá 13:00 (trả kết quả ca chiều 17:30): Báo rõ cho khách phương án đi xe khách tuyến sau / xe riêng từ Mộc Bài về TP.HCM/Nha Trang và báo Giám đốc Mr. Lý Việt Hoàng (+84 89 69 16 361) hỗ trợ điều phối.`
+        keywords: ['gui dau tre', 'sau 08:00', 'sau 8:00', 'lo xe', '13:00', '2 gio chieu', 'xe quay ve', '11:30', '09:10', 'p&l'],
+        answer: `⏰ **4 MỐC ĐỎ GMT+7 & XỬ LÝ TRỄ DẤU (>08:00) / TRỄ VISA (>11:30):**
+- **4 Mốc Đỏ hàng ngày:**
+  1. **08:00 sáng ngày khách ở biên giới:** **100%** khách E-visa gửi ảnh dấu xuất cảnh VN.
+  2. **09:10 sáng hàng ngày:** Đăng ký E-visa trên Cổng DVC BCA cho khách cấp visa vào **3 ngày sau** (bắt buộc thu tiền trước đó).
+  3. **11:30 sáng ngày khách ở biên giới:** Đảm bảo **100% khách được trả E-visa**; quá 11:30 kích hoạt ngay quy trình khẩn cấp.
+  4. **14:00 ngày khởi hành:** Cut-off thanh toán vé xe buýt | **15:00 chiều Chủ Nhật:** Báo cáo P&L tuần & xử lý sạch toàn bộ công nợ.
+- **Nếu khách gửi dấu trễ sau 08:00–08:30:**
+  1. Gọi/nhắn WhatsApp hướng dẫn khách bắt Wi-Fi chụp gửi ngay; báo **Quản lý & Bộ phận Điều hành** đẩy xử lý khẩn linh hoạt (2h/1h hoặc ca chiều 17:30).
+  2. Nếu xe không đợi được quá 13:00: bố trí xe tuyến sau/xe riêng và báo Giám đốc Mr. Lý Việt Hoàng (+84 89 69 16 361).`
     },
     {
         keywords: ['cuoi tuan', 'thu 7', 'chu nhat', 'ngay le', 'hoan tien', '100%', 'refund'],
@@ -2160,12 +2468,13 @@ const staffAIDatabase = [
 - **Phụ phí quốc tịch khó:** Nhóm 1 (Ai Cập, Algeria, Tunisia, Sri Lanka, Mauritius) **+850k** | Nhóm 2 (Thổ Nhĩ Kỳ, Morocco, UAE) **+650k**.`
     },
     {
-        keywords: ['tai khoan', 'ngan hang', 'vcb', 'vietcombank', 'vrb', 'usdt', 'bank', 'stk', 'swift', 'chuyen khoan', 'thanh toan', 'moc do', 'receipt'],
-        answer: `🏦 **THÔNG TIN THANH TOÁN & QUY TRÌNH RECEIPT MỘC ĐỎ:**
-- **Ngân hàng:** Vietcombank (**VCB**) hoặc **VRB**
-- **Chủ tài khoản:** \`EASY TRIP & VISA CO. LTD\` | **STK:** \`1068582577\` | **VCB OneQR:** \`QRPACQ1ZZZZ50600546\` | **SWIFT:** \`BFTVVNVX\`
-- **Hình thức khác:** Tiền mặt VND/USD tại văn phòng **21 Phan Vinh, Nha Trang**, hoặc **USDT (Crypto)**.
-- **Quy trình bắt buộc:** Sau khi xác nhận tiền vào tài khoản, đóng **dấu mộc đỏ công ty** lên receipt, chụp ảnh gửi khách và cập nhật trạng thái Paid trên Telegram Lock Ghế (hạn chót vé xe trước **14:00** ngày đi).`
+        keywords: ['tai khoan', 'ngan hang', 'vcb', 'vietcombank', 'vrb', 'bidv', 'usdt', 'bank', 'stk', 'swift', 'chuyen khoan', 'thanh toan', 'moc do', 'receipt'],
+        answer: `🏦 **PHÂN LUỒNG 3 TÀI KHOẢN NGÂN HÀNG & QUY TRÌNH RECEIPT MỘC ĐỎ:**
+- **Hỏi khách có xuất hóa đơn không trước khi gửi STK:**
+  1. **Khách muốn xuất hóa đơn** HOẶC **Khách VN đặt cho người nước ngoài** (lấy uy tín) ➔ **VCB Công ty** (\`1068582577\` — \`EASY TRIP & VISA CO. LTD\`, SWIFT \`BFTVVNVX\`) & **BẮT BUỘC bán đúng giá niêm yết**.
+  2. **Khách người Nga** chuyển vào TK công ty ➔ **Tài khoản VRB công ty**.
+  3. **Khách KHÔNG xuất hóa đơn** HOẶC **có giảm giá** ➔ **BIDV Cá nhân** (\`8836142054\` — \`LY VIET HOANG\`) hoặc tiền mặt VND/USD/USDT tại **21 Phan Vinh** (Khách cũ Telegram thu tiền mặt khi lên xe).
+- **Quy trình bắt buộc:** Kiểm tra tiền vào TK trước **14:00**, đóng **dấu mộc đỏ công ty** lên receipt chụp gửi khách và cập nhật \`Đã tt\` trên Telegram Lock Ghế.`
     },
     {
         keywords: ['dia chi', 'van phong', 'dinh vi', 'office', 'nha trang', 'phan vinh', 'maps', 'o dau'],
@@ -2224,12 +2533,16 @@ const staffAIDatabaseEn = [
    - **Bo Y & Lao Bao (Laos):** Mobile PDF file is accepted.`
     },
     {
-        keywords: ['08:00', 'late', '13:00', 'exit stamp', 'missed bus'],
-        answer: `⏰ **LATE EXIT STAMP (>08:00 AM) OR MISSED 13:00 RETURN BUS:**
-- Standard Moc Bai timeline: Cross border 07:30–08:00, send Exit Stamp photo **before 08:00 AM** so 4h E-visa arrives 11:30–12:00 before the **13:00** bus returns.
-- If sent after 08:30 AM (missed morning cutoff):
-  1. Immediately notify Ops / **Anh Luan** to check upgrading to **2h or 1h** urgent (if still possible for 11:30) OR shift to the **17:30** afternoon batch.
-  2. If the bus cannot wait past 13:00: inform the client about alternative public bus / private car options and alert Director **Mr. Ly Viet Hoang (+84 89 69 16 361)**.`
+        keywords: ['08:00', 'late', '13:00', 'exit stamp', 'missed bus', '11:30', '09:10', 'p&l', 'deadline'],
+        answer: `⏰ **4 RED DEADLINES (GMT+7) & LATE STAMP (>08:00) / >11:30 ESCALATION:**
+- **4 Mandatory Red Deadlines:**
+  1. **08:00 AM (Border Day):** **100%** of E-Visa passengers must send their Vietnam exit stamp photo.
+  2. **09:10 AM (Daily):** Register E-Visas on DVC BCA for clients due **3 days later** (payment collected beforehand).
+  3. **11:30 AM (Border Day):** Ensure **100%** of clients receive their E-Visa PDF; trigger emergency escalation immediately if delayed.
+  4. **14:00 (Departure Day):** Bus payment cut-off | **Sunday 15:00:** Weekly P&L report & zero outstanding debt.
+- **If exit stamp is sent after 08:00–08:30 AM:**
+  1. Call/WhatsApp the client to connect to café Wi-Fi and send immediately; alert **Management & Operations** for flexible urgent acceleration (2h/1h or 17:30 batch).
+  2. If the bus cannot wait past 13:00: arrange a later public bus / private car and notify Director **Mr. Ly Viet Hoang (+84 89 69 16 361)**.`
     },
     {
         keywords: ['weekend', 'saturday', 'sunday', 'holiday', 'refund', '100%'],
@@ -2245,11 +2558,88 @@ const staffAIDatabaseEn = [
 - **Telegram General Topic:** Send \`Scheme [DD/MM] - [45D/90D] [Laos/Cambodia]\` -> wait for dispatcher image -> post final seat booking in **Lock Ghế** topic before **14:00** on departure day.`
     },
     {
-        keywords: ['vcb', 'vrb', 'usdt', 'payment', 'bank', 'receipt', 'red stamp'],
-        answer: `🏦 **PAYMENT DETAILS & RED-STAMPED RECEIPT SOP:**
-- **Bank:** Vietcombank (**VCB**) or **VRB** | **Account Name:** EASY TRIP & VISA CO. LTD | **Account No:** 1068582577 | **SWIFT:** BFTVVNVX
-- **Other methods:** Cash (VND/USD) at 21 Phan Vinh office or **USDT (Crypto)**.
-- **Mandatory Step:** Once payment is confirmed, apply the **company red stamp** to the receipt, send a photo to the client, and mark **Paid** in Telegram Lock Ghế (bus payment deadline: **14:00** on departure day).`
+        keywords: ['vcb', 'vrb', 'bidv', 'usdt', 'payment', 'bank', 'receipt', 'red stamp', 'invoice'],
+        answer: `🏦 **3-WAY BANK ROUTING & RED-STAMPED RECEIPT SOP:**
+- **Always ask retail clients if they need an invoice first:**
+  1. **Invoice requested** OR **Vietnamese client booking for a foreigner:** **VCB Company** (\`1068582577\` — \`EASY TRIP & VISA CO. LTD\`, SWIFT \`BFTVVNVX\`) — **MUST sell at full listed price**.
+  2. **Russian client** transferring to company account: **VRB Company account**.
+  3. **No invoice** OR **discounted price:** **BIDV Personal** (\`8836142054\` — \`LY VIET HOANG\`) or Cash (VND/USD) / **USDT** at 21 Phan Vinh (returning Telegram guests pay cash on bus).
+- **Mandatory Step:** Verify transfer before **14:00**, apply the **company red stamp** to the receipt, send photo to client, and mark **Paid** in Telegram Lock Ghế.`
+    }
+];
+
+const staffAIDatabaseKo = [
+    {
+        keywords: ['요금표', '가격', 'korean', '패스트트랙', '$70', '보이', '목바이', '다낭', '웹사이트'],
+        answer: `🌍 **한국어 공식 웹사이트 (https://www.easytripvisa.com/korean) 판매 요금표:**
+1. **나트랑 ↔ 보이(Bờ Y, 라오스) — 한국·일본·러시아·벨라루스·룩셈부르크·ASEAN 12개국 전용:**
+   - 45일 무비자 버스 왕복(매일 21:30 출발 → 09:30 귀환): **1,400,000 VND** (국경 현금 수수료 140,000 VND 별도)
+   - 90일 E-비자 + 버스 (화·목·일 21:30 출발 → 13:00 귀환): **4,000,000 VND**
+2. **나트랑 ↔ 목바이(Mộc Bài, 캄보디아, 화·목·일 21:30 출발 → 13:00 귀환):**
+   - 45일 무비자: **1,400,000 VND** | 버스 + 90일 단수 E-비자: **4,000,000 VND**
+   - 올인클루시브(버스 + 90일 + 캄보디아 비자): 단수 **5,000,000 VND** / 복수 **6,000,000 VND**
+3. **다낭 ↔ 라오바오:** 45일(월~토) **950,000 VND** | 90일(월~금) **3,800,000 VND** (3일 이상 사전 예약 **3,550,000 VND**)
+4. **하노이 ↔ 후응이:** 리무진 **1,200,000 VND** | 90일 패키지 **3,400,000 VND**
+5. **단독 E-비자 (단수 기준, 복수 +1,000,000 VND):** 1시간 **4,600,000** | 2시간 **3,400,000** | 4시간 **2,600,000** | 8시간 **2,900,000** | 1영업일 **2,200,000** | 2영업일 **2,150,000** | 일반(3~5영업일) **1,810,000 VND** | 만 9세 미만 어린이 **1,480,000 VND** (+버스 100% 무료)
+6. **VIP 공항 패스트트랙:** 지방 공항(CXR/DAD/PQC 등) **1,855,000 VND ($70)** | 호치민(SGN)/하노이(HAN) **1,200,000 VND** | 라오스 국경 현장 지원 **300,000 VND**`
+    },
+    {
+        keywords: ['계좌', '결제', 'bidv', 'vcb', '세금계산서', '+8%', '8%', 'vat', '인보이스', '영수증'],
+        answer: `🏦 **한국어 버전 결제 계좌 & +8% VAT 필수 규정:**
+1. **일반 개인 고객 (세금계산서 미발행):**
+   - **가격:** \`https://www.easytripvisa.com/korean\` 공식 웹사이트 정가 그대로 적용합니다.
+   - **결제 계좌:** **BIDV 개인 계좌 \`8836142054\` (\`LY VIET HOANG\`)** (또는 21 Phan Vinh 사무실 현금 · USDT)
+2. **세금계산서(VAT 인보이스) 발행 요청 고객:**
+   - **가격:** **웹사이트 판매가 + 8% VAT 가산** (예: 4,000,000 VND → 4,320,000 VND).
+   - **결제 계좌:** **VCB 법인 계좌 \`1068582577\` (\`EASY TRIP & VISA CO. LTD\`, SWIFT: \`BFTVVNVX\`)**.
+3. **영수증 발송:** 고객의 이체 확인증을 운영팀에 전달하여 입금 확인을 요청한 뒤, **운영팀에서 발급한 법인 직인 영수증 사진을 고객에게 발송**하세요.`
+    },
+    {
+        keywords: ['12단계', '협업', '운영팀', '부킹', '절차', '흐름', '14:00', '차량번호'],
+        answer: `🤝 **한국인 담당 직원 ↔ 운영팀 12단계 표준 협업 프로세스:**
+1. 고객 상담 (5대 기본 정보 + 기존 이용 여부 + 세금계산서 +8% 여부 확인)
+2. **운영팀**에 예약 접수 보고
+3. 운영팀으로부터 **버스 좌석 배치도, 서비스 안내문, 필수 서류 목록, 판매 규정(기존 고객 시 권장 할인가 포함)** 수령
+4. 고객에게 좌석 선택(흰색 칸)·출발 일시·서비스 패키지 안내
+5. \`easytripvisa.com/korean\` 기준 견적(세금계산서 시 +8%) 안내 및 수금 (BIDV \`8836142054\` 또는 VCB \`1068582577\`)
+6. 운영팀에 **고객 입금 완료 확인 요청**
+7. 운영팀으로부터 **공식 영수증** 수령
+8. **영수증 사진**을 고객에게 발송
+9. 여권·증명사진 전달 및 출발 전 지속 케어
+10. 출발 당일 **약 14:00** 운영팀에서 받은 **버스 차량 번호판 및 기내 Wi-Fi \`19002679\`**를 고객에게 발송 + 익일 **08:00 이전 출국 스탬프 사진 요청**
+11. 국경 관련 고객 문의를 운영팀과 협업하여 신속히 답변
+12. E-비자 PDF 발송(목바이 A4 인쇄 / 보이 모바일 PDF) → 안전 귀환 확인 및 구글 리뷰 요청으로 완료`
+    },
+    {
+        keywords: ['기존', '할인', '단골', '재이용', '감액', '깎아'],
+        answer: `🏷️ **기존 고객 할인 확인 및 운영팀 협업 규칙:**
+- 한국인 담당 직원은 **단독으로 할인 금액을 결정하거나 약속할 수 없습니다**.
+- **표준 처리 순서:**
+  1. 고객에게 먼저 *"혹시 이전에 저희 Easy Trip & Visa 서비스를 이용해 보신 적이 있으신가요?"*라고 여쭤봅니다.
+  2. 기존 이용 이력이 있다고 하면 성함·연락처·이전 이용 시기를 받아 **운영팀**에 확인을 요청합니다.
+  3. **운영팀이 CRM으로 기존 고객 여부를 검증한 뒤 안내해 준 권장 가격으로 고객에게 안내**하여 고객 이탈을 방지합니다.`
+    },
+    {
+        keywords: ['원가', 'cogs', 'gia von', '마진', '수수료', '대리점', '내부'],
+        answer: `🔒 **원가(COGS) 및 내부 정산 정보 보안 안내:**
+회사의 원가, 내부 정산 및 에이전시 비공개 요금 정보는 **한국어 Co-Pilot에 제공되지 않는 기밀 사항**입니다.
+한국인 담당 직원은 항상 공식 웹사이트 **\`https://www.easytripvisa.com/korean\` 정가**(세금계산서 요청 시 +8% VAT)를 기준으로 안내하고, 기존 고객 할인이나 특수 건은 **운영팀**의 안내 가격을 따라주세요.`
+    },
+    {
+        keywords: ['faq', '기사님', '현장 결제', '다리', '증명사진', '취소', '환불', '실제', '질문'],
+        answer: `💬 **실제 한국 고객 채팅 데이터 기반 FAQ Top 5:**
+1. **기사님 현장 결제 가능 여부:** 첫 이용 고객은 출발 전 사전 결제가 필수이므로 기사님께 직접 결제는 불가합니다 (BIDV \`8836142054\` / VCB \`1068582577\`+8% / \`21 Phan Vinh\` 사무실 방문 결제).
+2. **다리 근처 탑승 요청:** 다리 인근 정류장은 버스가 매우 짧게 정차하여 놓치는 경우가 잦으므로 반드시 **04 Trần Phú (21:15)** 또는 **40 Hòn Chồng (21:30)**으로 안내하세요.
+3. **인물/증명사진:** 휴대폰 셀카도 가능하나 **밝은 배경, 정면, 이마·양쪽 귀 노출, 안경/모자 미착용** + 여권 네 모서리가 선명해야 합니다.
+4. **취소 및 환불:** 출발 당일 **오후 14:00 이전** 취소 시 버스 요금 환불 가능(14:00 이후 불가). E-비자는 GMT+7 약속 시간 지연 시 **100% 환불**.
+5. **라오스 보이 90일 10단계:** 베트남 출국(50,000 VND) 후 **08:00 이전 스탬프 전송** → 라오스(20,000 VND × 2회) → 카페 대기 → **11:30경 PDF 수령** → 베트남 재입국(50,000 VND, **"90일 E-비자 있음" 꼭 말씀** 및 도장 확인) → 13:00 복귀.`
+    },
+    {
+        keywords: ['좌석', '배치도', '흰색', '노란색', 'a11', '스탬프', '오날인', '45일', 'a4', 'pdf'],
+        answer: `💺 **좌석 배치도 & 국경 스탬프 오날인·인쇄 규정:**
+- **좌석 구조:** 1층 홀수(\`A1, B1...A9, B9\`, 뒤는 화장실이라 A11/B11 없음), 2층 짝수(\`A2, B2...A10, B10\`, 간혹 \`A12\`). **흰색 칸 = 선택 가능 / 노란색 X = 예약 완료**.
+- **90일 비자인데 45일 도장이 잘못 찍힌 경우:** 고객에게 **절대 심사대를 떠나지 말고** 즉시 90일 E-비자를 제시하여 재날인을 요청하라고 안내하고 운영팀에 알리세요.
+- **인쇄 규정:** **목바이(캄보디아) = A4 용지 인쇄 필수** | **보이/라오바오(라오스) = 휴대폰 PDF 화면 제시 가능**.`
     }
 ];
 
@@ -2263,7 +2653,15 @@ function setStaffChatMode(mode) {
 
     const input = document.getElementById('staff-chat-input');
     if (input) {
-        if (isEnglishUI) {
+        if (isKoreanUI) {
+            if (mode === 'reply_draft') {
+                input.placeholder = '고객 메시지(한국어/영어/러시아어/아랍어)를 붙여넣으면 맞춤 답장 + 실무 가이드를 작성합니다...';
+            } else if (mode === 'quiz') {
+                input.placeholder = '실전 상황에 대한 본인의 처리 답변을 입력하세요 (또는 "실전 상황 모의훈련 시작" 클릭)...';
+            } else {
+                input.placeholder = '궁금한 SOP 규정이나 고객 상황을 한국어로 입력하세요 (Enter 전송)...';
+            }
+        } else if (isEnglishUI) {
             if (mode === 'reply_draft') {
                 input.placeholder = 'Paste the client message here — AI will draft a native reply + SOP notes...';
             } else if (mode === 'quiz') {
@@ -2287,7 +2685,16 @@ function resetStaffChat() {
     staffChatHistory = [];
     const chatWindow = document.getElementById('staff-chat-window');
     if (chatWindow) {
-        if (isEnglishUI) {
+        if (isKoreanUI) {
+            const modeLabel = staffChatMode === 'reply_draft' ? '💬 고객 답장 작성' : staffChatMode === 'quiz' ? '🎯 실전 모의훈련' : '🎓 SOP / 상황 Q&A';
+            chatWindow.innerHTML = `
+                <div class="staff-msg bot">
+                    <div class="staff-msg-content">
+                        🔄 새로운 교육 / 질의응답 세션을 시작했습니다 (현재 모드: <strong>${modeLabel}</strong>). 궁금한 규정이나 고객 상황을 입력해 주세요!
+                    </div>
+                </div>
+            `;
+        } else if (isEnglishUI) {
             const modeLabel = staffChatMode === 'reply_draft' ? '💬 Draft Client Reply' : staffChatMode === 'quiz' ? '🎯 Practice Scenario' : '🎓 SOP / Case Q&A';
             chatWindow.innerHTML = `
                 <div class="staff-msg bot">
@@ -2310,7 +2717,9 @@ function resetStaffChat() {
 
 function startQuizScenario() {
     setStaffChatMode('quiz');
-    if (isEnglishUI) {
+    if (isKoreanUI) {
+        quickAskStaff('Easy Trip & Visa의 창구 상담 또는 국경 현장에서 발생할 수 있는 실전 시나리오 1가지를 출제해 주세요.');
+    } else if (isEnglishUI) {
         quickAskStaff('Give me 1 realistic front-desk or border-checkpoint scenario at Easy Trip & Visa to practice handling.');
     } else {
         quickAskStaff('Hãy ra cho tôi 1 tình huống thực tế khó vừa phải tại quầy hoặc cửa khẩu Easy Trip & Visa để tôi tập xử lý.');
@@ -2323,7 +2732,7 @@ function copyStaffBotReply(btnEl) {
     if (!raw) return;
     navigator.clipboard.writeText(raw).then(() => {
         const prev = btnEl.textContent;
-        btnEl.textContent = isEnglishUI ? '✅ Copied' : '✅ Đã chép';
+        btnEl.textContent = uiText('✅ Đã chép', '✅ Copied', '✅ 복사됨');
         setTimeout(() => { btnEl.textContent = prev; }, 1500);
     });
 }
@@ -2342,7 +2751,7 @@ function handleStaffFileSelect(input) {
 function processStaffFiles(files) {
     files.forEach(file => {
         if (staffAttachments.length >= 5) {
-            showNotification("Chỉ được đính kèm tối đa 5 tệp tin.", "warning");
+            showNotification(uiText("Chỉ được đính kèm tối đa 5 tệp tin.", "Maximum 5 attachments allowed.", "파일은 최대 5개까지 첨부할 수 있습니다."), "warning");
             return;
         }
         
@@ -2389,7 +2798,7 @@ async function uploadStaffFileToServer(attachment) {
             attachment.url = data.url;
             attachment.uploaded = true;
         } else {
-            showNotification("Lỗi tải tệp: " + data.message, "warning");
+            showNotification(uiText("Lỗi tải tệp: ", "File upload error: ", "파일 업로드 오류: ") + (data.message || ''), "warning");
             removeStaffAttachment(attachment.id);
         }
     } catch (e) {
@@ -2412,6 +2821,7 @@ function renderStaffPreviews() {
     
     previewArea.style.display = 'flex';
     let html = '';
+    const removeTitle = uiText('Xóa', 'Remove', '삭제');
     staffAttachments.forEach(att => {
         const isImg = att.type.startsWith('image/');
         const opacity = att.uploaded ? '1' : '0.5';
@@ -2435,7 +2845,7 @@ function renderStaffPreviews() {
             ${previewIconHtml}
             <span class="staff-preview-name" title="${att.name}">${att.name}</span>
             ${loadingIndicator}
-            <button class="staff-preview-remove" onclick="removeStaffAttachment('${att.id}')" title="Xóa">×</button>
+            <button class="staff-preview-remove" onclick="removeStaffAttachment('${att.id}')" title="${removeTitle}">×</button>
         </div>
         `;
     });
@@ -2548,7 +2958,7 @@ function appendStaffMessage(chatWindow, sender, text, attachmentsList = []) {
                     <span class="staff-file-icon">${icon}</span>
                     <span class="staff-file-info">
                         <div class="staff-file-name">${att.name}</div>
-                        <div class="staff-file-meta">${sizeStr || 'Tài liệu'}</div>
+                        <div class="staff-file-meta">${sizeStr || uiText('Tài liệu', 'Document', '문서')}</div>
                     </span>
                     <span class="staff-file-download">📥</span>
                 </a>`;
@@ -2561,7 +2971,7 @@ function appendStaffMessage(chatWindow, sender, text, attachmentsList = []) {
     if (sender === 'bot' && text) {
         contentHtml += `
         <div class="staff-msg-actions">
-            <button class="staff-copy-msg-btn" onclick="copyStaffBotReply(this)">${isEnglishUI ? '📋 Copy' : '📋 Sao chép'}</button>
+            <button class="staff-copy-msg-btn" onclick="copyStaffBotReply(this)">${uiText('📋 Sao chép', '📋 Copy', '📋 복사')}</button>
         </div>`;
     }
     
@@ -2590,9 +3000,11 @@ function sendStaffChatMessage() {
     
     const botMsgDiv = document.createElement('div');
     botMsgDiv.className = 'staff-msg bot typing-indicator';
-    botMsgDiv.innerHTML = isEnglishUI
-        ? '<span style="font-style: italic; color: var(--text-secondary);">🤖 AI Mentor is analyzing the scenario...</span>'
-        : '<span style="font-style: italic; color: var(--text-secondary);">🤖 Mentor AI đang phân tích tình huống...</span>';
+    botMsgDiv.innerHTML = uiText(
+        '<span style="font-style: italic; color: var(--text-secondary);">🤖 Mentor AI đang phân tích tình huống...</span>',
+        '<span style="font-style: italic; color: var(--text-secondary);">🤖 AI Mentor is analyzing the scenario...</span>',
+        '<span style="font-style: italic; color: var(--text-secondary);">🤖 한국어 AI 멘토가 상황을 분석하고 있습니다...</span>'
+    );
     chatWindow.appendChild(botMsgDiv);
     chatWindow.scrollTop = chatWindow.scrollHeight;
 
@@ -2609,7 +3021,7 @@ function sendStaffChatMessage() {
             question: question,
             history: historySnapshot,
             mode: staffChatMode,
-            staff_lang: isEnglishUI ? 'en' : 'vi',
+            staff_lang: isKoreanUI ? 'ko' : (isEnglishUI ? 'en' : 'vi'),
             attachments: apiAttachments
         })
     })
@@ -2620,7 +3032,12 @@ function sendStaffChatMessage() {
     .then(data => {
         if (botMsgDiv.parentNode) chatWindow.removeChild(botMsgDiv);
         let replyText = '';
-        if (data.success && data.answer && !data.answer.startsWith('🤖 Không thể kết nối với AI')) {
+        const isApiErr = data.answer && (
+            data.answer.startsWith('🤖 Không thể kết nối với AI') ||
+            data.answer.startsWith('🤖 Unable to connect to AI') ||
+            data.answer.startsWith('🤖 AI 서버에 연결할 수 없습니다')
+        );
+        if (data.success && data.answer && !isApiErr) {
             replyText = data.answer;
         } else {
             replyText = getLocalStaffAnswer(question, staffChatMode);
@@ -2642,6 +3059,33 @@ function sendStaffChatMessage() {
 }
 
 function getLocalStaffAnswer(question, mode = 'training') {
+    if (isKoreanUI) {
+        const qKoLow = (question || '').toLowerCase();
+        if (mode === 'quiz' && (qKoLow.includes('시나리오') || qKoLow.includes('모의훈련') || qKoLow.includes('문제') || qKoLow.includes('quiz'))) {
+            return `🎯 **실전 모의훈련 문제 (오프라인 모드):**
+한국인 고객이 메시지를 보냈습니다: *"안녕하세요, 나트랑에서 90일 라오스(보이) 비자런 하려고 합니다. 예전에 여기서 한 번 이용한 적이 있는 것 같은데 할인 되나요? 그리고 회사 경비 처리 때문에 세금계산서도 필요합니다!"*
+👉 **직원 미션 (12단계 협업 기준):**
+1. 고객의 기존 이용 여부 할인은 직원이 바로 결정할 수 있나요? 운영팀과 어떻게 확인해야 하나요?
+2. 세금계산서 요청 시 \`easytripvisa.com/korean\` 정가(4,000,000 VND)에 얼마를 추가해야 하며, **BIDV 개인 계좌**와 **VCB 법인 계좌** 중 어디로 안내해야 하나요?
+3. 결제 확인 후 영수증 전달 및 출발 당일 **약 14:00** 차량번호·익일 **08:00** 출국 스탬프 안내는 어떻게 진행하나요?`;
+        }
+        let bestKo = '';
+        let bestKoScore = 0;
+        for (const item of staffAIDatabaseKo) {
+            let s = 0;
+            for (const kw of item.keywords) {
+                if (qKoLow.includes(kw.toLowerCase())) s += 1;
+            }
+            if (s > bestKoScore) {
+                bestKoScore = s;
+                bestKo = item.answer;
+            }
+        }
+        if (bestKo) return bestKo;
+        return `🤖 현재 오프라인 키워드 조회 모드로 동작 중입니다 (AI 백엔드 미연결).
+다음 키워드로 질문해 보세요: *"/korean 요금표"*, *"계좌 BIDV VCB +8%"*, *"12단계 협업"*, *"기존 고객 할인"*, *"좌석 배치도 스탬프"*, *"실제 고객 FAQ"*!`;
+    }
+
     if (isEnglishUI) {
         if (mode === 'quiz' && (question.toLowerCase().includes('scenario') || question.toLowerCase().includes('practice') || question.toLowerCase().includes('quiz'))) {
             return `🎯 **PRACTICE SCENARIO (OFFLINE MODE):**
@@ -2752,7 +3196,10 @@ function isVietnamVisaExempt(nationality) {
         'y', 'italy', 'tay ban nha', 'spain', 'dan mach', 'denmark',
         'thuy dien', 'sweden', 'na uy', 'norway', 'phan lan', 'finland',
         'singapore', 'thailan', 'thai lan', 'malaysia', 'philippin', 'indonesia',
-        'myanmar', 'brunei', 'campuchia', 'cambodia', 'lao'
+        'myanmar', 'brunei', 'campuchia', 'cambodia', 'lao',
+        '러시아', '한국', '대한민국', '일본', '벨라루스', '영국', '프랑스', '독일',
+        '이탈리아', '스페인', '덴마크', '스웨덴', '노르웨이', '핀란드',
+        '싱가포르', '태국', '말레이시아', '필리핀', '인도네시아', '미얀마', '브루나이', '캄보디아', '라오스'
     ];
     return exemptList.some(kw => norm.includes(kw));
 }

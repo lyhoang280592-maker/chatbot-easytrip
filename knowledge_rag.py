@@ -29,6 +29,7 @@ def resolve_kb_file(filename: str) -> Path:
     return BASE_DIR / filename
 
 QA_FILES = [
+    resolve_kb_file("master_qa_standard_2026.json"),
     resolve_kb_file("extracted_qa_telegram.json"),
     resolve_kb_file("extracted_qa_meta.json"),
     resolve_kb_file("extracted_qa_zalo_docx.json"),
@@ -188,11 +189,13 @@ class RAGIndex:
         query_tf = compute_tf(query_tokens)
         query_vec = tfidf_vector(query_tf, self.idf)
 
-        # Tính cosine similarity
+        # Tính cosine similarity (ưu tiên bộ Q&A chuẩn 2026 nếu trùng chủ đề)
         scores = []
         for i, doc_vec in enumerate(self.doc_vectors):
             score = cosine_similarity(query_vec, doc_vec)
             if score >= threshold:
+                if self.qa_pairs[i].get("priority") == "master_2026":
+                    score = min(1.0, score * 1.35)
                 scores.append((i, score))
 
         # Sort và lấy top K

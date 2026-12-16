@@ -648,9 +648,10 @@ async def send_to_bus_group(context, message: str, date: str | None = None, serv
     print(f"📌 Đã lưu recent_scheme_request: {req_data}")
 
     target_groups = []
-    for g_cand in [BUS_GROUP_CHAT_ID, ADMIN_GROUP_CHAT_ID, memory_store.get("LAST_ACTIVE_GROUP_ID")]:
-        if g_cand and str(g_cand) not in target_groups:
-            target_groups.append(str(g_cand))
+    bus_gid = str(BUS_GROUP_CHAT_ID or "").strip()
+    admin_gid = str(ADMIN_GROUP_CHAT_ID or "").strip()
+    if bus_gid and bus_gid != admin_gid:
+        target_groups.append(bus_gid)
 
     bot = context.bot if context else tg_app.bot
     for tg_gid in target_groups:
@@ -720,19 +721,10 @@ async def get_or_create_seat_map(ngay: str, service: str = "") -> dict | None:
 
 
 async def send_to_admin_group(context, message: str):
+    """Chỉ gửi thông báo quản trị trực tiếp qua tài khoản Telegram cá nhân của Admin (không nhắn vào group/topic)."""
     bot = context.bot if context else tg_app.bot
-    sent = False
-    group_id = ADMIN_GROUP_CHAT_ID or os.getenv("ID_NHOM_CHAT_QUAN_TRI")
-    if group_id:
-        try:
-            topic_id = int(ADMIN_GROUP_TOPIC_ID) if ADMIN_GROUP_TOPIC_ID else None
-            await bot.send_message(chat_id=int(group_id), text=message, message_thread_id=topic_id)
-            sent = True
-        except Exception as e:
-            print(f"Admin Group Error ({group_id}):", e)
-            
-    admin_uid = os.getenv("ADMIN_TELEGRAM_ID")
-    if admin_uid and (not sent or not group_id):
+    admin_uid = os.getenv("ADMIN_TELEGRAM_ID") or os.getenv("ID_TELEGRAM_QUAN_TRI") or ADMIN_TELEGRAM_ID
+    if admin_uid:
         try:
             await bot.send_message(chat_id=int(admin_uid), text=message)
         except Exception as e:
@@ -762,8 +754,6 @@ async def notify_admin_incoming_message(
     """
     import html
     admin_tele_id = os.getenv("ADMIN_TELEGRAM_ID") or os.getenv("ID_TELEGRAM_QUAN_TRI", "7323038761")
-    admin_group_id = os.getenv("ADMIN_GROUP_CHAT_ID") or os.getenv("ID_NHOM_CHAT_QUAN_TRI", "")
-    topic_id = os.getenv("ADMIN_GROUP_TOPIC_ID", "")
 
     # Tránh gửi thông báo nếu chính Admin gửi tin nhắn trên Telegram
     if admin_tele_id and str(user_id) == str(admin_tele_id) and "telegram" in platform.lower():
@@ -894,7 +884,7 @@ async def notify_admin_incoming_message(
     ])
 
     bot = tg_app.bot
-    # 1. Gửi trực tiếp cho Admin Telegram cá nhân
+    # Chỉ gửi trực tiếp cho tài khoản Telegram cá nhân của Admin (tuyệt đối không gửi vào group/topic)
     if admin_tele_id:
         try:
             await bot.send_message(
@@ -905,20 +895,6 @@ async def notify_admin_incoming_message(
             )
         except Exception as e_dm:
             print(f"⚠️ Gửi thông báo tin nhắn mới tới Admin Telegram ({admin_tele_id}) lỗi:", e_dm)
-
-    # 2. Gửi vào Nhóm Quản Trị (nếu có cấu hình và khác ID cá nhân)
-    if admin_group_id and str(admin_group_id) != str(admin_tele_id):
-        try:
-            t_id = int(topic_id) if topic_id else None
-            await bot.send_message(
-                chat_id=int(admin_group_id),
-                text=msg_content,
-                parse_mode="HTML",
-                message_thread_id=t_id,
-                reply_markup=keyboard
-            )
-        except Exception:
-            pass
 
 async def send_new_customer_welcome_menu(chat_id: str | int, target_msg, conn_id=None):
     welcome_text = (

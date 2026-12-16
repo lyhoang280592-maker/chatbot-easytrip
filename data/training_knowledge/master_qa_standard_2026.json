@@ -1,0 +1,570 @@
+[
+  {
+    "category": "1. Phân tuyến, Quốc tịch & Chống Overstay",
+    "service": "Visa Run (Bờ Y / Mộc Bài)",
+    "channel": "Telegram / Meta / WhatsApp / Zalo",
+    "priority": "master_2026",
+    "question": "Khi khách nhắn hỏi đi Visa Run lần đầu, nhân viên CSKH phải hỏi đủ 5 thông tin nào ngay lập tức?",
+    "answer": "Phải thu thập đủ 5 thông tin chuẩn: (1) Quốc tịch trên hộ chiếu, (2) Ngày hết hạn visa hiện tại, (3) Thành phố đang ở (Nha Trang / Đà Nẵng / Hà Nội / TP.HCM), (4) Loại visa mong muốn (Free Visa 45 ngày hay E-visa 90 ngày Single/Multi), (5) Số điện thoại / WhatsApp / Telegram liên hệ."
+  },
+  {
+    "category": "1. Phân tuyến, Quốc tịch & Chống Overstay",
+    "service": "Visa Run Bờ Y (Lào)",
+    "channel": "Đa kênh",
+    "priority": "master_2026",
+    "question": "Từ Nha Trang, những quốc tịch nào được phép đi tuyến cửa khẩu Bờ Y (Lào)?",
+    "answer": "CHỈ áp dụng duy nhất cho công dân: Nga (Russia), Belarus, Hàn Quốc (South Korea), Nhật Bản (Japan), Luxembourg và 12 quốc gia Đông Nam Á (ASEAN: Brunei, Campuchia, Timor-Leste, Indonesia, Lào, Malaysia, Myanmar, Philippines, Singapore, Thái Lan, Việt Nam...). Không áp dụng cho bất kỳ quốc tịch nào khác."
+  },
+  {
+    "category": "1. Phân tuyến, Quốc tịch & Chống Overstay",
+    "service": "Visa Run Mộc Bài (Campuchia)",
+    "channel": "Đa kênh",
+    "priority": "master_2026",
+    "question": "Khách quốc tịch Kazakhstan, Ukraine, Uzbekistan, Kyrgyzstan, Mỹ, Úc, Anh, EU ở Nha Trang muốn đi Visa Run thì đi tuyến nào?",
+    "answer": "BẮT BUỘC đi tuyến Nha Trang ⇄ Campuchia (Cửa khẩu Mộc Bài), KHÔNG được đi tuyến Bờ Y (Lào). Xe Mộc Bài khởi hành tối Thứ 3, Thứ 5, Chủ Nhật lúc 21:30 (Số 4 Trần Phú đón 21:15, 40 Hòn Chồng đón 21:30)."
+  },
+  {
+    "category": "1. Phân tuyến, Quốc tịch & Chống Overstay",
+    "service": "Visa Run Đà Nẵng ⇄ Lao Bảo",
+    "channel": "Đa kênh",
+    "priority": "master_2026",
+    "question": "Phân tuyến và lịch chạy Visa Run tại Đà Nẵng (Đà Nẵng ⇄ Lao Bảo, Lào) như thế nào?",
+    "answer": "Tuyến Đà Nẵng ⇄ Cửa khẩu Lao Bảo (Quảng Trị / Lào) chạy ban ngày khứ hồi trong ngày: (1) Gói 90D E-visa: chạy Thứ 2 – Thứ 6 (05:30 sáng xuất phát tại Đà Nẵng, 18:30 tối về lại Đà Nẵng); (2) Gói 45D Free Visa: chạy Thứ 2 – Thứ 7 (05:30 sáng); (3) Xe VIP 7 chỗ: chạy hàng ngày (03:00 sáng). Lưu ý: Khách không được miễn visa Lào cần làm Visa Lào dán tại cửa khẩu (giá 1.650.000đ)."
+  },
+  {
+    "category": "1. Phân tuyến, Quốc tịch & Chống Overstay",
+    "service": "Visa Run",
+    "channel": "Đa kênh",
+    "priority": "master_2026",
+    "question": "Khách quốc tịch Mỹ, Úc, Canada, Trung Quốc, Ấn Độ có chọn được gói Free Visa 45 ngày (1.400.000đ) không?",
+    "answer": "KHÔNG. Các quốc tịch không được Việt Nam miễn thị thực đơn phương (Mỹ, Canada, Úc, Trung Quốc, Ấn Độ...) bị khóa tuyệt đối gói Free Visa 45D. Chỉ tư vấn gói Visa Run 90 ngày E-visa (Single hoặc Multi) qua cửa khẩu Mộc Bài (nếu từ Nha Trang)."
+  },
+  {
+    "category": "1. Phân tuyến, Quốc tịch & Chống Overstay",
+    "service": "Visa Run",
+    "channel": "Đa kênh",
+    "priority": "master_2026",
+    "question": "Công thức tính ngày khởi hành xe buýt an toàn chống Overstay (quá hạn visa) là gì?",
+    "answer": "Ngày khởi hành xe buýt bắt buộc thỏa mãn T_depart <= T_expiry - 1 ngày (xuất bến tối ngày hôm trước để 06:00 sáng hôm sau — đúng ngày hết hạn — có mặt tại cửa khẩu xuất cảnh). Nếu T_expiry - 1 rơi vào ngày không có xe chạy tuyến 90D Lào hoặc Mộc Bài (T2, T4, T6, T7), bắt buộc lùi về chuyến T3, T5 hoặc Chủ Nhật gần nhất trước đó."
+  },
+  {
+    "category": "1. Phân tuyến, Quốc tịch & Chống Overstay",
+    "service": "Visa Run",
+    "channel": "Đa kênh",
+    "priority": "master_2026",
+    "question": "Lịch chạy xe Visa Run hàng tuần từ Nha Trang, Đà Nẵng, TP.HCM và Hà Nội như thế nào?",
+    "answer": "1) Nha Trang ⇄ Bờ Y (Lào) 45D Free Visa: Chạy HÀNG NGÀY (21:15 Số 4 Trần Phú / 21:30 tại 40 Hòn Chồng). 2) Nha Trang ⇄ Bờ Y 90D & Nha Trang ⇄ Mộc Bài (45D/90D): Chỉ chạy tối THỨ 3, THỨ 5, CHỦ NHẬT (21:15 Trần Phú / 21:30 tại 40 Hòn Chồng). 3) Đà Nẵng ⇄ Lao Bảo (Lào): 90D chạy Thứ 2 – Thứ 6 (05:30–18:30); 45D chạy Thứ 2 – Thứ 7 (05:30) hoặc xe VIP 7 chỗ hàng ngày (03:00). 4) TP.HCM ⇄ Mộc Bài: Thuê xe 4 chỗ riêng hoặc xe ghép khứ hồi. 5) Hà Nội ⇄ Hữu Nghị (TQ): Limousine 9–11 chỗ hàng ngày (09:00–20:00)."
+  },
+  {
+    "category": "1. Phân tuyến, Quốc tịch & Chống Overstay",
+    "service": "Visa Run",
+    "channel": "Đa kênh",
+    "priority": "master_2026",
+    "question": "Hộ chiếu của khách sắp hết hạn dưới 6 tháng có làm E-visa hoặc đi Visa Run được không?",
+    "answer": "KHÔNG. Điều kiện bắt buộc của xuất nhập cảnh và Cổng DVC Bộ Công An là hộ chiếu phải còn hạn ít nhất 6 tháng (Passport validity >= 6 months) và còn ít nhất 2 trang trắng đóng dấu. Nếu dưới 6 tháng, phải báo khách làm hộ chiếu mới trước khi đặt."
+  },
+  {
+    "category": "1. Phân tuyến, Quốc tịch & Chống Overstay",
+    "service": "Visa Run Bờ Y (Lào)",
+    "channel": "Đa kênh",
+    "priority": "master_2026",
+    "question": "Lệ phí tiền mặt khách tự trả tại cửa khẩu Bờ Y (Lào) là bao nhiêu?",
+    "answer": "Tổng cộng 140.000 VNĐ/người (xuất cảnh VN 50k + nhập cảnh Lào 20k + xuất cảnh Lào 20k + nhập cảnh VN 50k). Khách tự kẹp tiền mặt lẻ vào hộ chiếu, chưa bao gồm trong giá vé xe 1.400.000đ. Nếu cần Visa Lào dán tại cửa khẩu, phí là 1.650.000đ."
+  },
+  {
+    "category": "1. Phân tuyến, Quốc tịch & Chống Overstay",
+    "service": "Visa Run Mộc Bài (Campuchia)",
+    "channel": "Đa kênh",
+    "priority": "master_2026",
+    "question": "Phí Visa Campuchia làm online và lệ phí cửa khẩu Mộc Bài như thế nào? Quốc tịch nào không làm được?",
+    "answer": "Visa Campuchia làm online trọn gói phí là 1.000.000 VNĐ (LƯU Ý ĐẶC BIỆT: KHÔNG làm online được cho khách quốc tịch Kazakhstan). Nếu khách không mua trước gói Visa Campuchia thì khách tự đóng tại cửa khẩu khoảng $35–$50 USD + phí xuất/nhập cảnh VN 50.000đ–150.000đ."
+  },
+  {
+    "category": "1. Phân tuyến, Quốc tịch & Chống Overstay",
+    "service": "Fast Track Bờ Y",
+    "channel": "Đa kênh",
+    "priority": "master_2026",
+    "question": "Hiện nay có dịch vụ Fast Track tại cửa khẩu Bờ Y (Lào) không?",
+    "answer": "KHÔNG. Dịch vụ Fast Track tại cửa khẩu Bờ Y đã TẠM NGƯNG từ ngày 23/04. Khách đi Bờ Y tự xếp hàng đi bộ qua trạm đóng dấu bình thường. Hiện chỉ còn dịch vụ hỗ trợ cửa khẩu Lào (Rider & hướng dẫn tại Lao Bảo / Bờ Y) giá 300.000đ nếu khách đặt kèm."
+  },
+  {
+    "category": "1. Phân tuyến, Quốc tịch & Chống Overstay",
+    "service": "Visa Run",
+    "channel": "Đa kênh",
+    "priority": "master_2026",
+    "question": "Hồ sơ xin E-visa Việt Nam gồm những giấy tờ gì và chuẩn ảnh như thế nào?",
+    "answer": "Cần 2 ảnh chụp chất lượng cao: (1) Ảnh trang thông tin hộ chiếu rõ 4 góc, đầy đủ 2 dòng mã ICAO phía dưới, không lóa flash, không dính ngón tay, hộ chiếu còn hạn >= 6 tháng; (2) Ảnh chân dung nền trắng/sáng, nhìn thẳng, không đeo kính râm hoặc đội mũ."
+  },
+  {
+    "category": "1. Phân tuyến, Quốc tịch & Chống Overstay",
+    "service": "Trẻ em dưới 9 tuổi & Bán chéo 25%",
+    "channel": "Đa kênh",
+    "priority": "master_2026",
+    "question": "Chính sách giá vé xe buýt, E-visa cho trẻ em dưới 9 tuổi và ưu đãi bán chéo 25% như thế nào?",
+    "answer": "Trẻ em dưới 9 tuổi đi cùng bố mẹ (nằm chung giường cabin với phụ huynh) được MIỄN PHÍ 100% VÉ XE BUÝT (0 VNĐ), dịch vụ làm E-visa cho trẻ em dưới 9 tuổi là 1.480.000 VNĐ. Ngoài ra, áp dụng chính sách bán chéo giảm 25% phí dịch vụ theo chương trình ưu đãi của hệ sinh thái."
+  },
+  {
+    "category": "2. Mốc thời gian tin nhắn (Timeline GMT+7)",
+    "service": "E-Visa & Visa Run 90D",
+    "channel": "Cổng DVC BCA / Lark Base",
+    "priority": "master_2026",
+    "question": "Thời hạn chuẩn khách hàng phải nộp hồ sơ E-visa là trước bao lâu?",
+    "answer": "Khách hàng cần nộp đủ ảnh hộ chiếu + ảnh chân dung và thanh toán trước thời điểm đăng ký E-visa 3 ngày (trước 09:10 sáng ngày đăng ký cho khách cấp visa vào 3 ngày sau). Nếu nộp cận ngày phải xử lý theo gói khẩn và không xử lý gói siêu khẩn cuối tuần (T7/CN)."
+  },
+  {
+    "category": "2. Mốc thời gian tin nhắn (Timeline GMT+7)",
+    "service": "Visa Run (Xe buýt)",
+    "channel": "Telegram / WhatsApp / Meta / Zalo",
+    "priority": "master_2026",
+    "question": "Mấy giờ CSKH nhận được và gửi thông tin BIỂN SỐ XE BUÝT + Mật khẩu Wi-Fi cho khách?",
+    "answer": "Trong khung 08:45 – 12:00 trưa ngày khởi hành (Ngày X), điều hành nhà xe nhắn biển số xe (VD: 79H-093.90, 79F-000.91, Wi-Fi: 19002679) vào nhóm Telegram EasyTrip booking BUS. Ngay khi có biển số + chốt thanh toán, CSKH nhắn cho khách: Biển số xe, mật khẩu Wi-Fi 19002679, số ghế (A/B), giờ và link Google Maps điểm đón."
+  },
+  {
+    "category": "2. Mốc thời gian tin nhắn (Timeline GMT+7)",
+    "service": "Visa Run & Thanh toán",
+    "channel": "Telegram / BIDV / VCB / VRB",
+    "priority": "master_2026",
+    "question": "Mốc giờ Cut-off thanh toán và chốt danh sách xe buýt hàng ngày là mấy giờ?",
+    "answer": "Mốc Đỏ — 14:00 (2:00 PM) ngày khởi hành (Ngày X): Hạn chót khách phải thanh toán 100% tiền vé/gói dịch vụ (trừ khách cũ Telegram được hẹn thu tiền mặt khi lên xe). Trước 14:30, kế toán/CSKH đối soát đúng tài khoản (VCB / VRB / BIDV), đóng mộc đỏ biên lai, cập nhật 'Đã tt' vào Topic Telegram và chốt sơ đồ ghế cuối cùng."
+  },
+  {
+    "category": "2. Mốc thời gian tin nhắn (Timeline GMT+7)",
+    "service": "Visa Run (Đón khách)",
+    "channel": "Telegram / WhatsApp / Meta / Zalo",
+    "priority": "master_2026",
+    "question": "Mấy giờ nhân viên gửi tin nhắc khách ra điểm đón xe buýt và giờ xe chạy chính xác?",
+    "answer": "Nhắn nhắc khách lúc 20:30 – 20:45 tối Ngày X (mang theo hộ chiếu gốc, tiền mặt đóng phí cửa khẩu, bút viết và áo khoác nhẹ). Giờ đón chuẩn: Số 4 Trần Phú (Mường Thanh) lúc 21:15; 40 Hòn Chồng / Bờ Kè mới lúc 21:30. Tài xế và điều phối điểm danh 21:15 – 21:45."
+  },
+  {
+    "category": "2. Mốc thời gian tin nhắn (Timeline GMT+7)",
+    "service": "Visa Run 90D (Cửa khẩu)",
+    "channel": "Telegram / WhatsApp / Zalo",
+    "priority": "master_2026",
+    "question": "Mốc 08:00 sáng ngày khách ở biên giới (Ngày khởi hành + 1) phải thực hiện việc gì?",
+    "answer": "Mốc Đỏ 08:00 sáng ngày khách ở biên giới (Ngày X+1): 100% khách hàng đăng ký E-visa BẮT BUỘC chụp ảnh rõ nét dấu xuất cảnh Việt Nam trên hộ chiếu và gửi cho Easy Trip trước 08:00 sáng. Nếu quá 08:00 khách chưa gửi -> CSKH gọi điện/nhắn WhatsApp hỗ trợ ngay lập tức."
+  },
+  {
+    "category": "2. Mốc thời gian tin nhắn (Timeline GMT+7)",
+    "service": "E-Visa",
+    "channel": "Cổng DVC Bộ Công An / Lark Base",
+    "priority": "master_2026",
+    "question": "Mốc 09:10 sáng hàng ngày nhân viên phải thực hiện công việc gì đối với E-visa?",
+    "answer": "Mốc Đỏ 09:10 sáng: Phải hoàn tất đăng ký hồ sơ E-visa trên Cổng dịch vụ công Bộ Công An cho những khách hàng sẽ cấp visa vào 3 ngày sau, và BẮT BUỘC phải thu tiền của khách trước thời điểm 09:10 đó. Việc đẩy nhanh E-visa khẩn (nếu có) do Quản lý và Bộ phận Điều hành trực tiếp thực hiện theo tình hình thực tế."
+  },
+  {
+    "category": "2. Mốc thời gian tin nhắn (Timeline GMT+7)",
+    "service": "E-Visa",
+    "channel": "Telegram / WhatsApp / Zalo / Meta",
+    "priority": "master_2026",
+    "question": "Mốc 11:30 sáng ngày khách ở biên giới phải đảm bảo điều gì và xử lý ra sao nếu trễ?",
+    "answer": "Mốc Đỏ 11:30 sáng: Đảm bảo 100% khách hàng được trả file PDF E-visa. Nếu có bất kỳ khách nào bị trễ E-visa quá 11:30 -> PHẢI kích hoạt ngay quy trình khẩn cấp (Quản lý & Điều hành đẩy ưu tiên tối đa, báo tài xế giữ xe chờ khách, nhắn trấn an khách mỗi 15 phút)."
+  },
+  {
+    "category": "2. Mốc thời gian tin nhắn (Timeline GMT+7)",
+    "service": "Visa Run (Chiều về)",
+    "channel": "Telegram EasyTrip booking BUS",
+    "priority": "master_2026",
+    "question": "Mấy giờ xe buýt đón khách quay về Nha Trang cho tuyến 45D Lào và tuyến 90D/Mộc Bài?",
+    "answer": "Tuyến 45D Lào (Bờ Y): Xe quay về lúc 09:30 sáng. Tuyến 90D Lào (Bờ Y) và Mộc Bài (Campuchia): Xe đón quay về lúc 13:00 (1:00 PM). Từ 13:00–13:30 điều phối xác nhận 100% khách đã lên xe an toàn."
+  },
+  {
+    "category": "2. Mốc thời gian tin nhắn (Timeline GMT+7)",
+    "service": "CSKH sau chuyến đi",
+    "channel": "Telegram / WhatsApp / Meta / Zalo",
+    "priority": "master_2026",
+    "question": "Sau khi khách lên xe chiều về an toàn (13:30 – 15:00), CSKH cần gửi tin nhắn gì?",
+    "answer": "Gửi tin nhắn tri ân kèm link đánh giá Google Maps 5.0 sao (https://g.page/r/CREMymPQwmBuEBI/review) và gửi thông tin ưu đãi giảm 25% hệ sinh thái cho lần sử dụng dịch vụ tiếp theo."
+  },
+  {
+    "category": "2. Mốc thời gian tin nhắn (Timeline GMT+7)",
+    "service": "Báo cáo P&L tuần",
+    "channel": "Lark Base / PnL Dashboard",
+    "priority": "master_2026",
+    "question": "Báo cáo P&L phải thực hiện vào thời điểm nào và quy định công nợ ra sao?",
+    "answer": "Báo cáo P&L định kỳ 1 tuần/lần vào lúc 15:00 (3:00 chiều) ngày Chủ Nhật hàng tuần. Đồng thời, TRƯỚC 15:00 chiều ngày Chủ Nhật bắt buộc phải dọn sạch toàn bộ công nợ trong bảng P&L."
+  },
+  {
+    "category": "2. Mốc thời gian tin nhắn (Timeline GMT+7)",
+    "service": "Đà Nẵng ⇄ Lao Bảo",
+    "channel": "Telegram / Zalo / WhatsApp",
+    "priority": "master_2026",
+    "question": "Mốc thời gian của chuyến xe Đà Nẵng ⇄ Lao Bảo (Lào) khác gì so với Nha Trang?",
+    "answer": "Đà Nẵng ⇄ Lao Bảo chạy ban ngày: 05:30 sáng xuất phát (hoặc xe VIP 7 chỗ 03:00 sáng), khoảng 09:00 tới Lao Bảo đóng dấu xuất cảnh -> 11:30–13:30 nhận E-visa -> 18:30 tối về lại Đà Nẵng. Do đó tin nhắn biển số xe và nhắc đón được gửi từ chiều/tối hôm trước."
+  },
+  {
+    "category": "2. Mốc thời gian tin nhắn (Timeline GMT+7)",
+    "service": "Hà Nội ⇄ Hữu Nghị",
+    "channel": "Telegram / WhatsApp",
+    "priority": "master_2026",
+    "question": "Mốc thời gian tuyến Hà Nội ⇄ Cửa khẩu Hữu Nghị (Trung Quốc) là mấy giờ?",
+    "answer": "Xe Limousine 9–11 chỗ chạy HÀNG NGÀY, đón 09:00 sáng tại Hà Nội và trả khách về lúc 20:00 tối cùng ngày. Nhân viên gửi biển số xe Limousine và điểm đón cho khách vào tối hôm trước hoặc trước 08:00 sáng ngày đi."
+  },
+  {
+    "category": "3. Sơ đồ ghế & Lệnh Telegram",
+    "service": "Xe buýt giường nằm",
+    "channel": "Telegram EasyTrip booking BUS",
+    "priority": "master_2026",
+    "question": "Cấu trúc số ghế chính xác trên xe buýt giường nằm Visa Run là như thế nào?",
+    "answer": "Xe chỉ có dãy A (trái, sau tài xế) và dãy B (phải, phía cửa lên xuống), đánh số từ 1 đến 10 (thỉnh thoảng có A12 tầng trên dài 160cm): Tầng dưới (số lẻ): A1, B1, A3, B3, A5, B5, A7, B7, A9, B9 (cuối tầng dưới là WC, TUYỆT ĐỐI KHÔNG có A11/B11). Tầng trên (số chẵn): A2, B2, A4, B4, A6, B6, A8, B8, A10, B10 (TUYỆT ĐỐI KHÔNG có số 13–20)."
+  },
+  {
+    "category": "3. Sơ đồ ghế & Lệnh Telegram",
+    "service": "Xe buýt giường nằm",
+    "channel": "Telegram EasyTrip booking BUS",
+    "priority": "master_2026",
+    "question": "Cách đọc màu trên ảnh sơ đồ ghế (Scheme) nhận từ nhà xe như thế nào?",
+    "answer": "Các ô ghế BỊ TÔ VÀNG hoặc GẠCH CHÉO là ghế ĐÃ CÓ NGƯỜI ĐẶT (không bán được). Chỉ các ô MÀU TRẮNG không bị gạch mới là ghế CÒN TRỐNG cho khách chọn."
+  },
+  {
+    "category": "3. Sơ đồ ghế & Lệnh Telegram",
+    "service": "Xe buýt giường nằm",
+    "channel": "Telegram",
+    "priority": "master_2026",
+    "question": "Cú pháp lấy ảnh sơ đồ ghế (Scheme) gửi khách là gì?",
+    "answer": "Nhắn vào Telegram nhóm EasyTrip booking BUS (Topic #General) hoặc kênh Admin @easytripvisa_co_ltd theo cú pháp: Scheme [Ngày/Tháng] - [Dịch vụ] (VD: Scheme 20/06 - 45D Laos hoặc Scheme 15/09 Mộc Bài). Bot hoặc điều hành nhà xe sẽ trả về ảnh sơ đồ ghế có timestamp mới nhất."
+  },
+  {
+    "category": "3. Sơ đồ ghế & Lệnh Telegram",
+    "service": "Xe buýt giường nằm",
+    "channel": "Telegram EasyTrip booking BUS",
+    "priority": "master_2026",
+    "question": "Cú pháp khóa ghế tạm (Lock) và chốt ghế chính thức vào nhóm Telegram như thế nào?",
+    "answer": "1) Khóa tạm khi khách đang chuyển khoản: vào Topic đúng ngày & tuyến (VD: [Ngày] - 45D / 90D / Mộc Bài) gõ: Lock [Ghế] [Kênh] (hạn thanh toán trước 14:00). 2) Chốt chính thức: [HỌ TÊN]/[NĂM SINH] [SỐ GHẾ] [KÊNH] [ĐIỂM ĐÓN] [Đã tt / Chưa tt]."
+  },
+  {
+    "category": "3. Sơ đồ ghế & Lệnh Telegram",
+    "service": "Xe buýt giường nằm",
+    "channel": "Đa kênh",
+    "priority": "master_2026",
+    "question": "Tuyến nào bắt buộc phải xuất vé xe cho khách, tuyến nào không cần?",
+    "answer": "Tuyến 45D Lào (Bờ Y) BẮT BUỘC cấp vé xe (bản cứng/ảnh vé) cho khách. Tuyến 90D Lào và tuyến Mộc Bài (Campuchia) KHÔNG cần xuất vé giấy, chỉ cần ảnh biên lai đóng mộc đỏ + tin nhắn xác nhận số ghế & biển số xe."
+  },
+  {
+    "category": "3. Sơ đồ ghế & Lệnh Telegram",
+    "service": "Xe buýt giường nằm",
+    "channel": "Telegram / WhatsApp",
+    "priority": "master_2026",
+    "question": "Điểm đón xe tại Nha Trang ở đâu và gửi link Google Maps nào cho khách?",
+    "answer": "Có 2 điểm đón chính: (1) Số 4 Trần Phú (Mường Thanh) — xuất phát 21:15; (2) 40 Hòn Chồng / Bờ Kè mới (Bờ Cát) — xuất phát 21:30 (Maps: https://maps.app.goo.gl/LmwZhraVzHBuxoTm9 hoặc https://maps.app.goo.gl/Kc6dm92VVAF1j13j9). Văn phòng giao dịch ban ngày: 21 Phan Vinh, Vĩnh Nguyên, Nha Trang."
+  },
+  {
+    "category": "3. Sơ đồ ghế & Lệnh Telegram",
+    "service": "Xe buýt giường nằm",
+    "channel": "Đa kênh",
+    "priority": "master_2026",
+    "question": "Mẫu tin nhắn thông báo biển số xe & điểm đón chuẩn gửi cho khách trước giờ chạy là gì?",
+    "answer": "Mẫu chuẩn: '[Ngày/Tháng] - [Tuyến/Dịch vụ] | Họ tên/Năm sinh | Số ghế: [A/B...] | Biển số xe (Bus number): [79H-...] | Wi-Fi: 19002679 | Điểm đón: [Số 4 Trần Phú 21:15 / 40 Hòn Chồng 21:30] + Link Google Maps. Vui lòng có mặt trước 15 phút, mang hộ chiếu gốc, bút viết và tiền mặt lệ phí cửa khẩu.' Kèm ảnh sơ đồ ghế đã khoanh."
+  },
+  {
+    "category": "4. Bảng giá bán & Giá vốn chuẩn",
+    "service": "Visa Run 45D & 90D",
+    "channel": "Website /english & /korean",
+    "priority": "master_2026",
+    "question": "Bảng giá bán lẻ chính thức cho thị trường Quốc tế & Hàn Quốc (/english, /korean) là bao nhiêu?",
+    "answer": "Từ Nha Trang: Free Visa 45D (Lào hoặc Cam): 1.400.000đ | Mộc Bài Bus + 90D Single (4h): 4.000.000đ (+1.000.000đ nếu kèm E-visa Cam) | Mộc Bài Trọn gói Single + Visa Cam (24h): 5.000.000đ | Mộc Bài Trọn gói Multi + Visa Cam: 6.000.000đ | Bờ Y 90D Single (non-RU): 4.000.000đ. Từ Đà Nẵng ⇄ Lao Bảo: 45D 950.000đ | 90D Single 3.800.000đ (đặt sớm >=3 ngày: 3.550.000đ)."
+  },
+  {
+    "category": "4. Bảng giá bán & Giá vốn chuẩn",
+    "service": "Visa Run 45D & 90D",
+    "channel": "Website /russian",
+    "priority": "master_2026",
+    "question": "Bảng giá bán lẻ và giá khách cũ cho thị trường Nga & CIS (/russian) là bao nhiêu?",
+    "answer": "Nha Trang ⇄ Bờ Y (Lào): 45D Free Visa 1.400.000đ (Khách cũ CRM: 1.300.000đ; Khách cũ Telegram trả tiền mặt lên xe: 1.150.000đ) | 90D Single (2h) 3.400.000đ (Khách cũ: 3.000.000đ) | 90D Multi 4.400.000đ (Khách cũ: 4.000.000đ). Nha Trang ⇄ Mộc Bài: 45D 1.400.000đ | 90D Single + Cam Visa 4.400.000đ | 90D Multi + Cam Visa 5.400.000đ."
+  },
+  {
+    "category": "4. Bảng giá bán & Giá vốn chuẩn",
+    "service": "Visa Run & E-Visa",
+    "channel": "Website /arabic",
+    "priority": "master_2026",
+    "question": "Bảng giá dành cho thị trường Ả Rập / Trung Đông (/arabic) tính như thế nào?",
+    "answer": "Giá /arabic bằng đúng giá thị trường /english CỘNG THÊM 1.500.000 VNĐ (đã gồm biên độ thẩm định hồ sơ Trung Đông): Mộc Bài Bus + 90D Single VN: 5.500.000đ (+1tr E-visa Cam) | Mộc Bài Single + Cam: 6.500.000đ | Multi + Cam: 7.500.000đ | Đà Nẵng–Lao Bảo 90D: 5.300.000đ. E-visa lẻ Single: 1h 6.100k, 2h 4.900k, 4h 4.100k, 1d 3.700k, 2d 3.650k, 3–5d 3.310k (Multi +1.000k)."
+  },
+  {
+    "category": "4. Bảng giá bán & Giá vốn chuẩn",
+    "service": "E-Visa lẻ (Không đi xe)",
+    "channel": "Website /english & /korean",
+    "priority": "master_2026",
+    "question": "Bảng giá làm E-visa Việt Nam lẻ (không đi xe buýt) cho khách Quốc tế & Hàn Quốc là bao nhiêu?",
+    "answer": "Gói Single Entry (EN/KR): 1 giờ: 4.600.000đ | 2 giờ: 3.400.000đ | 4 giờ: 2.600.000đ | 8 giờ: 2.900.000đ | 1 ngày: 2.200.000đ | 2 ngày: 2.150.000đ | 3–5 ngày: 1.810.000đ. Gói Multi Entry: cộng thêm +1.000.000đ vào mỗi mức giá Single tương ứng (VD: 4h Multi là 3.600.000đ, 3–5d Multi là 2.810.000đ)."
+  },
+  {
+    "category": "4. Bảng giá bán & Giá vốn chuẩn",
+    "service": "E-Visa lẻ (Không đi xe)",
+    "channel": "Website /russian",
+    "priority": "master_2026",
+    "question": "Bảng giá E-visa lẻ (không đi xe) dành cho khách Nga/CIS (/russian) và khách cũ là bao nhiêu?",
+    "answer": "Gói Single Entry (/russian): 1h: 4.600.000đ | 2h: 3.400.000đ | 4h: 2.000.000đ (Khách cũ CRM: 1.600.000đ) | 1 ngày: 1.810.000đ (Khách cũ: 1.500.000đ) | 2 ngày: 1.760.000đ (Khách cũ: 1.450.000đ) | 3–5 ngày: 1.610.000đ (Khách cũ: 1.110.000đ). Gói Multi Entry: cộng thêm +1.000.000đ."
+  },
+  {
+    "category": "4. Bảng giá bán & Giá vốn chuẩn",
+    "service": "Phụ phí quốc tịch",
+    "channel": "Đa kênh",
+    "priority": "master_2026",
+    "question": "Phụ phí đối với các quốc tịch khó (Nhóm 1 và Nhóm 2) áp dụng như thế nào?",
+    "answer": "Nhóm 1 (Rất khó — Ai Cập, Algeria, Tunisia, Sri Lanka, Mauritius): phụ phí +850.000 VNĐ/hồ sơ; Nhóm 2 (Trung bình — Thổ Nhĩ Kỳ, Ma-rốc / Morocco, UAE): phụ phí +650.000 VNĐ/hồ sơ."
+  },
+  {
+    "category": "4. Bảng giá bán & Giá vốn chuẩn",
+    "service": "Giá vốn chuẩn (Nội bộ)",
+    "channel": "Nội bộ",
+    "priority": "master_2026",
+    "question": "[NỘI BỘ] Bảng giá vốn chuẩn cho xe buýt các tuyến (Nha Trang - Viêng Chăn/Bờ Y, Mộc Bài, Đà Nẵng - Lao Bảo, TP.HCM - Mộc Bài) là bao nhiêu?",
+    "answer": "[BẢO MẬT NỘI BỘ - KHÔNG GỬI KHÁCH] (1) Xe buýt Nha Trang ⇄ Viêng Chăn/Bờ Y (45 ngày): 1.000.000đ. (2) Xe buýt Nha Trang ⇄ Viêng Chăn/Bờ Y có làm E-visa, Nha Trang ⇄ Campuchia (Mộc Bài) có làm E-visa, và xe buýt Mộc Bài - Campuchia: ĐỒNG GIÁ 1.100.000đ. (3) Xe buýt Đà Nẵng ⇄ Lao Bảo (xe không làm E-visa): 850.000đ. (4) Xe TP.HCM ⇄ Mộc Bài: Thuê nguyên xe ô tô 4 chỗ 2.300.000đ/xe | Vé khứ hồi xe ghép 950.000đ/chỗ."
+  },
+  {
+    "category": "4. Bảng giá bán & Giá vốn chuẩn",
+    "service": "Visa Lào & Visa Campuchia",
+    "channel": "Nội bộ / Đa kênh",
+    "priority": "master_2026",
+    "question": "Giá dịch vụ Visa Lào dán tại cửa khẩu và Visa Campuchia làm online là bao nhiêu? Có ngoại lệ quốc tịch nào không?",
+    "answer": "Visa Lào dán tại cửa khẩu: 1.650.000 VNĐ. Visa Campuchia làm online: 1.000.000 VNĐ (LƯU Ý QUAN TRỌNG: Visa Campuchia online KHÔNG làm được cho khách quốc tịch Kazakhstan)."
+  },
+  {
+    "category": "4. Bảng giá bán & Giá vốn chuẩn",
+    "service": "Khách cũ Telegram",
+    "channel": "Telegram",
+    "priority": "master_2026",
+    "question": "Khách cũ Telegram được hưởng mức giá ưu đãi nào và điều kiện thanh toán là gì?",
+    "answer": "Khách cũ Telegram được hưởng giá ưu đãi riêng: Bus 45D Lào 1.150.000đ (khách cũ CRM thông thường là 1.300.000đ) và 90D Lào 3.000.000đ. ĐIỀU KIỆN BẮT BUỘC: Chỉ thu TIỀN MẶT trực tiếp khi khách lên xe (hoặc chuyển khoản tài khoản cá nhân BIDV vì có giảm giá)."
+  },
+  {
+    "category": "4. Bảng giá bán & Giá vốn chuẩn",
+    "service": "Fast Track Sân bay",
+    "channel": "Website / Khách lẻ",
+    "priority": "master_2026",
+    "question": "Giá bán lẻ cho dịch vụ VIP Airport Fast Track và hỗ trợ cửa khẩu Lào là bao nhiêu?",
+    "answer": "Giá công khai Website (Đón/Tiễn, chưa gồm phí dán tem): 1.855.000đ ($70) tại CXR (Cam Ranh), DAD (Đà Nẵng), PQC (Phú Quốc), VDO, HPH, HUI, VII, DLI, VCA; 1.200.000đ tại SGN (Tân Sơn Nhất) & HAN (Nội Bài); 300.000đ hỗ trợ cửa khẩu Lào (Lao Bảo / Bờ Y)."
+  },
+  {
+    "category": "5. Thanh toán, Tài khoản Ngân hàng & Hoàn hủy",
+    "service": "Thanh toán & Xuất hóa đơn",
+    "channel": "VCB / VRB / BIDV",
+    "priority": "master_2026",
+    "question": "Quy tắc thanh toán và phân luồng tài khoản ngân hàng cho Khách lẻ (xuất hóa đơn, khách Nga, khách Việt đặt cho người nước ngoài, giảm giá) như thế nào?",
+    "answer": "Nhân viên BẮT BUỘC hỏi khách lẻ có muốn xuất hóa đơn không:\n1) Khách muốn xuất hóa đơn HOẶC khách người Việt Nam đặt cho người nước ngoài (để lấy uy tín): Chuyển vào tài khoản Vietcombank Công ty (STK: 1068582577 — EASY TRIP & VISA CO. LTD) và BẮT BUỘC bán đúng giá niêm yết (không giảm giá).\n2) Khách là người Nga chuyển khoản vào tài khoản công ty: Báo tài khoản VRB của công ty.\n3) Khách KHÔNG muốn xuất hóa đơn HOẶC có áp dụng giảm giá (khách cũ, ưu đãi): Thu ngoài qua tài khoản BIDV cá nhân (STK: 8836142054 — LY VIET HOANG) hoặc tiền mặt VND/USD/USDT."
+  },
+  {
+    "category": "5. Thanh toán, Tài khoản Ngân hàng & Hoàn hủy",
+    "service": "Thanh toán & Chứng từ",
+    "channel": "Văn phòng 21 Phan Vinh",
+    "priority": "master_2026",
+    "question": "Sau khi khách chuyển khoản thành công, nhân viên phải làm bước gì với biên lai và con dấu?",
+    "answer": "Kế toán/CSKH kiểm tra biến động số dư (VCB / VRB / BIDV), sau đó in hoặc xuất ảnh biên lai (Receipt), ĐÓNG DẤU MỘC ĐỎ TRÒN 'Easy Trip & Visa Co. Ltd', chụp ảnh gửi lại khách làm chứng từ xác nhận, lưu bản sao vào thư mục ngày và cập nhật trạng thái 'Đã tt' trên Telegram."
+  },
+  {
+    "category": "5. Thanh toán, Tài khoản Ngân hàng & Hoàn hủy",
+    "service": "Thanh toán",
+    "channel": "Đa kênh",
+    "priority": "master_2026",
+    "question": "Khách nước ngoài không có tài khoản ngân hàng Việt Nam thì thanh toán bằng cách nào?",
+    "answer": "Có 3 cách chính: (1) Thanh toán tiền mặt VND hoặc USD trực tiếp tại văn phòng 21 Phan Vinh, Vĩnh Nguyên, Nha Trang; (2) Chuyển USDT (Crypto); (3) Nhờ bạn bè/lễ tân khách sạn chuyển khoản QR nội địa giúp (vào đúng TK VCB/VRB/BIDV theo quy tắc xuất hóa đơn)."
+  },
+  {
+    "category": "5. Thanh toán, Tài khoản Ngân hàng & Hoàn hủy",
+    "service": "Chính sách hủy vé",
+    "channel": "Đa kênh",
+    "priority": "master_2026",
+    "question": "Khách muốn hủy hoặc đổi ngày vé xe buýt thì quy định hoàn tiền thế nào?",
+    "answer": "Nếu khách báo hủy hoặc đổi ngày TRƯỚC 14:00 (2:00 PM) ngày khởi hành: được hỗ trợ hoàn tiền hoặc dời lịch miễn phí sang chuyến kế tiếp. Nếu báo hủy SAU 14:00 ngày khởi hành: KHÔNG hoàn tiền vé xe vì nhà xe đã khóa sơ đồ và xuất lệnh điều xe."
+  },
+  {
+    "category": "5. Thanh toán, Tài khoản Ngân hàng & Hoàn hủy",
+    "service": "Chính sách hoàn tiền E-Visa",
+    "channel": "Đa kênh",
+    "priority": "master_2026",
+    "question": "Cam kết hoàn tiền đối với dịch vụ E-visa như thế nào?",
+    "answer": "Hoàn 100% phí dịch vụ (trong vòng tối đa 05 ngày làm việc) nếu E-visa bị từ chối hoặc trả trễ quá thời hạn đã cam kết do lỗi của dịch vụ. Hoàn 100% lệ phí nhà nước ($25 USD) nếu dịch vụ chưa/không thể thực hiện. Hạn mức GM/COO duyệt hoàn trực tiếp là <= 5.000.000đ/đơn; trên 5.000.000đ phải báo Chủ tịch Lý Việt Hoàng."
+  },
+  {
+    "category": "5. Thanh toán, Tài khoản Ngân hàng & Hoàn hủy",
+    "service": "Báo cáo P&L",
+    "channel": "Lark Base / PnL Dashboard",
+    "priority": "master_2026",
+    "question": "Quy trình báo cáo P&L và xử lý công nợ hàng tuần diễn ra khi nào?",
+    "answer": "Báo cáo P&L thực hiện định kỳ 1 tuần/lần vào lúc 15:00 (3:00 chiều) ngày Chủ Nhật hàng tuần. Trước 15:00 chiều Chủ Nhật, bộ phận Kế toán và Quản lý phải xử lý sạch 100% công nợ trong bảng P&L."
+  },
+  {
+    "category": "6. Quy trình E-Visa & Thủ tục Cửa khẩu",
+    "service": "E-Visa VN",
+    "channel": "DVC Bộ Công An / Lark Base / Quản lý & Điều hành",
+    "priority": "master_2026",
+    "question": "Quy trình đăng ký và đẩy nhanh E-visa khẩn thực hiện như thế nào và ai phụ trách?",
+    "answer": "1) Lúc 09:10 sáng hàng ngày, nhân viên đăng ký E-visa trên Cổng dịch vụ công Bộ Công An cho những khách hàng sẽ cấp visa vào 3 ngày sau (bắt buộc thu tiền trước thời điểm đó) và nhập mã Code EV lên Lark Base. 2) Việc đẩy nhanh E-visa khẩn do Quản lý và Bộ phận Điều hành trực tiếp thực hiện linh hoạt theo tình hình thực tế. 3) Ngày khách ở biên giới: thu ảnh dấu xuất cảnh trước 08:00 sáng và đảm bảo trả 100% E-visa trước 11:30."
+  },
+  {
+    "category": "6. Quy trình E-Visa & Thủ tục Cửa khẩu",
+    "service": "E-Visa tại cửa khẩu",
+    "channel": "Đa kênh",
+    "priority": "master_2026",
+    "question": "Sự khác biệt BẮT BUỘC về việc in E-visa tại Mộc Bài (Campuchia) và Bờ Y (Lào) là gì?",
+    "answer": "Tại MỘC BÀI (Campuchia): Khách BẮT BUỘC phải IN E-VISA RA GIẤY A4 tại tiệm photocopy/quán café ở cửa khẩu để trình hải quan (không nhận bản điện tử trên điện thoại). Tại BỜ Y (Lào) và LAO BẢO: Khách KHÔNG CẦN in giấy, chỉ mở file PDF trên điện thoại và nhắc rõ cán bộ hải quan là mình có E-visa 90 ngày để tránh bị đóng nhầm dấu miễn thị thực 45 ngày."
+  },
+  {
+    "category": "6. Quy trình E-Visa & Thủ tục Cửa khẩu",
+    "service": "E-Visa tại cửa khẩu",
+    "channel": "Đa kênh",
+    "priority": "master_2026",
+    "question": "Ngay khi nhận lại hộ chiếu từ cán bộ nhập cảnh Việt Nam, khách phải kiểm tra điều gì trước khi rời quầy?",
+    "answer": "Phải nhắc khách KIỂM TRA NGAY TẠI CHỖ ngày hết hạn được đóng dấu trên hộ chiếu (đủ 90 ngày hoặc 45 ngày theo đúng E-visa). Cán bộ cửa khẩu dễ đóng nhầm tháng/năm hoặc đóng nhầm dấu 45 ngày miễn thị thực thay vì 90 ngày; phát hiện ngay tại quầy sẽ sửa được liền."
+  },
+  {
+    "category": "6. Quy trình E-Visa & Thủ tục Cửa khẩu",
+    "service": "E-Visa cuối tuần",
+    "channel": "WhatsApp / Telegram",
+    "priority": "master_2026",
+    "question": "Khách hỏi làm E-visa siêu khẩn 4h–8h vào Thứ 7, Chủ Nhật hoặc Ngày Lễ thì trả lời thế nào?",
+    "answer": "Thông báo rõ: Cục Xuất nhập cảnh không xử lý E-visa khẩn 4–8 giờ vào Thứ 7, Chủ Nhật và Ngày Lễ Tết (tất cả mốc tính theo giờ Việt Nam GMT+7). Nếu là ca khẩn thực sự cuối tuần, chuyển ngay cho Quản lý / Bộ phận Điều hành hoặc Chủ tịch Mr. Lý Việt Hoàng (+84 896 916 361) kiểm tra phương án ngoại lệ."
+  },
+  {
+    "category": "7. Trường hợp đặc biệt & Khủng hoảng",
+    "service": "Sự cố E-Visa trễ > 11:30",
+    "channel": "Quản lý / Điều hành / Hotline",
+    "priority": "master_2026",
+    "question": "Nếu quá 11:30 trưa ngày khách ở biên giới mà E-visa vẫn chưa trả về thì xử lý khẩn cấp như thế nào?",
+    "answer": "Phải KÍCH HOẠT NGAY QUY TRÌNH KHẨN CẤP: 1) Quản lý & Bộ phận Điều hành lập tức đẩy ưu tiên tối đa theo kênh xử lý khẩn thực tế. 2) Thông báo ngay tài xế xe buýt giữ chỗ đợi khách sau 13:00. 3) Nhắn trấn an khách mỗi 15 phút (tuyệt đối không để khách im lặng lo lắng). 4) Nếu không kịp nhập cảnh cùng ngày -> kích hoạt phương án lưu trú cửa khẩu hoặc hoàn 100% phí theo cam kết và báo Chủ tịch."
+  },
+  {
+    "category": "7. Trường hợp đặc biệt & Khủng hoảng",
+    "service": "Sự cố đóng nhầm dấu",
+    "channel": "Cửa khẩu / Telegram / WhatsApp",
+    "priority": "master_2026",
+    "question": "Khách báo cán bộ hải quan đóng nhầm dấu 45 ngày thay vì 90 ngày (hoặc sai ngày tháng) thì xử lý sao?",
+    "answer": "1) Nếu khách VẪN ĐANG Ở CỬA KHẨU: Hướng dẫn khách quay lại ngay quầy làm thủ tục, xuất trình tờ E-visa 90 ngày (bản in ở Mộc Bài hoặc PDF ở Bờ Y) yêu cầu cán bộ gạch dấu cũ và đóng lại dấu đúng 90 ngày ngay tại chỗ. 2) Nếu khách ĐÃ VỀ NHA TRANG mới phát hiện: Thu hồi ảnh hộ chiếu + E-visa gốc, báo ngay Quản lý / Điều hành làm thủ tục đính chính / gia hạn sớm nhất."
+  },
+  {
+    "category": "7. Trường hợp đặc biệt & Khủng hoảng",
+    "service": "Khách gửi dấu xuất cảnh muộn",
+    "channel": "Telegram / WhatsApp / Zalo",
+    "priority": "master_2026",
+    "question": "Quá 08:00 sáng ngày khách ở biên giới mà khách vẫn chưa gửi ảnh dấu xuất cảnh (do mất mạng hoặc quên) thì làm gì?",
+    "answer": "Nhân viên gọi điện thoại / gọi WhatsApp ngay lập tức hướng dẫn khách vào quán café gần cửa khẩu xin kết nối Wi-Fi để chụp gửi ảnh dấu ngay. Đồng thời báo trước thông tin cho Quản lý và Bộ phận Điều hành để đưa hồ sơ vào diện đẩy ưu tiên khẩn ngay khi có ảnh."
+  },
+  {
+    "category": "7. Trường hợp đặc biệt & Khủng hoảng",
+    "service": "Ùn tắc cửa khẩu lúc 13:00",
+    "channel": "Telegram EasyTrip booking BUS",
+    "priority": "master_2026",
+    "question": "Đến 13:00 giờ xe quay về nhưng hàng chờ nhập cảnh quá đông khiến khách chưa ra kịp thì làm sao?",
+    "answer": "Nhân viên điều phối gọi ngay cho tài xế yêu cầu giữ xe chờ khách (tuyệt đối không bỏ khách lại cửa khẩu), đồng thời nhắn ngay cho khách: 'Yên tâm đi, chúng tôi đã dặn tài xế, xe buýt sẽ đợi bạn làm xong thủ tục'."
+  },
+  {
+    "category": "7. Trường hợp đặc biệt & Khủng hoảng",
+    "service": "Khách quá hạn (Overstay)",
+    "channel": "Đa kênh",
+    "priority": "master_2026",
+    "question": "Khách báo đã bị Overstay (quá hạn visa) 1 ngày hoặc nhiều ngày rồi mới liên hệ thì xử lý thế nào?",
+    "answer": "TUYỆT ĐỐI KHÔNG tự ý xếp khách lên xe đi cửa khẩu bình thường vì cửa khẩu đường bộ có thể từ chối hoặc phạt nặng giữ lại. Yêu cầu khách chụp ngay mặt hộ chiếu + dấu nhập cảnh gần nhất, báo ngay cho Quản lý hoặc Chủ tịch Mr. Lý Việt Hoàng (+84 896 916 361) và chuyển chế độ Manual trên Co-Pilot Studio để kiểm tra mức phạt hành chính và phương án xử lý xuất cảnh hợp lệ."
+  },
+  {
+    "category": "7. Trường hợp đặc biệt & Khủng hoảng",
+    "service": "Thất lạc hành lý",
+    "channel": "Telegram / Văn phòng 21 Phan Vinh",
+    "priority": "master_2026",
+    "question": "Khi khách báo quên đồ trên xe buýt (lost_and_found), quy trình xử lý chuẩn là gì?",
+    "answer": "1) Ghi nhận thông tin vào bảng lost_and_found (tên khách, ngày đi, biển số xe, mô tả đồ vật). 2) Liên hệ tài xế/nhà xe kiểm tra ngay khoang hành lý và số ghế khách đã ngồi. 3) Khi tài xế gửi đồ về VP 21 Phan Vinh, dán nhãn ngày/tên khách, chụp ảnh xác nhận gửi khách và chủ động trả tận khách sạn trong vòng 24 giờ."
+  },
+  {
+    "category": "7. Trường hợp đặc biệt & Khủng hoảng",
+    "service": "Khách đi Mộc Bài muốn xuống TP.HCM",
+    "channel": "Telegram / WhatsApp",
+    "priority": "master_2026",
+    "question": "Khách đi tuyến Nha Trang – Mộc Bài hỏi sau khi xong thủ tục có thể xuống ở TP.HCM thay vì về lại Nha Trang không?",
+    "answer": "Có thể hỗ trợ trả khách dọc đường về tại TP.HCM (vì xe từ Mộc Bài đi ngang khu vực TP.HCM trước khi về Nha Trang), tuy nhiên giá vé vẫn tính trọn gói khứ hồi và phải báo trước cho điều hành xe ghi chú vào danh sách gửi tài xế."
+  },
+  {
+    "category": "7. Trường hợp đặc biệt & Khủng hoảng",
+    "service": "Khiếu nại / Đe dọa 1 sao",
+    "channel": "Co-Pilot Studio (Manual Mode)",
+    "priority": "master_2026",
+    "question": "Khi khách khiếu nại gay gắt, đòi hoàn tiền hoặc đe dọa đánh giá 1 sao Google Maps thì CSKH phải làm gì?",
+    "answer": "1) Bật ngay chế độ MANUAL trên Co-Pilot Studio (ngắt AI tự động). 2) Chuyển cho Quản lý (GM/COO) tiếp quản trực tiếp trong vòng 15 phút bằng ngôn ngữ của khách. 3) Đối chiếu log chat và biên lai đóng mộc đỏ. 4) Đề xuất hoàn tiền/bồi hoàn thấu tình (Quản lý duyệt <= 5.000.000đ; > 5.000.000đ hoặc có tranh chấp pháp lý phải báo ngay Chủ tịch Lý Việt Hoàng)."
+  },
+  {
+    "category": "7. Trường hợp đặc biệt & Khủng hoảng",
+    "service": "Lỗi kỹ thuật / Hết token API",
+    "channel": "Co-Pilot Studio",
+    "priority": "master_2026",
+    "question": "Khi thấy cảnh báo lỗi gửi tin nhắn Facebook/Zalo OA hoặc hết token API trên Co-Pilot thì xử lý ra sao?",
+    "answer": "Chuyển ngay phiên chat sang chế độ Manual, chủ động liên hệ khách qua kênh dự phòng (Telegram @easytripvisa_co_ltd hoặc WhatsApp +84 853 201 277) để không lỡ mốc giờ cửa khẩu, đồng thời báo kỹ thuật viên kiểm tra token/webhook trong vòng 30 phút."
+  },
+  {
+    "category": "7. Trường hợp đặc biệt & Khủng hoảng",
+    "service": "Sửa lỗi E-visa khẩn tại sân bay",
+    "channel": "Quản lý / Hotline",
+    "priority": "master_2026",
+    "question": "Khách đang ở sân bay nước ngoài chuẩn bị bay sang Việt Nam nhưng phát hiện E-visa bị sai thông tin (tên, số hộ chiếu, ngày sinh, cửa khẩu) thì xử lý sao?",
+    "answer": "Đây là ca khẩn cấp đặc biệt: thu ngay ảnh mặt hộ chiếu + file E-visa bị sai + giờ bay của khách, chuyển sang chế độ Manual và báo ngay Quản lý / Bộ phận Điều hành hoặc Chủ tịch Lý Việt Hoàng để xử lý sửa lỗi E-visa khẩn tại sân bay hoặc làm E-visa siêu khẩn 1h–2h kịp chuyến bay."
+  },
+  {
+    "category": "7. Trường hợp đặc biệt & Khủng hoảng",
+    "service": "Bàn giao ca",
+    "channel": "Telegram nội bộ / Lark Task",
+    "priority": "master_2026",
+    "question": "Cuối ngày (17:15 – 17:30) tại văn phòng 21 Phan Vinh, nhân viên phải báo cáo bàn giao ca những nội dung nào?",
+    "answer": "Gửi tin nhắn Bàn giao ca cuối ngày gồm 4 mục: (1) Danh sách khách đi xe tối nay (đã đóng tiền/chưa đóng tiền/thu tiền mặt trên xe); (2) Các hồ sơ E-visa cần đăng ký sáng mai lúc 09:10 (đã thu tiền trước hay chưa); (3) Số dư quỹ tiền mặt & đối soát VCB/VRB/BIDV; (4) Hồ sơ lost_and_found hoặc ca cần xử lý gấp."
+  },
+  {
+    "category": "8. Công việc Đa kênh & AI Co-Pilot",
+    "service": "Hệ thống Đa kênh Bot",
+    "channel": "Telegram / Meta / WhatsApp / Zalo OA",
+    "priority": "master_2026",
+    "question": "Bot tự động của Easy Trip hiện đang kết nối và gom tin nhắn từ những nền tảng nào?",
+    "answer": "Backend (backend/main.py) kết nối đồng bộ 5 kênh vào một màn hình Co-Pilot Studio (/copilot/index.html): (1) Telegram Bot (@easytripvisa_co_ltd), (2) Meta Facebook Messenger & Instagram Webhook (/facebook/webhook, /instagram/webhook), (3) WhatsApp Business Webhook (/whatsapp/webhook), (4) Zalo OA Webhook (/zalo/webhook), (5) Website Livechat (/chat)."
+  },
+  {
+    "category": "8. Công việc Đa kênh & AI Co-Pilot",
+    "service": "Co-Pilot Studio",
+    "channel": "Co-Pilot Studio (/copilot/index.html)",
+    "priority": "master_2026",
+    "question": "3 chế độ vận hành của AI Chatbot trên Co-Pilot Studio (Auto, Co-Pilot, Manual) dùng khi nào?",
+    "answer": "1) AUTO MODE: Bot tự động trả lời khách 24/7 (ưu tiên DeepSeek -> Groq -> Gemini), đặc biệt trực ca đêm 22:00–06:00. 2) CO-PILOT MODE: AI soạn sẵn câu trả lời nháp để CSKH kiểm tra rồi bấm 'Duyệt & Gửi' hoặc 'Sửa & Dạy' (mỗi lần sửa sẽ tự lưu vào manual_qa.json & rebuild RAG). 3) MANUAL MODE: Tắt AI hoàn toàn cho phiên chat đó để người thật xử lý tay."
+  },
+  {
+    "category": "8. Công việc Đa kênh & AI Co-Pilot",
+    "service": "Co-Pilot Studio",
+    "channel": "Co-Pilot Studio",
+    "priority": "master_2026",
+    "question": "Những loại khách hàng hoặc tình huống nào BẮT BUỘC phải chuyển sang chế độ MANUAL để nhân viên xử lý?",
+    "answer": "Bắt buộc bật MANUAL ngay với 4 nhóm: (1) Khách VIP (>= 5 chuyến) hoặc khách yêu cầu xuất hóa đơn / giá đặc biệt; (2) Quốc tịch khó (Nhóm 1 & Nhóm 2); (3) Khách khiếu nại / đòi hoàn tiền / đe dọa review 1★; (4) Ca Overstay hoặc sửa lỗi E-visa khẩn tại sân bay."
+  },
+  {
+    "category": "8. Công việc Đa kênh & AI Co-Pilot",
+    "service": "Trợ lý AI Nội bộ (Staff AI)",
+    "channel": "Co-Pilot Studio -> Vận Hành & Đào Tạo AI",
+    "priority": "master_2026",
+    "question": "Khi nhân viên CSKH có câu hỏi về dịch vụ, bảng giá hay cách trả lời khách thì hỏi AI ở đâu?",
+    "answer": "Nhân viên mở Co-Pilot Studio (/copilot/index.html), chọn tab '📋 Vận Hành & 🎓 Đào Tạo AI' (gọi API /api/staff/chat). Chọn ngôn ngữ giao diện phù hợp (Tiếng Việt / English / Myanmar) và chọn 1 trong 3 chế độ: (1) '🎓 Hỏi tình huống / SOP' để hỏi quy trình & giá; (2) '💬 Soạn tin trả lời khách' bằng cách dán tin nhắn khách vào; (3) '🎯 Luyện tập tình huống (Quiz)' để AI ra bài kiểm tra và chấm điểm."
+  },
+  {
+    "category": "8. Công việc Đa kênh & AI Co-Pilot",
+    "service": "Vận hành Hàng ngày",
+    "channel": "Tổng hợp các App",
+    "priority": "master_2026",
+    "question": "Tóm tắt bản đồ công cụ: Công việc gì làm ở đâu, đến từ ai, qua ứng dụng nào?",
+    "answer": "1) Tư vấn & chốt khách đa kênh -> Co-Pilot Studio (gom Telegram/FB/IG/WA/Zalo/Web). 2) Hỏi sơ đồ ghế & Lock ghế, nhận biển số xe -> Telegram nhóm 'EasyTrip booking BUS'. 3) Đối soát chuyển khoản -> VCB 1068582577 (xuất hóa đơn / khách VN đặt cho người nước ngoài, bán đúng giá) / VRB công ty (khách Nga chuyển công ty) / BIDV 8836142054 (không xuất hóa đơn / giảm giá). 4) Đăng ký E-visa lúc 09:10 cho khách cấp 3 ngày sau -> Cổng DVC Bộ Công An + Lark Base; đẩy nhanh khẩn do Quản lý & Điều hành thực hiện theo tình hình thực tế. 5) Báo cáo P&L -> 15:00 chiều Chủ Nhật hàng tuần (sạch công nợ trước 15:00)."
+  },
+  {
+    "category": "8. Công việc Đa kênh & AI Co-Pilot",
+    "service": "SLA Phản hồi",
+    "channel": "Co-Pilot Studio / CRM SLA",
+    "priority": "master_2026",
+    "question": "Thời gian phản hồi đầu tiên (First Response Time SLA) chuẩn đối với tin nhắn khách hàng là bao lâu?",
+    "answer": "Auto Mode AI phản hồi < 15 giây. Nhân viên CSKH trực ca ban ngày phải phản hồi/tiếp quản < 5 phút (tối đa không để khách chờ quá 15 phút; vi phạm để khách chờ > 15 phút sẽ bị trừ điểm KPI tháng)."
+  },
+  {
+    "category": "8. Công việc Đa kênh & AI Co-Pilot",
+    "service": "Bảo mật dữ liệu",
+    "channel": "SQLite / Lark Base",
+    "priority": "master_2026",
+    "question": "Quy định bảo mật dữ liệu khách hàng trên CRM và Lark Base như thế nào?",
+    "answer": "Lark Base (Data KH 2026) và SQLite CRM (easytrip_chat.db) là tài sản bảo mật tuyệt đối. NGHIÊM CẤM xuất file dữ liệu khách hàng ra thiết bị cá nhân, nghiêm cấm tự ý nhận khách ngoài (skimming trái phép) hoặc làm lộ ảnh hộ chiếu khách hàng."
+  },
+  {
+    "category": "8. Công việc Đa kênh & AI Co-Pilot",
+    "service": "Cập nhật tri thức AI",
+    "channel": "Co-Pilot Studio / knowledge_rag.py",
+    "priority": "master_2026",
+    "question": "Khi chính sách cửa khẩu hoặc bảng giá thay đổi, làm sao cập nhật để AI trả lời đúng ngay?",
+    "answer": "Có 2 cách: (1) Trên Co-Pilot Studio dùng nút '✍️ Sửa & Dạy' khi duyệt câu trả lời nháp hoặc dùng API /api/teach để nạp ngay vào manual_qa.json; (2) Cập nhật vào file master_qa_standard_2026.json / SOP_DAO_TAO_CSKH_VA_QA_CHUAN_2026.md và knowledge.txt, sau đó hệ thống RAG (knowledge_rag.py) sẽ tự động phát hiện thay đổi mtime và rebuild chỉ mục tức thì."
+  }
+]

@@ -21,8 +21,8 @@ from customer_memory import (
     save_chat_message
 )
 
-# Admin Chat ID để gửi báo cáo
-ADMIN_GROUP_CHAT_ID = os.getenv("ADMIN_GROUP_CHAT_ID", "-1003884841968")
+# Tài khoản Telegram cá nhân của Admin để gửi báo cáo riêng tư
+ADMIN_TELEGRAM_ID = os.getenv("ADMIN_TELEGRAM_ID") or os.getenv("ID_TELEGRAM_QUAN_TRI", "7323038761")
 
 
 def format_display_date(date_str: str) -> str:
@@ -218,8 +218,8 @@ async def check_and_send_daily_reminders(bot = None) -> Dict[str, Any]:
         else:
             non_tg_customers.append(res)
             
-    # Gửi báo cáo vào Admin Group Telegram
-    if bot and ADMIN_GROUP_CHAT_ID:
+    # Gửi báo cáo trực tiếp vào tài khoản Telegram cá nhân của Admin
+    if bot and ADMIN_TELEGRAM_ID:
         try:
             report_lines = [
                 f"🔔 <b>[BÁO CÁO TỰ ĐỘNG] NHẮC NHỞ HẾT HẠN VISA (TRƯỚC 10 NGÀY)</b>",
@@ -240,13 +240,13 @@ async def check_and_send_daily_reminders(bot = None) -> Dict[str, Any]:
                     report_lines.append(f"• {r['full_name']} | SĐT: {r['phone']} (Hạn: {format_display_date(r['visa_expiry_date'])})")
                     
             await bot.send_message(
-                chat_id=int(ADMIN_GROUP_CHAT_ID),
+                chat_id=int(ADMIN_TELEGRAM_ID),
                 text="\n".join(report_lines),
                 parse_mode="HTML"
             )
-            print("📢 Đã gửi báo cáo nhắc nhở Visa tới Admin Group Telegram")
+            print("📢 Đã gửi báo cáo nhắc nhở Visa tới tài khoản cá nhân Admin Telegram")
         except Exception as e:
-            print(f"⚠️ Lỗi gửi báo cáo nhắc nhở tới Admin Group: {e}")
+            print(f"⚠️ Lỗi gửi báo cáo nhắc nhở tới Admin Telegram: {e}")
 
     return {
         "total_found": total_found,

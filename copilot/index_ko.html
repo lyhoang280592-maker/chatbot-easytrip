@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#060913">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="EasyTrip KR">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Easy Trip & Visa - 한국어 Co-Pilot 및 AI 직원 교육 스튜디오</title>
+    <link rel="manifest" href="manifest_ko.json">
+    <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+    <link rel="icon" type="image/png" href="assets/icons/icon-192.png">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="index.css?v=4.0">
+</head>
+<body>
+    <!-- Ambient Animated Background -->
+    <div class="ambient-bg">
+        <div class="color-blob blob-1"></div>
+        <div class="color-blob blob-2"></div>
+        <div class="color-blob blob-3"></div>
+    </div>
+
+    <!-- Main Dashboard Wrapper -->
+    <div class="dashboard-wrapper">
+        <!-- Header Command Center -->
+        <header class="dashboard-header">
+            <div class="header-logo">
+                <div class="brand-badge">HITL</div>
+                <div class="brand-names">
+                    <h1>Easy Trip & Visa</h1>
+                    <span>한국어 AI Co-Pilot &amp; 직원 실무 교육 스튜디오</span>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="dashboard-tabs">
+                <button class="tab-btn active" id="tab-btn-sandbox" onclick="switchTab('sandbox')">🧪 샌드박스 시뮬레이터</button>
+                <button class="tab-btn" id="tab-btn-live" onclick="switchTab('live')">🌐 실시간 고객 채팅</button>
+                <button class="tab-btn" id="tab-btn-ops" onclick="switchTab('ops')">📋 운영 SOP &amp; 🎓 AI 직원 교육</button>
+            </div>
+
+            <!-- Controls & Metrics -->
+            <div class="header-controls-group">
+                <div class="copilot-lang-group">
+                    <a href="index.html" class="copilot-lang-switch" title="베트남어">🇻🇳 VN</a>
+                    <a href="index_en.html" class="copilot-lang-switch" title="영어">🇬🇧 EN</a>
+                    <a href="index_ko.html" class="copilot-lang-switch active" title="한국어">🇰🇷 KO</a>
+                    <button id="btn-pwa-install" class="pwa-install-btn" onclick="triggerPwaInstall()" style="display: none;" title="휴대폰 홈 화면에 앱으로 설치">📲 앱 설치</button>
+                </div>
+                <div class="global-bot-control" id="global-bot-control" title="전체 시스템 봇 모드">
+                    <span class="bot-icon-pulse">🤖</span>
+                    <select id="global-bot-mode-select" class="global-bot-select" onchange="changeGlobalBotMode()" title="전체 시스템 봇 모드 전환">
+                        <option value="auto">🟢 자동 응답 (Auto)</option>
+                        <option value="copilot">🟡 초안 검수 (Co-Pilot)</option>
+                        <option value="off">🔴 봇 정지 (Off)</option>
+                    </select>
+                </div>
+
+                <div class="analytics-bar">
+                    <div class="stat-pill" title="승인 완료된 초안 수">
+                        <span class="stat-pill-icon">✅</span>
+                        <span class="stat-pill-num" id="stat-approved">0</span>
+                        <span class="stat-pill-label">승인됨</span>
+                    </div>
+                    <div class="stat-pill" title="AI가 학습한 총 지식 수">
+                        <span class="stat-pill-icon">🧠</span>
+                        <span class="stat-pill-num" id="stat-learned">0</span>
+                        <span class="stat-pill-label">학습 지식</span>
+                    </div>
+                    <div class="stat-pill" title="평균 AI 응답 신뢰도">
+                        <span class="stat-pill-icon">⚡</span>
+                        <span class="stat-pill-num text-cyan" id="stat-confidence">--%</span>
+                        <span class="stat-pill-label">신뢰도</span>
+                    </div>
+                    <div class="system-status sync-status online" id="backend-sync-indicator" title="클릭하여 서버 연결 재확인">
+                        <span class="dot-sync"></span>
+                        <span id="backend-sync-text">서버 연결됨</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Main Content -->
+        <main class="dashboard-main-content">
+
+            <!-- ========================================================== -->
+            <!-- TAB 1: SANDBOX PLAYGROUND                                  -->
+            <!-- ========================================================== -->
+            <div id="tab-sandbox" class="tab-panel active">
+                <div class="dashboard-body">
+
+                    <!-- LEFT: CUSTOMER SIMULATOR -->
+                    <section class="panel-section customer-panel">
+                        <div class="panel-header">
+                            <div class="panel-icon">👤</div>
+                            <h3>고객 채팅 시뮬레이터 (연습용)</h3>
+                        </div>
+
+                        <div class="phone-frame">
+                            <div class="phone-screen">
+                                <div class="phone-header">
+                                    <div class="phone-avatar-wrapper">
+                                        <div class="phone-avatar-pulse"></div>
+                                        <div class="phone-avatar">ET</div>
+                                    </div>
+                                    <div class="phone-header-info">
+                                        <h4>Easy Trip & Visa</h4>
+                                        <span class="phone-status"><span class="phone-dot"></span> 상담 가능</span>
+                                    </div>
+                                </div>
+
+                                <div class="sandbox-test-banner">
+                                    <span>🧪 <strong>연습 샌드박스:</strong> 실제 고객에게 발송되지 않고 요금, 비자 규정, 버스 일정을 안전하게 테스트할 수 있습니다!</span>
+                                </div>
+
+                                <div class="phone-chat-history" id="customer-chat-history">
+                                    <div class="phone-message bot">
+                                        <div class="phone-message-bubble">
+                                            안녕하세요! Easy Trip &amp; Visa AI 어시스턴트입니다.
+                                            어떤 도움이 필요하신가요? 정확한 안내를 위해 국적을 알려주세요! 🇻🇳🌍
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="phone-input-area">
+                                    <input type="text" id="customer-input" placeholder="고객 입장에서 메시지를 입력해 보세요..." autocomplete="off">
+                                    <button id="customer-send-btn" aria-label="전송">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M22 2L11 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                            <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="customer-suggested-queries">
+                            <span class="suggest-title">빠른 연습용 고객 질문 샘플:</span>
+                            <div class="queries-grid">
+                                <button class="query-chip" data-text="안녕하세요, 한국인이고 나트랑에서 라오스 비자런 가려고 합니다.">🇰🇷 한국인 라오스 비자런</button>
+                                <button class="query-chip" data-text="캄보디아 목바이 90일 비자런 버스 일정과 요금이 얼마인가요?">🇰🇭 캄보디아 목바이 90일</button>
+                                <button class="query-chip" data-text="미국 국적인데 베트남 90일 E-비자 + 버스 비용이 궁금합니다.">🇺🇸 미국인 90일 E-비자</button>
+                                <button class="query-chip" data-text="나트랑 공항 VIP 패스트트랙 요금이 얼마인가요?">✈️ 공항 VIP 패스트트랙</button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- RIGHT: AGENT WORKSPACE & AI CO-PILOT -->
+                    <section class="panel-section agent-panel">
+                        <div class="workspace-card">
+                            <div class="panel-header">
+                                <div class="panel-icon">🧑‍💻</div>
+                                <h3>상담원 작업 공간 (직원 &amp; AI Co-Pilot)</h3>
+                            </div>
+
+                            <div class="agent-monitor-area" id="agent-monitor-area">
+                                <div class="agent-chat-history" id="agent-chat-history">
+                                    <div class="agent-message system">
+                                        <span class="badge">시스템</span> 세션이 시작되었습니다. AI 봇과 함께 고객 응대를 연습해 보세요.
+                                    </div>
+                                    <div class="agent-message bot">
+                                        <div class="sender-info">AI 어시스턴트:</div>
+                                        <div class="bubble">
+                                            안녕하세요! Easy Trip &amp; Visa AI 어시스턴트입니다. 고객의 국적을 입력해 주시면 맞춤 노선과 요금을 안내해 드립니다! 🇻🇳🌍
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="copilot-draft-center" id="copilot-draft-center">
+                                <div class="copilot-card-header">
+                                    <div class="copilot-badge">🤖 CO-PILOT 초안</div>
+                                    <div class="confidence-container">
+                                        신뢰도: <span id="copilot-confidence-badge" class="conf-high">--%</span>
+                                    </div>
+                                </div>
+
+                                <div class="customer-question-preview">
+                                    <strong>고객 질문:</strong>
+                                    <p id="customer-question-text">고객의 새 메시지를 기다리는 중입니다...</p>
+                                </div>
+
+                                <div class="draft-editor-container">
+                                    <label for="draft-textarea">AI 추천 답변 (아래에서 바로 수정 가능):</label>
+                                    <textarea id="draft-textarea" rows="3" placeholder="AI 추천 답변 초안이 여기에 표시됩니다..."></textarea>
+                                </div>
+
+                                <div class="action-buttons-row">
+                                    <button id="btn-approve" class="btn btn-success" disabled>
+                                        <span class="btn-icon">✅</span> 승인 후 발송
+                                    </button>
+                                    <button id="btn-edit-send" class="btn btn-warning" disabled>
+                                        <span class="btn-icon">✍️</span> 수정 및 봇 학습
+                                    </button>
+                                    <button id="btn-takeover" class="btn btn-primary" disabled>
+                                        <span class="btn-icon">🧑‍💻</span> 직접 응대 (수동)
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="brain-hub-card">
+                            <div class="panel-header">
+                                <div class="panel-icon">🧠</div>
+                                <h3>봇 지식 허브 (AI 학습 센터)</h3>
+                                <button id="btn-clear-brain" class="btn-link">모든 학습 내용 초기화</button>
+                            </div>
+
+                            <p class="brain-desc">
+                                상담원이 수정하거나 직접 응대한 답변은 자동으로 새로운 학습 데이터로 저장되어 다음부터 AI가 더 정확하게 답변합니다!
+                            </p>
+
+                            <div class="brain-lessons-list" id="brain-lessons-list"></div>
+                        </div>
+                    </section>
+
+                </div>
+            </div>
+
+            <!-- ========================================================== -->
+            <!-- TAB 2: LIVE CHANNELS CONTROL                               -->
+            <!-- ========================================================== -->
+            <div id="tab-live" class="tab-panel">
+                <div class="dashboard-body live-grid">
+
+                    <section class="panel-section channels-list-panel">
+                        <div class="panel-header" style="display: flex; align-items: center; justify-content: space-between;">
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <div class="panel-icon">💬</div>
+                                <h3>실시간 고객 대화 목록</h3>
+                            </div>
+                            <button id="btn-reload-channels" class="btn btn-sm btn-outline" onclick="reloadLiveSessions()" title="DB에서 대화 목록 새로고침" style="padding: 4px 10px; font-size: 0.75rem; border-radius: 6px; cursor: pointer; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.05); color: #e2e8f0; display: flex; align-items: center; gap: 4px;">
+                                <span>🔄</span> <span>새로고침</span>
+                            </button>
+                        </div>
+                        <div class="channels-search-bar">
+                            <input type="text" id="channels-search-input" placeholder="고객명 또는 메시지 검색..." onkeyup="filterLiveSessions()">
+                        </div>
+                        <div class="channels-list" id="live-channels-list-container">
+                            <div class="no-channels">실시간 대화를 불러오는 중...</div>
+                        </div>
+                    </section>
+
+                    <section class="panel-section live-chat-panel">
+                        <div class="panel-header live-chat-header-info">
+                            <div class="live-chat-client-info">
+                                <div class="platform-icon" id="live-chat-platform-icon">🧑‍💻</div>
+                                <h3 id="live-chat-client-name">고객을 선택해 주세요</h3>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <button id="btn-reload-chat" class="btn btn-sm btn-outline" onclick="reloadCurrentActiveSession()" title="DB에서 현재 대화 새로고침" style="padding: 4px 10px; font-size: 0.75rem; border-radius: 6px; cursor: pointer; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.05); color: #e2e8f0; display: flex; align-items: center; gap: 4px;">
+                                    <span>🔄</span> <span>대화 갱신</span>
+                                </button>
+                                <div class="session-mode-indicator-wrap" id="session-mode-indicator-wrap" style="display: none;">
+                                    <span>봇 모드:</span>
+                                    <select id="session-mode-select" onchange="changeSessionMode()">
+                                        <option value="auto">🟢 자동 (Auto)</option>
+                                        <option value="copilot">🟡 초안 검수 (Co-Pilot)</option>
+                                        <option value="manual">🔴 수동 응대 (Manual)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="live-chat-history-wrapper">
+                            <div class="live-chat-history" id="live-chat-history-container">
+                                <div class="no-active-chat">
+                                    <div class="chat-placeholder-icon">🧑‍💻</div>
+                                    <p>왼쪽 목록에서 고객을 선택하면 실시간 채팅을 확인하거나 직접 응대할 수 있습니다.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="live-chat-input-area" id="live-chat-input-area-container" style="display: none;">
+                            <button class="attach-btn" onclick="document.getElementById('live-chat-file-input').click()" title="사진/파일 전송">📎</button>
+                            <input type="file" id="live-chat-file-input" style="display: none;" onchange="uploadLiveMedia(this)">
+                            <input type="text" id="live-chat-input" placeholder="고객에게 직접 보낼 메시지를 입력하세요...">
+                            <button id="live-chat-send-btn" onclick="sendLiveManualMessage()">전송</button>
+                        </div>
+                    </section>
+
+                    <section class="panel-section live-copilot-panel">
+                        <div class="workspace-card live-copilot-card" id="live-copilot-draft-card" style="display: none;">
+                            <div class="panel-header">
+                                <div class="panel-icon">🤖</div>
+                                <h3>Co-Pilot 추천 초안</h3>
+                            </div>
+                            <div class="copilot-draft-center">
+                                <div class="copilot-card-header">
+                                    <div class="copilot-badge">AI BOT 초안</div>
+                                </div>
+                                <div class="draft-editor-container">
+                                    <textarea id="live-draft-textarea" rows="4" placeholder="봇이 초안을 생성하고 있습니다..."></textarea>
+                                </div>
+                                <div class="action-buttons-row">
+                                    <button class="btn btn-success" id="btn-live-approve" onclick="approveLiveDraft()">✅ 승인 후 발송</button>
+                                    <button class="btn btn-warning" id="btn-live-edit" onclick="editSendLiveDraft()">✍️ 수정 후 학습</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="brain-hub-card live-brain-card">
+                            <div class="panel-header" style="display: flex; align-items: center; width: 100%;">
+                                <div class="panel-icon">🧠</div>
+                                <h3 style="margin: 0;">시스템 실무 지식 허브</h3>
+                                <button id="btn-sync-excel" class="btn btn-warning" onclick="syncExcelMaster()" style="margin-left: auto; font-size: 0.75rem; padding: 6px 12px; border-radius: 6px; display: flex; align-items: center; gap: 4px; border: 1px solid rgba(251,191,36,0.3); background: rgba(251,191,36,0.1); color: #FBBF24; cursor: pointer; transition: all 0.2s;">
+                                    <span>🔄</span> Excel 마스터 동기화
+                                </button>
+                            </div>
+                            <p class="brain-desc">승인된 교육 지식은 여기에 저장되며 실시간 채팅에 즉시 반영됩니다.</p>
+                            <div class="brain-lessons-list" id="live-brain-lessons-container"></div>
+                        </div>
+                    </section>
+
+                </div>
+            </div>
+
+            <!-- ========================================================== -->
+            <!-- TAB 3: OPERATIONS SOP, CALCULATOR & AI STAFF TRAINING      -->
+            <!-- ========================================================== -->
+            <div id="tab-ops" class="tab-panel">
+                <div class="dashboard-body ops-grid">
+                    <!-- COLUMN 1: INTERACTIVE CALCULATOR -->
+                    <section class="panel-section calculator-panel">
+                        <div class="panel-header">
+                            <div class="panel-icon">🧮</div>
+                            <h3>자동 노선 &amp; 요금 계산기</h3>
+                        </div>
+
+                        <div class="ops-form">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="ops-cust-name">고객 성명</label>
+                                    <input type="text" id="ops-cust-name" placeholder="예: Kim Minjun" oninput="calculateOps()">
+                                </div>
+                                <div class="form-group">
+                                    <label for="ops-nationality">국적</label>
+                                    <input type="text" id="ops-nationality" placeholder="예: 한국, 미국, 영국, 일본..." oninput="calculateOps()">
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="ops-adults">성인 인원</label>
+                                    <input type="number" id="ops-adults" value="1" min="1" oninput="calculateOps()" style="background: rgba(30, 41, 59, 0.6); border: 1px solid var(--border-glass); border-radius: 8px; padding: 10px; color: var(--text-primary); outline: none;">
+                                </div>
+                                <div class="form-group">
+                                    <label for="ops-children">만 9세 미만 어린이</label>
+                                    <input type="number" id="ops-children" value="0" min="0" oninput="calculateOps()" style="background: rgba(30, 41, 59, 0.6); border: 1px solid var(--border-glass); border-radius: 8px; padding: 10px; color: var(--text-primary); outline: none;">
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="ops-city">출발 도시</label>
+                                    <select id="ops-city" onchange="calculateOps()">
+                                        <option value="Nha Trang">나트랑</option>
+                                        <option value="Da Nang">다낭</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="ops-expiry">현재 비자 만료일</label>
+                                    <input type="date" id="ops-expiry" onchange="calculateOps()">
+                                    <div id="ops-date-warning" style="color: var(--warning); font-size: 0.75rem; margin-top: 4px; display: none; font-weight: 500;"></div>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="ops-visa-type">희망 서비스</label>
+                                    <select id="ops-visa-type" onchange="onVisaTypeChange()">
+                                        <option value="visarun-laos-45d">라오스 비자런 — 45일 무비자</option>
+                                        <option value="visarun-laos-90d">라오스 비자런 — 90일 E-비자</option>
+                                        <option value="visarun-cambodia-45d">캄보디아 비자런 — 45일 무비자</option>
+                                        <option value="visarun-cambodia-90d">캄보디아 비자런 — 90일 E-비자</option>
+                                        <option value="ev-1h">긴급 E-비자 1시간</option>
+                                        <option value="ev-2h">긴급 E-비자 2시간</option>
+                                        <option value="ev-3h">긴급 E-비자 3시간</option>
+                                        <option value="ev-4h">긴급 E-비자 4시간</option>
+                                        <option value="ev-8h">긴급 E-비자 8시간 (당일)</option>
+                                        <option value="ev-1d">급행 E-비자 1영업일</option>
+                                        <option value="ev-2d">급행 E-비자 2영업일</option>
+                                        <option value="ev-std">일반 E-비자 (3~5영업일)</option>
+                                    </select>
+                                    <div id="ops-visa-warning" style="color: var(--danger); font-size: 0.75rem; margin-top: 4px; display: none; font-weight: 500;"></div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="ops-entry-type">입국 횟수</label>
+                                    <select id="ops-entry-type" onchange="calculateOps()">
+                                        <option value="single">단수 입국 (1회)</option>
+                                        <option value="multi">복수 입국 (다회 · +1,000,000 VND)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="ops-transport">버스 이용 여부</label>
+                                    <select id="ops-transport" onchange="calculateOps()" style="background: rgba(30, 41, 59, 0.6); border: 1px solid var(--border-glass); border-radius: 8px; padding: 10px; color: var(--text-primary); outline: none;">
+                                        <option value="yes">슬리핑 버스 포함</option>
+                                        <option value="no">버스 미포함 (비자 단독 신청)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="ops-fasttrack">VIP 공항 패스트트랙 및 국경 지원</label>
+                                    <select id="ops-fasttrack" onchange="calculateOps()">
+                                        <option value="none">선택 안 함</option>
+                                        <option value="DAD_CXR">나트랑·다낭·푸꾸옥 등 지방 공항 ($70 / 1,855,000 VND)</option>
+                                        <option value="SGN">호치민(SGN) · 하노이(HAN) 공항 (1,200,000 VND)</option>
+                                        <option value="LAO_BORDER">라오스 국경 현장 지원 — 라오바오 · 보이 (300,000 VND)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="ops-market-tier">웹사이트 요금 기준</label>
+                                    <select id="ops-market-tier" onchange="calculateOps()">
+                                        <option value="en_kr" selected>🇰🇷 한국어 공식 웹사이트 (/korean)</option>
+                                        <option value="auto">🔄 국적별 자동 적용</option>
+                                        <option value="ar">🌍 중동·아랍권 (/arabic · +1,500,000 VND)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group" style="display: flex; flex-direction: column; gap: 6px; padding-top: 16px; margin-bottom: 6px;">
+                                    <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 0.78rem; color: #FBBF24; font-weight: 600;">
+                                        <input type="checkbox" id="ops-vat-invoice" onchange="calculateOps()" style="width: 15px; height: 15px; cursor: pointer;"> 🧾 세금계산서 발행 (+8% VAT · VCB)
+                                    </label>
+                                    <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 0.78rem; color: var(--text-primary); font-weight: 500;">
+                                        <input type="checkbox" id="ops-urgent-24h" onchange="calculateOps()" style="width: 15px; height: 15px; cursor: pointer;"> ⚡ 출발 24시간 이내 긴급
+                                    </label>
+                                </div>
+                            </div>
+                            <div style="font-size: 0.72rem; color: #93C5FD; background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.25); border-radius: 8px; padding: 7px 10px; margin-bottom: 10px;">
+                                💡 <strong>기존 고객 할인 규칙:</strong> 먼저 기존 이용 여부를 물어본 뒤 <strong>운영팀</strong>에 확인 요청하세요. 운영팀이 확인 후 제안해 준 금액으로만 할인 안내가 가능합니다.
+                            </div>
+
+                            <!-- Urgent E-Visa Calculator Box -->
+                            <div class="emergency-calc-box" id="ops-emergency-box" style="background: rgba(244, 63, 94, 0.05); border: 1px solid rgba(244, 63, 94, 0.15); border-radius: 12px; padding: 12px; margin-top: 5px; display: none;">
+                                <h4 style="color: var(--danger); font-size: 0.85rem; margin-top: 0; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; font-weight: 600;">⚡ 긴급 E-비자 마감 계산기</h4>
+                                <div class="form-row">
+                                    <div class="form-group" style="margin-bottom: 0;">
+                                        <label for="ops-stamp-time">출국 스탬프 / 접수 시각</label>
+                                        <select id="ops-stamp-time" onchange="calculateOps()">
+                                            <option value="08:00">오전 08:00 (필수 마감)</option>
+                                            <option value="08:30">오전 08:30 (오전 4시간 마감)</option>
+                                            <option value="09:00">오전 09:00 (오전 3시간 마감)</option>
+                                            <option value="09:30">오전 09:30</option>
+                                            <option value="10:00">오전 10:00 (오전 2시간 마감)</option>
+                                            <option value="10:30">오전 10:30</option>
+                                            <option value="11:00">오전 11:00 (오전 1시간 마감)</option>
+                                            <option value="12:00">정오 12:00</option>
+                                            <option value="13:00">오후 13:00 (오후 4시간 마감)</option>
+                                            <option value="13:30">오후 13:30</option>
+                                            <option value="14:00">오후 14:00 (오후 3시간 마감)</option>
+                                            <option value="14:30">오후 14:30</option>
+                                            <option value="15:00">오후 15:00 (오후 2시간 마감)</option>
+                                            <option value="15:30">오후 15:30</option>
+                                            <option value="16:00">오후 16:00 (오후 1시간 마감)</option>
+                                            <option value="17:00">오후 17:00</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group" style="margin-bottom: 0;">
+                                        <label for="ops-release-time">목표 발급 시간대</label>
+                                        <select id="ops-release-time" onchange="calculateOps()">
+                                            <option value="11:30">오전 11:30 (월~금)</option>
+                                            <option value="17:30">오후 17:30 (월~금)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div id="ops-emergency-warning" style="color: #FB7185; font-size: 0.75rem; margin-top: 6px; font-weight: 500;"></div>
+                            </div>
+                        </div>
+
+                        <!-- BUS LOGISTICS INFO -->
+                        <div class="bus-logistics-card" style="background: rgba(30, 41, 59, 0.4); border: 1px solid var(--border-glass); border-radius: 12px; padding: 15px; margin-bottom: 20px;">
+                            <div class="bus-logistics-header" style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
+                                <span style="font-size: 1.1rem;">🚌</span>
+                                <h4 style="margin: 0; font-size: 0.85rem; font-weight: 600; color: var(--text-primary);">버스 배차 &amp; 운영팀 협업 핵심 시간표 (GMT+7)</h4>
+                            </div>
+                            <div class="bus-logistics-content" style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.5;">
+                                <p style="margin: 0 0 6px 0;">⚠️ <strong>좌석 배치도 규칙:</strong> 운영팀이 전달한 실시간 좌석표 확인 후 안내하세요 (<strong>흰색 칸 = 선택 가능</strong> / <strong>노란색 X = 예약 완료</strong>, A11·B11·13~20 좌석은 없음).</p>
+                                <p style="margin: 0 0 6px 0;">📍 <strong>라오스 (보이 Bờ Y):</strong> <strong>한국, 일본, 러시아, 벨라루스, 룩셈부르크, ASEAN 12개국</strong> 전용 (45일 매일 21:30 출발 → 09:30 귀환 / 90일 화·목·일 21:30 출발 → 13:00 귀환).</p>
+                                <p style="margin: 0 0 6px 0;">📍 <strong>캄보디아 (목바이 Mộc Bài):</strong> 위 국가 외 모든 국적 필수 이용 (화·목·일 21:30 출발, E-비자 A4 인쇄 필수).</p>
+                                <p style="margin: 0; color: #5EEAD4;">⏰ <strong>핵심 시간:</strong> 출발 당일 <strong>~14:00</strong> 운영팀에서 차량번호 수령 후 고객 발송 &amp; 다음날 <strong>08:00 전</strong> 출국 스탬프 수령 → <strong>11:30</strong> E-비자 전달.</p>
+                            </div>
+                        </div>
+
+                        <!-- OUTPUT CARD -->
+                        <div class="calc-results-card">
+                            <h4 class="calc-results-title">📊 노선 및 요금 산출 결과 (<a href="https://www.easytripvisa.com/korean" target="_blank" style="color: #38BDF8;">/korean 기준</a>)</h4>
+
+                            <div class="result-item">
+                                <span class="result-label">추천 노선:</span>
+                                <span class="result-value text-cyan" id="calc-route">--</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">권장 출발일:</span>
+                                <span class="result-value" id="calc-departure">--</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">특정 국적 추가 요금:</span>
+                                <span class="result-value text-warning" id="calc-surcharge-nation">0 VND</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">복수 입국(Multi) 추가금:</span>
+                                <span class="result-value text-warning" id="calc-surcharge-multi">0 VND</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">패스트트랙 / 국경 지원:</span>
+                                <span class="result-value text-warning" id="calc-surcharge-fasttrack">0 VND</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">부가세 (세금계산서 +8%):</span>
+                                <span class="result-value text-warning" id="calc-vat-8">0 VND</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">안내 결제 계좌:</span>
+                                <span class="result-value text-cyan" id="calc-payment-account">BIDV 개인 8836142054 (LY VIET HOANG)</span>
+                            </div>
+                            <div class="result-item" id="calc-urgent-package-row" style="display: none;">
+                                <span class="result-label">자동 추천 긴급 등급:</span>
+                                <span class="result-value text-cyan" id="calc-urgent-package-name">--</span>
+                            </div>
+
+                            <div class="calc-divider"></div>
+
+                            <div class="result-item total">
+                                <span class="result-label">총 예상 금액:</span>
+                                <span class="result-value text-green" id="calc-total">0 VND</span>
+                            </div>
+                        </div>
+
+                        <!-- GENERATED COMMANDS -->
+                        <div class="ops-command-hub">
+                            <div class="command-group">
+                                <div class="command-header">
+                                    <span>🤖 운영팀 전달용 부킹 요청 양식</span>
+                                    <button class="btn-copy-small" onclick="copyText('cmd-bus-booking')">복사</button>
+                                </div>
+                                <pre id="cmd-bus-booking">[날짜 및 서비스 입력 시 자동 생성]</pre>
+                            </div>
+
+                            <div class="command-group">
+                                <div class="command-header">
+                                    <span>🔒 운영팀 좌석 잠금 전달 양식</span>
+                                    <button class="btn-copy-small" onclick="copyText('cmd-seat-lock')">복사</button>
+                                </div>
+                                <pre id="cmd-seat-lock">입력 대기 중...</pre>
+                            </div>
+
+                            <div class="command-group">
+                                <div class="command-header">
+                                    <span>💬 운영팀 E-비자 접수 전달 양식</span>
+                                    <button class="btn-copy-small" onclick="copyText('cmd-ev-apply')">복사</button>
+                                </div>
+                                <pre id="cmd-ev-apply">입력 대기 중...</pre>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- COLUMN 2: OPERATIONAL PROCEDURES & TEMPLATES -->
+                    <section class="panel-section procedures-panel">
+                        <div class="panel-header">
+                            <div class="panel-icon">📋</div>
+                            <h3>SOP 업무 매뉴얼, 12단계 협업 &amp; 증빙 자료</h3>
+                        </div>
+
+                        <div class="template-selector" style="margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; background: rgba(30, 41, 59, 0.3); padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.03);">
+                            <label for="greet-lang-select" style="font-size: 0.8rem; font-weight: 600; color: var(--text-secondary);">고객 발송용 템플릿 언어:</label>
+                            <select id="greet-lang-select" onchange="changeSopLanguage()" style="background: rgba(30, 41, 59, 0.6); border: 1px solid var(--border-glass); border-radius: 6px; padding: 4px 8px; color: var(--text-primary); font-size: 0.8rem; outline: none;">
+                                <option value="kr" selected>한국어 🇰🇷</option>
+                                <option value="en">영어 (English) 🇬🇧</option>
+                                <option value="ru">러시아어 (Russian) 🇷🇺</option>
+                                <option value="ar">아랍어 (Arabic) 🇸🇦</option>
+                                <option value="fr">프랑스어 (French) 🇫🇷</option>
+                                <option value="vi">베트남어 (Tiếng Việt) 🇻🇳</option>
+                            </select>
+                        </div>
+
+                        <div class="sop-tabs">
+                            <button class="sop-tab-btn active" id="sop-tab-btn-greeting" onclick="switchSopTab('sop-greeting')">👋 인사 &amp; 노선</button>
+                            <button class="sop-tab-btn" id="sop-tab-btn-payment" onclick="switchSopTab('sop-payment')">💳 결제 (+8%)</button>
+                            <button class="sop-tab-btn" id="sop-tab-btn-workflow" onclick="switchSopTab('sop-workflow')">🤝 12단계 협업</button>
+                            <button class="sop-tab-btn" id="sop-tab-btn-border" onclick="switchSopTab('sop-border')">🚌 국경 &amp; 버스</button>
+                            <button class="sop-tab-btn" id="sop-tab-btn-feedback" onclick="switchSopTab('sop-feedback')">🖼️ 증빙 &amp; 리뷰</button>
+                        </div>
+
+                        <!-- SOP TAB 1: GREETING & ROUTES -->
+                        <div id="sop-greeting" class="sop-tab-panel active">
+                            <div class="sop-card-warning">
+                                <strong>💡 국적별 노선 배정 원칙:</strong> 반드시 국적 + <strong>기존 이용 여부</strong>를 먼저 확인하세요 — <strong>한국, 일본, 러시아, 벨라루스, 룩셈부르크 &amp; ASEAN 12개국</strong>은 <strong>라오스(보이 Bờ Y)</strong>, 그 외 모든 국적은 <strong>캄보디아(목바이 Mộc Bài)</strong>로 배정합니다.
+                            </div>
+
+                            <div class="template-display-box">
+                                <div class="box-header">
+                                    <span>💬 1단계: 첫 인사, 5대 정보 &amp; 기존 고객 여부 확인:</span>
+                                    <button class="btn-copy-small" onclick="copyText('tmpl-greeting-text')">복사</button>
+                                </div>
+                                <div class="box-body" id="tmpl-greeting-text">...</div>
+                            </div>
+
+                            <div class="template-display-box">
+                                <div class="box-header">
+                                    <span>🚌 2단계: 추천 노선 및 /korean 공식 요금 안내:</span>
+                                    <button class="btn-copy-small" onclick="copyText('tmpl-route-text')">복사</button>
+                                </div>
+                                <div class="box-body" id="tmpl-route-text">...</div>
+                            </div>
+
+                            <div class="template-display-box">
+                                <div class="box-header">
+                                    <span>🚌 다낭 – 라오바오 (90분 E-비자 노선):</span>
+                                    <button class="btn-copy-small" onclick="copyText('tmpl-danang-text')">복사</button>
+                                </div>
+                                <div class="box-body" id="tmpl-danang-text">...</div>
+                            </div>
+                        </div>
+
+                        <!-- SOP TAB 2: PAYMENT & VAT +8% -->
+                        <div id="sop-payment" class="sop-tab-panel">
+                            <div class="sop-card-warning">
+                                <strong>🚨 한국어 버전 결제 계좌 및 부가세(+8% VAT) 규정:</strong><br>
+                                • <strong>일반 개인 고객 (세금계산서 미발행):</strong> <a href="https://www.easytripvisa.com/korean" target="_blank" style="color:#5EEAD4;">easytripvisa.com/korean</a> 공식 정가 적용 ➔ <strong>BIDV 개인 계좌 <code>8836142054</code> (<code>LY VIET HOANG</code>)</strong> (또는 사무실 현금 · USDT 결제 가능)<br>
+                                • <strong>세금계산서 발행 요청 고객:</strong> <span class="vat-badge">+8% VAT 가산</span> ➔ <strong>VCB 법인 계좌 <code>1068582577</code> (<code>EASY TRIP &amp; VISA CO. LTD</code>)</strong><br>
+                                • 입금 확인 후 반드시 <strong>운영팀에 확인을 요청</strong>하고, 운영팀에서 전달받은 <strong>공식 영수증 사진</strong>을 고객에게 발송하시기 바랍니다.
+                            </div>
+
+                            <div class="template-display-box">
+                                <div class="box-header">
+                                    <span>💳 고객 안내용 결제 계좌 (BIDV 개인 / VCB 법인 +8%):</span>
+                                    <button class="btn-copy-small" onclick="copyText('tmpl-payment-text')">복사</button>
+                                </div>
+                                <div class="box-body" id="tmpl-payment-text">...</div>
+                            </div>
+
+                            <div class="template-display-box">
+                                <div class="box-header">
+                                    <span>📷 여권 사진 &amp; 증명사진 제출 가이드:</span>
+                                    <button class="btn-copy-small" onclick="copyText('tmpl-req-docs')">복사</button>
+                                </div>
+                                <div class="box-body" id="tmpl-req-docs">...</div>
+                            </div>
+
+                            <div class="qr-container" style="display: flex; flex-direction: column; align-items: center; background: rgba(30, 41, 59, 0.3); padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.03);">
+                                <img src="qr_code.jpg" alt="VCB 법인 QR 코드" class="qr-image" style="max-width: 130px; border-radius: 8px;" />
+                                <div class="qr-caption" id="lbl-qr-caption" style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 6px;">세금계산서 발행 (+8% VAT) 고객 전용 VCB 법인 OneQR (1068582577)</div>
+                            </div>
+                        </div>
+
+                        <!-- SOP TAB 3: 12-STEP WORKFLOW & RETURNING DISCOUNT -->
+                        <div id="sop-workflow" class="sop-tab-panel">
+                            <div class="sop-card-warning" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;">
+                                <div>
+                                    <strong>🤝 기존 고객 할인 &amp; 운영팀 협업 원칙:</strong> 한국인 직원은 임의로 할인을 결정하지 않습니다. 먼저 <strong>"이전에 이용한 적이 있으신지"</strong> 물어보고 운영팀에 확인을 요청하면, <strong>운영팀이 기존 고객 여부 검증 후 안내할 할인가를 알려드립니다</strong> (고객 이탈 방지).
+                                </div>
+                                <a href="workflow_ko.html" target="_blank" class="btn-copy-small" style="text-decoration: none; background: rgba(20, 184, 166, 0.2); border-color: rgba(20, 184, 166, 0.5); color: #5EEAD4; padding: 5px 10px;">🗺️ 12단계 업무 흐름도 열기 / PDF 저장</a>
+                            </div>
+
+                            <div class="workflow-step-list">
+                                <div class="workflow-step-item"><div class="workflow-step-num">1</div><div><strong>고객 상담:</strong> 국적, 비자 만료일, 도시, 희망 서비스, 연락처 + 기존 고객 여부 + 세금계산서(+8%) 여부 확인.</div></div>
+                                <div class="workflow-step-item"><div class="workflow-step-num">2</div><div><strong>운영팀 부킹 보고:</strong> 고객의 예약 희망 일정·인원·노선을 운영팀에 보고.</div></div>
+                                <div class="workflow-step-item"><div class="workflow-step-num">3</div><div><strong>자료 및 규칙 수령:</strong> 운영팀으로부터 버스 좌석 배치도, 서비스 설명, 요구 서류, 판매 규칙(기존 고객 시 권장 할인가 포함) 수령.</div></div>
+                                <div class="workflow-step-item"><div class="workflow-step-num">4</div><div><strong>고객 선택 안내:</strong> 좌석 배치도(흰색 칸 선택)·출발 일시·패키지 정보를 고객에게 제공하여 최종 선택 유도.</div></div>
+                                <div class="workflow-step-item"><div class="workflow-step-num">5</div><div><strong>견적 및 수금:</strong> <code>easytripvisa.com/korean</code> 기준 견적(세금계산서 시 +8%) 안내 후 BIDV 개인(<code>8836142054</code>) 또는 VCB 법인(<code>1068582577</code>) 입금 수령.</div></div>
+                                <div class="workflow-step-item"><div class="workflow-step-num">6</div><div><strong>입금 확인 요청:</strong> 고객 이체 내역을 운영팀에 전달하여 결제 완료 확인 요청.</div></div>
+                                <div class="workflow-step-item"><div class="workflow-step-num">7</div><div><strong>영수증 수령:</strong> 운영팀이 확인 후 공식 영수증(빨간 직인)을 한국인 직원에게 전달.</div></div>
+                                <div class="workflow-step-item"><div class="workflow-step-num">8</div><div><strong>영수증 발송:</strong> 한국인 직원이 영수증 사진을 고객에게 발송하여 예약 확정.</div></div>
+                                <div class="workflow-step-item"><div class="workflow-step-num">9</div><div><strong>출발 전 고객 케어:</strong> 여권(잔여 유효기간 6개월 이상)·증명사진 전달 및 탑승 준비물(여권 원본, 현금 140,000 VND, 볼펜)을 안내합니다.</div></div>
+                                <div class="workflow-step-item"><div class="workflow-step-num">10</div><div><strong>14:00 차량번호 &amp; 스탬프 알림:</strong> 출발 당일 <strong>약 14:00</strong> 운영팀에서 받은 버스 번호판·Wi-Fi(<code>19002679</code>)를 고객에게 발송 &amp; 다음 날 <strong>08:00 전</strong> 출국 스탬프 사진 요청.</div></div>
+                                <div class="workflow-step-item"><div class="workflow-step-num">11</div><div><strong>국경 현장 협업:</strong> 고객의 국경 문의/돌발 상황(스탬프 오날인 등)을 운영팀과 협업하여 즉시 답변.</div></div>
+                                <div class="workflow-step-item"><div class="workflow-step-num">12</div><div><strong>E-비자 전달 &amp; 리뷰:</strong> E-비자 PDF 발송(목바이 A4 인쇄/보이 PDF) → 안전 귀환 확인 → 구글 리뷰 요청으로 마무리!</div></div>
+                            </div>
+                        </div>
+
+                        <!-- SOP TAB 4: BORDER & BUS -->
+                        <div id="sop-border" class="sop-tab-panel">
+                            <div class="border-select-row">
+                                <button class="btn-route-select active" id="btn-guide-laos45" onclick="showBorderGuide('laos45')">🚌 라오스 45일</button>
+                                <button class="btn-route-select" id="btn-guide-laos90" onclick="showBorderGuide('laos90')">🚌 라오스 90일</button>
+                                <button class="btn-route-select" id="btn-guide-cam" onclick="showBorderGuide('cam')">🚌 캄보디아</button>
+                            </div>
+
+                            <div id="guide-laos45" class="guide-content active">
+                                <div class="sop-card-warning red">
+                                    <strong>🚨 보이(Bờ Y) 국경 패스트트랙 중단:</strong> 4월 23일부터 보이 국경 패스트트랙 서비스는 일시 중단되었습니다. 승객은 도보로 직접 출입국 심사를 진행합니다.
+                                </div>
+                                <h4 style="font-size: 0.85rem; margin-top: 8px; margin-bottom: 6px; color: #FFF;">라오스 국경(보이 Bờ Y) 일정 — 45일 무비자 (실제 한국 고객 가이드 기준):</h4>
+                                <ol class="guide-list" style="font-size: 0.75rem; color: var(--text-secondary); padding-left: 15px; margin: 0 0 10px 0; line-height: 1.5;">
+                                    <li><strong>21:15 / 21:30</strong>: 04 Trần Phú (21:15) 또는 40 Hòn Chồng (21:30) 출발 (다리 근처 정류장 지양).</li>
+                                    <li><strong>06:00~06:30</strong>: 보이 국경 도착 및 라오스 출입국 스탬프 진행.</li>
+                                    <li><strong>08:00</strong>: 베트남 입국 구역 복귀 및 45일 무비자 도장 수령.</li>
+                                    <li><strong>08:10~09:15</strong>: 약 30분~1시간 카페 조식 및 휴식.</li>
+                                    <li><strong>09:30</strong>: 나트랑행 버스 복귀 출발 (약 18:30 도착).</li>
+                                </ol>
+                                <p class="guide-fee" style="font-size: 0.75rem; color: var(--accent-teal); font-weight: 500; margin: 0;">📌 국경 현금 수수료: 베트남 50,000 VND × 2회 = 100,000 VND | 라오스 20,000 VND × 2회 = 40,000 VND (총 140,000 VND).</p>
+                            </div>
+
+                            <div id="guide-laos90" class="guide-content">
+                                <h4 style="font-size: 0.85rem; margin-top: 8px; margin-bottom: 6px; color: #FFF;">라오스 국경(보이 Bờ Y) 일정 — 90일 E-비자 (실제 한국 고객 10단계):</h4>
+                                <ol class="guide-list" style="font-size: 0.75rem; color: var(--text-secondary); padding-left: 15px; margin: 0 0 10px 0; line-height: 1.5;">
+                                    <li>버스 운행: <strong>매주 화·목·일 21:15 / 21:30</strong> 출발.</li>
+                                    <li>베트남 출국(50,000 VND) 직후 출국 도장 사진을 <strong>오전 08:00 이전까지</strong> 즉시 전송합니다.</li>
+                                    <li>도보 또는 오토바이(100,000~150,000 VND)로 라오스 이동 후 신고서 작성 및 20,000 VND 납부.</li>
+                                    <li>중립지대 카페에서 식사·휴식 (보이 국경은 <strong>모바일 PDF 화면 제시 가능</strong>).</li>
+                                    <li><strong>11:30경</strong> E-비자 수령 → 베트남 재입국(50,000 VND, <strong>반드시 "90일 E-비자 있음" 말씀 및 도장 날짜 확인</strong>) → <strong>13:00 버스 복귀</strong>.</li>
+                                </ol>
+                            </div>
+
+                            <div id="guide-cam" class="guide-content">
+                                <h4 style="font-size: 0.85rem; margin-top: 8px; margin-bottom: 6px; color: #FFF;">캄보디아(목바이 Mộc Bài) 일정 — 45일 / 90일:</h4>
+                                <ol class="guide-list" style="font-size: 0.75rem; color: var(--text-secondary); padding-left: 15px; margin: 0 0 10px 0; line-height: 1.5;">
+                                    <li>버스 운행: <strong>매주 화·목·일 21:30</strong> 40 Hòn Chồng 출발.</li>
+                                    <li><strong>06:30</strong>: 목바이 국경 도착 후 07:30 개문 대기.</li>
+                                    <li>베트남 출국(50,000~150,000 VND) 후 <strong>오전 08:00 이전까지</strong> 출국 스탬프 사진을 전송합니다.</li>
+                                    <li>캄보디아 비자 현장 발급(약 $35~$50, 올인클루시브 상품 제외).</li>
+                                    <li>Wi-Fi 지원 카페에서 대기 후 <strong>11:30 전후</strong> 새 베트남 E-비자를 수령합니다.</li>
+                                    <li><strong>반드시 E-비자를 A4 용지로 인쇄</strong>한 뒤 베트남 재입국(11:15~11:45) → <strong>13:00</strong> 버스 복귀.</li>
+                                </ol>
+                            </div>
+
+                            <div class="template-display-box" style="margin-top: 10px;">
+                                <div class="box-header">
+                                    <span>🚌 10단계: 차량 번호판 &amp; Wi-Fi 안내 (~14:00 운영팀 수령 후 발송):</span>
+                                    <button class="btn-copy-small" onclick="copyText('tmpl-bus-dispatch')">복사</button>
+                                </div>
+                                <div class="box-body" id="tmpl-bus-dispatch">...</div>
+                            </div>
+                        </div>
+
+                        <!-- SOP TAB 5: REAL PROOF GALLERY & FEEDBACK -->
+                        <div id="sop-feedback" class="sop-tab-panel">
+                            <div class="sop-card-warning" style="margin-bottom: 10px;">
+                                <strong>🖼️ 고객 신뢰 증빙용 실제 이미지 (클릭하여 원본 열기/저장 후 고객 발송):</strong>
+                            </div>
+                            <div class="proof-gallery-grid">
+                                <a class="proof-card" href="assets/proofs/office_21_phan_vinh.jpg" target="_blank">
+                                    <img src="assets/proofs/office_21_phan_vinh.jpg" alt="21 Phan Vinh 사무실" />
+                                    <div class="proof-card-body">
+                                        <div class="proof-card-title">🏢 본사 사무실 (21 Phan Vinh)</div>
+                                        <div class="proof-card-desc">방문 현금 결제 및 회사 신뢰 확인 시 발송</div>
+                                    </div>
+                                </a>
+                                <a class="proof-card" href="assets/proofs/sleeper_bus_real.jpg" target="_blank">
+                                    <img src="assets/proofs/sleeper_bus_real.jpg" alt="실제 슬리핑 버스" />
+                                    <div class="proof-card-body">
+                                        <div class="proof-card-title">🚌 정식 슬리핑(침대) 버스</div>
+                                        <div class="proof-card-desc">버스 차량 상태 및 야간 이동 안내 시 발송</div>
+                                    </div>
+                                </a>
+                                <a class="proof-card" href="assets/proofs/seatmap_sample.jpg" target="_blank">
+                                    <img src="assets/proofs/seatmap_sample.jpg" alt="버스 좌석 배치도 샘플" />
+                                    <div class="proof-card-body">
+                                        <div class="proof-card-title">💺 좌석 배치도 예시 (A1~B10)</div>
+                                        <div class="proof-card-desc">흰색 칸 선택, 노란색 X 제외 설명 시 발송</div>
+                                    </div>
+                                </a>
+                                <a class="proof-card" href="assets/proofs/evisa_approved_sample.jpg" target="_blank">
+                                    <img src="assets/proofs/evisa_approved_sample.jpg" alt="승인된 90일 E-비자 샘플" />
+                                    <div class="proof-card-body">
+                                        <div class="proof-card-title">📄 실제 발급 E-비자 샘플</div>
+                                        <div class="proof-card-desc">90일 E-비자 발급 신뢰 증빙 (개인정보 마스킹)</div>
+                                    </div>
+                                </a>
+                                <a class="proof-card" href="assets/proofs/fasttrack_vip_70.jpg" target="_blank">
+                                    <img src="assets/proofs/fasttrack_vip_70.jpg" alt="VIP 공항 패스트트랙" />
+                                    <div class="proof-card-body">
+                                        <div class="proof-card-title">✈️ VIP 공항 패스트트랙 ($70)</div>
+                                        <div class="proof-card-desc">대기 줄 없는 입국 패스트트랙 안내 시 발송</div>
+                                    </div>
+                                </a>
+                                <a class="proof-card" href="assets/proofs/transfer_car_real.jpg" target="_blank">
+                                    <img src="assets/proofs/transfer_car_real.jpg" alt="프라이빗 픽업 차량" />
+                                    <div class="proof-card-body">
+                                        <div class="proof-card-title">🚘 전용 픽업 차량 (79A-478.00)</div>
+                                        <div class="proof-card-desc">공항/개별 차량 픽업 서비스 안내 시 발송</div>
+                                    </div>
+                                </a>
+                                <a class="proof-card" href="assets/proofs/border_moc_bai.png" target="_blank" style="grid-column: span 2;">
+                                    <img src="assets/proofs/border_moc_bai.png" alt="목바이 국제 국경" />
+                                    <div class="proof-card-body">
+                                        <div class="proof-card-title">🛂 캄보디아 목바이(Mộc Bài) 국제 국경</div>
+                                        <div class="proof-card-desc">라오스 제외 국적 고객에게 목바이 노선 및 A4 인쇄 절차 설명 시 발송</div>
+                                    </div>
+                                </a>
+                            </div>
+
+                            <div class="template-display-box">
+                                <div class="box-header">
+                                    <span>✨ 구글 지도 5.0★ 리뷰 요청 (12단계 완료 시 발송):</span>
+                                    <button class="btn-copy-small" onclick="copyText('tmpl-feedback-text')">복사</button>
+                                </div>
+                                <div class="box-body" id="tmpl-feedback-text">...</div>
+                            </div>
+
+                            <div class="template-display-box">
+                                <div class="box-header">
+                                    <span>⚠️ 국경 입국 스탬프 날짜 확인 경고문:</span>
+                                    <button class="btn-copy-small" onclick="copyText('tmpl-warning-text')">복사</button>
+                                </div>
+                                <div class="box-body" id="tmpl-warning-text">...</div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- COLUMN 3: STAFF INTERNAL AI TRAINING & HELPDESK (KOREAN) -->
+                    <section class="panel-section staff-chat-panel" id="staff-chat-panel">
+                        <div class="panel-header" style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <div class="panel-icon">🎓</div>
+                                <h3>한국어 AI 직원 교육 멘토 &amp; 업무 헬프데스크</h3>
+                            </div>
+                            <button class="staff-reset-btn" onclick="resetStaffChat()" title="새 교육 세션 시작">🔄 새 세션</button>
+                        </div>
+
+                        <!-- Mode Switcher -->
+                        <div class="staff-mode-bar" id="staff-mode-bar">
+                            <button class="staff-mode-btn active" data-mode="training" onclick="setStaffChatMode('training')">🎓 SOP / 상황 Q&amp;A</button>
+                            <button class="staff-mode-btn" data-mode="reply_draft" onclick="setStaffChatMode('reply_draft')">💬 고객 답장 작성</button>
+                            <button class="staff-mode-btn" data-mode="quiz" onclick="setStaffChatMode('quiz')">🎯 실전 모의훈련</button>
+                        </div>
+
+                        <div class="staff-chat-window" id="staff-chat-window">
+                            <div class="staff-msg bot">
+                                <div class="staff-msg-content">
+                                    👋 안녕하세요! 저는 Easy Trip &amp; Visa의 <strong>한국어 AI 실무 교육 멘토</strong>입니다.<br><br>
+                                    모르는 고객 상황이나 SOP 규정을 한국어로 편하게 질문하세요 (상단 모드 선택 가능):<br>
+                                    • <strong>🎓 SOP / 상황 Q&amp;A:</strong> <code>easytripvisa.com/korean</code> 공식 요금, <strong>개인(BIDV 8836142054) vs 세금계산서(+8% VCB 1068582577)</strong>, <strong>12단계 운영팀 협업</strong>, <strong>기존 고객 할인 확인 절차</strong>, 14:00 차량번호 안내 및 실제 한국 고객 FAQ.<br>
+                                    • <strong>💬 고객 답장 작성:</strong> 고객 메시지(한국어/영어 등)를 붙여넣으면 고객 언어로 된 답장 + 한국어 실무 가이드를 즉시 작성해 드립니다.<br>
+                                    • <strong>🎯 실전 모의훈련:</strong> 제가 운영 매니저 역할을 맡아 실전 문제를 내고 10점 만점으로 채점·피드백해 드립니다!
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="staff-chat-input-container">
+                            <div id="staff-chat-attachment-preview" class="staff-chat-attachment-preview" style="display: none;"></div>
+
+                            <div class="staff-chat-input-area-new">
+                                <button class="staff-chat-attach-btn" onclick="document.getElementById('staff-chat-file-input').click()" title="여권/스탬프/좌석표 이미지 첨부">📎</button>
+                                <input type="file" id="staff-chat-file-input" style="display: none;" multiple onchange="handleStaffFileSelect(this)">
+                                <textarea id="staff-chat-input" placeholder="궁금한 SOP 규정이나 고객 상황을 한국어로 입력하세요 (Enter 전송)..." rows="1" oninput="autoResizeStaffInput(this)" onkeydown="handleStaffChatTextareaKey(event)"></textarea>
+                                <button id="staff-chat-send-btn" onclick="sendStaffChatMessage()">전송</button>
+                            </div>
+                        </div>
+
+                        <div class="staff-suggestions" style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px;">
+                            <span style="font-size: 0.7rem; color: var(--text-secondary); width: 100%;">자주 묻는 교육 주제 &amp; 빠른 질문:</span>
+                            <button class="btn-copy-small" onclick="quickAskStaff('easytripvisa.com/korean 공식 웹사이트 전체 요금표(보이, 목바이, 다낭, 단독 E-비자, 패스트트랙)를 정리해 주세요.')" style="font-size: 0.65rem;">/korean 요금표</button>
+                            <button class="btn-copy-small" onclick="quickAskStaff('개인 고객(BIDV 8836142054 정가)과 세금계산서(+8% VAT VCB 1068582577) 결제 규칙을 설명해 주세요.')" style="font-size: 0.65rem;">BIDV 개인 vs VCB(+8%)</button>
+                            <button class="btn-copy-small" onclick="quickAskStaff('한국인 직원과 운영팀 간의 12단계 협업 절차와 14:00 차량번호 전달 및 영수증 수령 흐름을 알려주세요.')" style="font-size: 0.65rem;">12단계 운영팀 협업</button>
+                            <button class="btn-copy-small" onclick="quickAskStaff('기존 고객이 할인을 요청할 때 한국인 직원이 어떻게 질문하고 운영팀과 확인해야 하나요?')" style="font-size: 0.65rem;">기존 고객 할인 확인</button>
+                            <button class="btn-copy-small" onclick="quickAskStaff('버스 좌석 배치도(흰색 칸/노란색 X) 안내 방법과 14:00 차량번호·출국 스탬프(08:00) 안내 방법을 알려주세요.')" style="font-size: 0.65rem;">좌석표 &amp; 14:00 차량번호</button>
+                            <button class="btn-copy-small" onclick="quickAskStaff('고객이 90일 E-비자를 가지고 있는데 국경 심사관이 45일 스탬프를 잘못 찍었을 때 어떻게 대처하나요?')" style="font-size: 0.65rem;">45일 스탬프 오날인</button>
+                            <button class="btn-copy-small" onclick="quickAskStaff('기사님 현장 결제, 다리 근처 탑승, 증명사진 기준, 14:00 전 취소 환불 등 실제 한국 고객 FAQ 모범 답변을 알려주세요.')" style="font-size: 0.65rem;">실제 한국 고객 FAQ</button>
+                            <button class="btn-copy-small" onclick="startQuizScenario()" style="font-size: 0.65rem; background: rgba(16, 185, 129, 0.18); border-color: rgba(16, 185, 129, 0.45); color: #34D399;">🎯 실전 상황 모의훈련 시작</button>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Auth Gate Overlay -->
+    <div id="auth-gate-overlay" class="auth-gate-overlay" style="display: none;">
+        <div class="auth-card">
+            <div class="auth-logo">🔒</div>
+            <h2>직원 접속 인증</h2>
+            <p>Co-Pilot 스튜디오에 접속하려면 비밀번호를 입력해 주세요.</p>
+            <input type="password" id="auth-password-input" placeholder="비밀번호 입력..." onkeypress="handleAuthKeyPress(event)">
+            <button onclick="submitAuthCode()">접속하기</button>
+        </div>
+    </div>
+
+    <script src="app.js?v=4.0"></script>
+</body>
+</html>

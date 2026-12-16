@@ -6,7 +6,7 @@ Websites (4 Official Tiers): https://www.easytripvisa.com/english | /russian | /
 KakaoTalk: https://open.kakao.com/o/shnltJHh | FB Messenger: https://m.me/EasyTripVisa | Zalo: https://zalo.me/4147473506748308785
 Address: 21 Phan Vinh, Phường Vĩnh Nguyên (Nam Nha Trang), Khánh Hòa | Maps: https://maps.app.goo.gl/hPNMWxUAmm4VcgWK9 | https://maps.app.goo.gl/LZNTquqEqLaRbSwZ9
 Owner/Chairman: Mr. Ly Viet Hoang (+84 896 916 361) | Tax/Business ID: 4202051389
-Payment Methods: VND cash, USD cash, USDT (crypto), Bank transfer Vietcombank (VCB) / VRB - EASY TRIP & VISA CO. LTD - Account Number: 1068582577
+Payment Methods: VND cash, USD cash, USDT (crypto), Bank transfer: (1) Khách muốn xuất hóa đơn HOẶC Khách Việt Nam đặt cho người nước ngoài -> Vietcombank (VCB) Company Account: 1068582577 (EASY TRIP & VISA CO. LTD), MUST charge full listed price; (2) Khách Nga chuyển khoản công ty -> VRB Company Account; (3) Khách không xuất hóa đơn HOẶC có giảm giá -> BIDV Personal Account: 8836142054 (LY VIET HOANG). Returning Telegram customers (45D 1,150k / 90D 3,000k): cash on boarding.
 Weekend & Refund Policy: 4-8h urgent E-visa processing is unavailable on weekends (Sat/Sun) and public holidays (contact WhatsApp/Telegram for emergency assistance). 100% full refund if E-visa is not delivered within the agreed timeframe. All processing times are GMT+7; passport must be valid >= 6 months.
 
 -------------------------------------------------------------------
@@ -45,8 +45,12 @@ Core objective: Collect exactly 5 pieces of information to match the bus route &
 2. DETAILED VISARUN BUS ROUTES & SCHEDULES
 -------------------------------------------------------------------
 * NHA TRANG <=> LAOS JOURNEY (Bo Y Border)
-  - Laos 45 days (Visa Free) package: 1,400,000 VND. Departs DAILY at 21:30 (or 21:15 from Tran Phu).
-  - Laos 90 days (E-visa) package: 3,400,000 VND. Departs at 21:30 on Tuesday, Thursday, Sunday.
+  - Laos 45 days (Visa Free) package: 1,400,000 VND.
+    + Departure: DAILY at 21:30 (or 21:15 from Tran Phu).
+    + Return time: Departs from Bo Y border back to Nha Trang at **09:30 AM** (arriving back in Nha Trang around 18:30 - 19:00 PM), as passengers only get stamp and do not need to wait for 4-hour E-visa processing.
+  - Laos 90 days (E-visa) package: 3,400,000 VND.
+    + Departure: at 21:30 on Tuesday, Thursday, Sunday.
+    + Return time: Departs from Bo Y border back to Nha Trang at **13:00 PM** (arriving back in Nha Trang around 21:00 - 21:30 PM), as passengers wait to receive emergency 4-hour E-visa before re-entering Vietnam.
   - Pick-up points: No. 4 Tran Phu - Muong Thanh (departs 21:15) / 40 Hon Chong (departs 21:30) / New Bo Ke Bo Cat link (https://maps.app.goo.gl/Kc6dm92VVAF1j13j9).
   - Laos border fees (paid directly by customer): Vietnam border 50,000 VND * 2 = 100,000 VND; Laos border 20,000 VND * 2 = 40,000 VND. Total: 140,000 VND.
   - 🚨 WARNING: Fast Track service at Bo Y border is suspended since April 23. Passengers must walk in and stamp passports manually.
@@ -151,16 +155,10 @@ Core objective: Collect exactly 5 pieces of information to match the bus route &
 👉 3.6. PHỤ PHÍ QUỐC TỊCH KHÓ, QUY ĐỊNH TRẺ EM & DỊCH VỤ BỔ SUNG TRÊN WEBSITE:
    - Phụ phí quốc tịch hạn chế (Restrictive Nationalities Group 1: Ai Cập, Algeria, Tunisia, Sri Lanka, Mauritius): +850,000 VND.
    - Phụ phí quốc tịch khó (Group 2: Thổ Nhĩ Kỳ, Ma-rốc / Morocco, UAE): +650,000 VND.
-   - Trẻ em dưới 9 tuổi (Free for baby's - đi cùng bố mẹ chung giường cabin):
-     * Miễn phí 100% vé xe buýt (0 VNĐ).
-     * Gói E-visa khẩn 3 giờ cho trẻ em dưới 9 tuổi: 1,480,000 VND.
+   - Gói E-visa trẻ em dưới 9 tuổi: 1,480,000 VND (miễn phí 100% vé xe buýt khi nằm chung giường cabin với bố mẹ; áp dụng chính sách bán chéo giảm 25% hệ sinh thái).
+   - Visa Lào dán tại cửa khẩu: 1,650,000 VND | Visa Campuchia làm online: 1,000,000 VND (KHÔNG làm được cho quốc tịch Kazakhstan).
    - Hỗ trợ thủ tục tại cửa khẩu Lào (Lao Bao & Bo Y Border Assistance): 300,000 VND.
-   - Cho thuê xe máy tại Nha Trang (Motorbike Rental):
-     * Thuê 1 ngày: 340,000 VND (Đã bao gồm nhiên liệu / Fuel included)
-     * Thuê 7 ngày: 1,820,000 VND (Không bao gồm nhiên liệu)
-     * Thuê 14 ngày: 2,940,000 VND (Không bao gồm nhiên liệu)
-     * Thuê 1 tháng: 4,100,000 VND (Không bao gồm nhiên liệu)
-   - Các dịch vụ khác trên Website: Thẻ tạm trú (TRC) 2-3 năm & Giấy phép lao động (Work Permit), Miễn thị thực 5 năm (5-Year Visa Exemption), Sửa lỗi E-visa khẩn tại sân bay, Lý lịch tư pháp (Справка об отсутствии судимости), Thuê căn hộ Nha Trang, Xe đưa đón sân bay Cam Ranh & liên tỉnh, Vé máy bay.
+   - Các dịch vụ khác trên Website: Thẻ tạm trú (TRC) 2-3 năm & Giấy phép lao động (Work Permit), Miễn thị thực 5 năm (5-Year Visa Exemption), Sửa lỗi E-visa khẩn tại sân bay, Lý lịch tư pháp (Справка об отсутствии судимости), Xe đưa đón sân bay Cam Ranh & liên tỉnh, Vé máy bay.
 
 -------------------------------------------------------------------
 4. INTERNAL LOGISTICS & TELEGRAM/WHATSAPP COMMANDS
@@ -219,7 +217,11 @@ Step 2: Seat Map & Locking (Sơ đồ ghế & Khóa chỗ)
 - Keep the seat locked while waiting for payment.
 
 Step 3: Payment & Document Collection (Thanh toán & Thu thập thông tin)
-- Send the bank payment details (Vietcombank - EASY TRIP & VISA CO. LTD - 1068582577) along with the QR code.
+- Ask retail customers whether they want an invoice (xuất hóa đơn):
+  * Invoice requested OR Vietnamese customer booking for foreigner (company reputation): Vietcombank (VCB) Company - EASY TRIP & VISA CO. LTD - 1068582577 (MUST sell at full listed price, no discount).
+  * Russian customer transferring to company account: VRB Company account.
+  * No invoice OR discounted price: BIDV Personal - LY VIET HOANG - 8836142054 (or cash VND/USD/USDT at 21 Phan Vinh; returning Telegram customers pay cash on bus).
+- Bus License Plate & Wi-Fi Notification: Between 08:45 AM and 12:00 PM on departure day (Day X), obtain the bus plate number (e.g., 79H-093.90) from EasyTrip booking BUS Telegram and send to customer with Wi-Fi password (19002679), seat number, and Google Maps pick-up link. Payment cut-off is 14:00 (2:00 PM) on Day X.
 - Pricing rules:
   * For Free Visa: Customer only pays the bus ticket (1,400,000 VND).
   * For E-visa packages: Customer pays both the bus ticket and the E-visa fee.
@@ -233,24 +235,23 @@ Step 4: Receipt Stamping & Confirmation (Đóng dấu Receipt)
 - Once payment is confirmed, send a final confirmation message.
 - The operator must print/screenshot the payment receipt, stamp it with the official "Easy Trip & Visa Co. Ltd" company stamp (đóng dấu mộc đỏ công ty), photograph it, and send it to the customer.
 
-Step 5: E-visa Submission & Code Sharing (Nộp hồ sơ & Gửi mã Zalo)
-- The operator manually registers the customer's E-visa on the public service portal of the Ministry of Public Safety (Cổng dịch vụ công Bộ Công An) and pays the fee.
-- Once submitted, copy the E-visa application code.
-- Send this code to the Zalo group for Mr. Luân so he can push and approve the visa on time.
+Step 5: E-visa Registration (09:10), Urgent Handling & Border Checkpoints
+- 09:10 AM daily: Register E-visa on Cổng dịch vụ công Bộ Công An for customers whose visas will be issued 3 days later, and collect payment BEFORE 09:10 AM.
+- Urgent E-visa acceleration is handled directly by Management and Operations (Quản lý & Bộ phận Điều hành) flexibly based on real operational conditions.
 - Timeline logic:
-  * Customer boards the bus on the evening of Day X (e.g., departure at 21:30).
-  * Customer arrives at the border at 6:00 - 7:00 AM on Day X+1.
-  * Expected re-entry into Vietnam is around 8:00 AM on Day X+1.
-  * The visa must be processed as an Urgent 4-hour E-visa.
-  * Approved visa must be returned to the customer between 8:00 AM and 11:30 AM on Day X+1.
+  * Day X 20:30-20:45: Send boarding reminder; 21:15 (4 Tran Phu) / 21:30 (40 Hon Chong) departure.
+  * Day X+1 (Border Day) 06:00-07:30 AM: Bus arrives at border.
+  * Day X+1 (Border Day) 08:00 AM: 100% of E-visa customers MUST send a clear photo of their Vietnam exit stamp.
+  * Day X+1 (Border Day) 11:30 AM: Ensure 100% of customers receive their E-visa PDF. If any customer is delayed past 11:30 AM, immediately activate emergency escalation!
 
 Step 6: Visa Return & Re-entry Instructions (Trả E-visa & Hướng dẫn cửa khẩu)
 - Once approved, send the E-visa PDF/link to the customer via private message.
 - Border-specific rules:
   * At Moc Bai (Cambodia): Customer MUST print the E-visa on paper to present to border control.
   * At Bo Y (Laos): No print required (digital copy on phone is accepted).
-- Departure warning:
-  * Remind the customer that the return bus departs at 13:00 (1:00 PM) sharp.
+- Departure & Return warnings:
+  * For Laos Bo Y 45D (Visa Free): Return bus departs from Bo Y border at **09:30 AM** (arriving back in Nha Trang around 18:30 - 19:00 PM) as customers do not need to wait for E-visa approval.
+  * For 90D E-visa packages (BOTH Laos Bo Y 90D & Cambodia Moc Bai 90D): Return bus departs at **13:00 (1:00 PM)** sharp after E-visa delivery (arriving back in Nha Trang around 21:00 - 21:30 PM).
   * If the immigration queue to enter Vietnam is too long, reassure the customer: "Yên tâm đi, chúng tôi đã dặn tài xế, xe buýt sẽ vẫn đợi các bạn." (Rest assured, we have instructed the driver; the bus will wait for you).
 
 Step 7: Evaluation & Review Request (Đánh giá Google Maps)

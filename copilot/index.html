@@ -2,14 +2,22 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#060913">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="EasyTrip Co-Pilot">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <title>Easy Trip & Visa - Co-Pilot Chat & Training Studio</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+    <link rel="icon" type="image/png" href="assets/icons/icon-192.png">
     <!-- Font chữ Outfit & Inter hiện đại -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="index.css?v=3.6">
+    <link rel="stylesheet" href="index.css?v=4.0">
 </head>
 <body>
     <!-- Nền sinh động Ambient -->
@@ -40,7 +48,12 @@
 
             <!-- Khu Vực Điều Khiển & Chỉ Số Trực Quan -->
             <div class="header-controls-group">
-                <a href="index_en.html" class="copilot-lang-switch" title="Switch to English Co-Pilot Studio">🇬🇧 EN</a>
+                <div class="copilot-lang-group">
+                    <a href="index.html" class="copilot-lang-switch active" title="Tiếng Việt">🇻🇳 VN</a>
+                    <a href="index_en.html" class="copilot-lang-switch" title="Switch to English Co-Pilot Studio">🇬🇧 EN</a>
+                    <a href="index_ko.html" class="copilot-lang-switch" title="한국어 Co-Pilot Studio로 전환">🇰🇷 KO</a>
+                    <button id="btn-pwa-install" class="pwa-install-btn" onclick="triggerPwaInstall()" style="display: none;" title="Cài Co-Pilot thành App trên điện thoại">📲 Cài App</button>
+                </div>
                 <!-- Công Tắc Bật / Tắt Chatbot Toàn Hệ Thống Gọn Gàng -->
                 <div class="global-bot-control" id="global-bot-control" title="Chế độ hoạt động của Bot">
                     <span class="bot-icon-pulse">🤖</span>
@@ -633,7 +646,7 @@
                         <!-- SOP TAB 2: THANH TOÁN (PAYMENT & TICKETS) -->
                         <div id="sop-payment" class="sop-tab-panel">
                             <div class="sop-card-warning">
-                                <strong>🚨 Hạn Chót Thanh Toán:</strong> Vé xe buýt phải thanh toán trước <strong>14:00 ngày đi</strong>. Hồ sơ E-Visa chỉ được nộp sau khi khách đã chuyển khoản đầy đủ trước ít nhất <strong>3 ngày</strong> (hoặc trước 24h đối với gói khẩn cấp đặc biệt).
+                                <strong>🚨 Hạn Chót & Phân Luồng Tài Khoản:</strong> Vé xe buýt thu trước <strong>14:00 ngày đi</strong>. Hỏi khách có xuất hóa đơn không: <strong>Có hóa đơn / Khách VN đặt hộ</strong> ➔ <strong>VCB 1068582577</strong> (đúng giá niêm yết) | <strong>Khách Nga</strong> chuyển công ty ➔ <strong>VRB Công ty</strong> | <strong>Không hóa đơn / Có giảm giá</strong> ➔ <strong>BIDV cá nhân 8836142054 (LY VIET HOANG)</strong> hoặc tiền mặt/USDT.
                             </div>
                             
                             <div class="template-display-box">
@@ -808,6 +821,6 @@
     </div>
 
     <!-- Script xử lý Logic của toàn bộ hệ thống -->
-    <script src="app.js?v=3.6"></script>
+    <script src="app.js?v=4.0"></script>
 </body>
 </html>

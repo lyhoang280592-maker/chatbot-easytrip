@@ -25,7 +25,7 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: 'Inter', 'Noto Sans Myanmar', sans-serif;
+    font-family: 'Inter', 'Noto Sans KR', 'Noto Sans Myanmar', sans-serif;
 }
 
 body {
@@ -1436,7 +1436,7 @@ body {
 
 @media (max-width: 768px) {
     .dashboard-wrapper {
-        padding: 12px;
+        padding: max(12px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom)) 12px;
     }
     .dashboard-header {
         flex-direction: column;
@@ -1456,6 +1456,15 @@ body {
         width: 100%;
         justify-content: center;
         flex-wrap: wrap;
+    }
+    input, select, textarea {
+        font-size: 16px !important;
+    }
+    .proof-gallery-grid {
+        grid-template-columns: 1fr;
+    }
+    .proof-gallery-grid .proof-card[style*="span 2"] {
+        grid-column: span 1 !important;
     }
 }
 
@@ -2557,6 +2566,13 @@ body {
     color: #FFF;
 }
 
+.copilot-lang-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
 .copilot-lang-switch {
     display: inline-flex;
     align-items: center;
@@ -2576,6 +2592,133 @@ body {
 .copilot-lang-switch:hover {
     background: rgba(59, 130, 246, 0.22);
     border-color: rgba(59, 130, 246, 0.55);
+    color: #FFF;
+}
+
+.copilot-lang-switch.active {
+    background: rgba(20, 184, 166, 0.2);
+    border-color: rgba(20, 184, 166, 0.7);
+    color: #5EEAD4;
+}
+
+/* Korean Staff Proof Gallery & 12-Step Ops Workflow */
+.workflow-step-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 10px 0 12px 0;
+}
+
+.workflow-step-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: rgba(30, 41, 59, 0.45);
+    border: 1px solid var(--border-glass);
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 0.75rem;
+    line-height: 1.45;
+    color: var(--text-secondary);
+}
+
+.workflow-step-num {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    background: rgba(20, 184, 166, 0.18);
+    border: 1px solid rgba(20, 184, 166, 0.5);
+    color: #5EEAD4;
+    font-weight: 700;
+    font-size: 0.7rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.workflow-step-item strong {
+    color: var(--text-primary);
+}
+
+.vat-badge {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: rgba(245, 158, 11, 0.18);
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    color: #FBBF24;
+    font-size: 0.68rem;
+    font-weight: 700;
+}
+
+.proof-gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.proof-card {
+    background: rgba(30, 41, 59, 0.55);
+    border: 1px solid var(--border-glass);
+    border-radius: 10px;
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.18s ease, border-color 0.18s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+.proof-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(59, 130, 246, 0.55);
+}
+
+.proof-card img {
+    width: 100%;
+    height: 110px;
+    object-fit: cover;
+    display: block;
+    background: #0F172A;
+}
+
+.proof-card-body {
+    padding: 8px;
+}
+
+.proof-card-title {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 2px;
+}
+
+.proof-card-desc {
+    font-size: 0.68rem;
+    color: var(--text-secondary);
+    line-height: 1.35;
+}
+
+.pwa-install-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(59, 130, 246, 0.25));
+    border: 1px solid rgba(16, 185, 129, 0.6);
+    color: #6EE7B7;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+}
+
+.pwa-install-btn:hover {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.4), rgba(59, 130, 246, 0.4));
     color: #FFF;
 }
 

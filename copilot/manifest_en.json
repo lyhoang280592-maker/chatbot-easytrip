@@ -1,0 +1,27 @@
+{
+  "id": "/copilot/index_en.html",
+  "name": "Easy Trip & Visa — Co-Pilot Studio (EN)",
+  "short_name": "EasyTrip EN",
+  "description": "Easy Trip & Visa Live Chat, Route Calculator & AI Staff Training Studio",
+  "start_url": "/copilot/index_en.html",
+  "scope": "/copilot/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#060913",
+  "theme_color": "#060913",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "/copilot/assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/copilot/assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
