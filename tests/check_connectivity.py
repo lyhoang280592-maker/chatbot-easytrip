@@ -82,23 +82,27 @@ async def check_deepseek():
     if not DEEPSEEK_API_KEY:
         print("  ⚠️  Chưa cấu hình DEEPSEEK_API_KEY trong .env")
         return False
+    primary = os.getenv("DEEPSEEK_MODEL", "deepseek-flash").strip() or "deepseek-flash"
+    candidates = list(dict.fromkeys([primary, "deepseek-flash", "deepseek-v4-pro", "deepseek-chat"]))
     try:
         async with httpx.AsyncClient(timeout=15) as client:
             url = "https://api.deepseek.com/chat/completions"
             headers = {"Authorization": f"Bearer {DEEPSEEK_API_KEY.strip()}", "Content-Type": "application/json"}
-            payload = {
-                "model": "deepseek-chat",
-                "messages": [{"role": "user", "content": "Say OK"}],
-                "max_tokens": 10
-            }
-            r = await client.post(url, json=payload, headers=headers)
-            if r.status_code == 200:
-                reply = r.json()["choices"][0]["message"]["content"].strip()
-                print(f"  ✅ DeepSeek AI (deepseek-chat): HOẠT ĐỘNG TỐT (Phản hồi: '{reply}')")
-                return True
-            else:
-                print(f"  ⚠️  DeepSeek phản hồi mã {r.status_code}: {r.text[:100]}")
-                return False
+            last_err = ""
+            for model_name in candidates:
+                payload = {
+                    "model": model_name,
+                    "messages": [{"role": "user", "content": "Say OK"}],
+                    "max_tokens": 10
+                }
+                r = await client.post(url, json=payload, headers=headers)
+                if r.status_code == 200:
+                    reply = r.json()["choices"][0]["message"]["content"].strip()
+                    print(f"  ✅ DeepSeek AI ({model_name}): HOẠT ĐỘNG TỐT (Phản hồi: '{reply}')")
+                    return True
+                last_err = f"{model_name} HTTP {r.status_code}: {r.text[:100]}"
+            print(f"  ⚠️  DeepSeek lỗi tất cả models: {last_err}")
+            return False
     except Exception as e:
         print(f"  ❌ Không kết nối được DeepSeek: {e}")
         return False

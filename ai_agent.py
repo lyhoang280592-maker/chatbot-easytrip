@@ -17,7 +17,7 @@ GROQ_API_KEYS = [
     k.strip() for k in groq_raw_keys.split(",") if k.strip()
 ]
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-DEEPSEEK_MODEL = "deepseek-chat"
+DEEPSEEK_MODEL = os.getenv("DEEPSEEK_MODEL", "deepseek-flash").strip() or "deepseek-flash"
 GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
 
 
@@ -444,7 +444,15 @@ OUTPUT: Return ONLY a valid JSON object. No markdown wrapping or conversational 
 
 
 # === AI PROCESSING ===
-async def call_deepseek(messages):
+def _get_deepseek_models() -> list[str]:
+    return list(dict.fromkeys([m for m in [DEEPSEEK_MODEL, "deepseek-flash", "deepseek-chat", "deepseek-v4-pro"] if m]))
+
+
+def _get_gemini_models() -> list[str]:
+    return list(dict.fromkeys([m for m in [os.getenv("GEMINI_MODEL", "").strip(), "gemini-2.5-flash", "gemini-3.6-flash"] if m]))
+
+
+async def _call_deepseek_chat(messages, json_mode: bool = False):
     if not DEEPSEEK_API_KEY:
         return None
     url = "https://api.deepseek.com/chat/completions"
@@ -452,22 +460,30 @@ async def call_deepseek(messages):
         "Authorization": f"Bearer {DEEPSEEK_API_KEY}",
         "Content-Type": "application/json",
     }
-    payload = {
-        "model": DEEPSEEK_MODEL,
-        "messages": messages,
-        "response_format": {"type": "json_object"},
-        "temperature": 0.5,
-    }
     async with httpx.AsyncClient(timeout=30) as client:
-        try:
-            r = await client.post(url, json=payload, headers=headers)
-            if r.status_code == 200:
-                raw = r.json()["choices"][0]["message"]["content"]
-                if raw and raw.strip():
-                    return raw
-            return None
-        except Exception:
-            return None
+        for model_name in _get_deepseek_models():
+            payload = {
+                "model": model_name,
+                "messages": messages,
+                "temperature": 0.5,
+            }
+            if json_mode:
+                payload["response_format"] = {"type": "json_object"}
+            try:
+                r = await client.post(url, json=payload, headers=headers)
+                if r.status_code == 200:
+                    raw = r.json()["choices"][0]["message"]["content"]
+                    if raw and raw.strip():
+                        return raw
+                else:
+                    print(f"⚠️ DeepSeek ({model_name}) failed HTTP {r.status_code}: {r.text[:150]}")
+            except Exception as e:
+                print(f"⚠️ DeepSeek ({model_name}) exception: {e}")
+    return None
+
+
+async def call_deepseek(messages):
+    return await _call_deepseek_chat(messages, json_mode=True)
 
 
 async def call_groq_fallback(messages):
@@ -506,8 +522,8 @@ OUTPUT SCHEMA: You MUST return strictly a JSON object with these EXACT keys:
     for m in messages:
         if m.get("role") == "system":
             sys_txt = m.get("content", "")
-            if len(sys_txt) > 3500:
-                sys_txt = sys_txt[:3500]
+            if len(sys_txt) > 16000:
+                sys_txt = sys_txt[:7000] + "\n...[truncated middle knowledge]...\n" + sys_txt[-9000:]
             sys_txt += "\n\n" + SCHEMA_DIRECTIVE
             groq_messages.append({"role": "system", "content": sys_txt})
         else:
@@ -517,7 +533,7 @@ OUTPUT SCHEMA: You MUST return strictly a JSON object with these EXACT keys:
         "model": GROQ_MODEL,
         "messages": groq_messages,
         "response_format": {"type": "json_object"},
-        "max_tokens": 800,
+        "max_tokens": 1200,
     }
     
     # Try each available API key to handle rate limits or transient errors
@@ -557,7 +573,7 @@ async def call_gemini_fallback(messages):
                 conversation_history.append(f"Customer: {m['content']}")
         full_prompt = f"{system_content}CONVERSATION HISTORY:\n" + "\n".join(conversation_history) + "\n\nRespond with ONLY a valid JSON object matching the schema:"
 
-        candidate_models = [os.getenv("GEMINI_MODEL", "").strip(), "gemini-2.5-flash", "gemini-2.0-flash", "gemini-3.6-flash"]
+        candidate_models = _get_gemini_models()
         for model_name in [m for m in candidate_models if m]:
             try:
                 model = genai.GenerativeModel(
@@ -1098,28 +1114,7 @@ async def identify_image_type(file_path: str) -> str:
 
 
 async def call_deepseek_text(messages):
-    if not DEEPSEEK_API_KEY:
-        return None
-    url = "https://api.deepseek.com/chat/completions"
-    headers = {
-        "Authorization": f"Bearer {DEEPSEEK_API_KEY}",
-        "Content-Type": "application/json",
-    }
-    payload = {
-        "model": DEEPSEEK_MODEL,
-        "messages": messages,
-        "temperature": 0.5,
-    }
-    async with httpx.AsyncClient(timeout=30) as client:
-        try:
-            r = await client.post(url, json=payload, headers=headers)
-            if r.status_code == 200:
-                raw = r.json()["choices"][0]["message"]["content"]
-                if raw and raw.strip():
-                    return raw
-            return None
-        except Exception:
-            return None
+    return await _call_deepseek_chat(messages, json_mode=False)
 
 
 async def call_groq_fallback_text(messages):
@@ -1168,7 +1163,7 @@ async def call_gemini_fallback_text(messages):
                 history_lines.append(f"Nhân viên: {m['content']}")
         full_prompt = f"{system_content}HỘI THOẠI ĐÀO TẠO / HỎI ĐÁP:\n" + "\n".join(history_lines)
 
-        candidate_models = [os.getenv("GEMINI_MODEL", "").strip(), "gemini-2.5-flash", "gemini-2.0-flash", "gemini-3.6-flash"]
+        candidate_models = _get_gemini_models()
         for model_name in [m for m in candidate_models if m]:
             try:
                 model = genai.GenerativeModel(model_name)
