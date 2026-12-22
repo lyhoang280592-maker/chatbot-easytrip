@@ -35,6 +35,9 @@ temp_build_mau01/
 *.log
 node_modules/
 
+easytrip_chat.db*
+data/raw_chat_history/
+data/contracts_and_crm/contract_snapshot.json
 gcp_service_account.json
 *.bak
 debug_target.txt

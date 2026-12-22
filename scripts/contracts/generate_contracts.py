@@ -19,32 +19,60 @@ from reportlab.pdfgen import canvas
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 
-load_dotenv("/Users/phamtranthuyvy/Projects/chatbot-easytrip/.env")
+load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".env"))
 
-# Register system fonts for Vietnamese Unicode
+# Register system fonts for Vietnamese Unicode (macOS / Windows / Linux)
 FONT_REGULAR = "Arial"
 FONT_BOLD = "Arial-Bold"
 FONT_ITALIC = "Arial-Italic"
 FONT_BOLD_ITALIC = "Arial-BoldItalic"
 
 def register_fonts():
-    font_paths = {
-        FONT_REGULAR: "/System/Library/Fonts/Supplemental/Arial.ttf",
-        FONT_BOLD: "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
-        FONT_ITALIC: "/System/Library/Fonts/Supplemental/Arial Italic.ttf",
-        FONT_BOLD_ITALIC: "/System/Library/Fonts/Supplemental/Arial Bold Italic.ttf",
+    global FONT_REGULAR, FONT_BOLD, FONT_ITALIC, FONT_BOLD_ITALIC
+    candidates = {
+        FONT_REGULAR: [
+            "/System/Library/Fonts/Supplemental/Arial.ttf",
+            r"C:\Windows\Fonts\arial.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+            "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+        ],
+        FONT_BOLD: [
+            "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+            r"C:\Windows\Fonts\arialbd.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+            "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+        ],
+        FONT_ITALIC: [
+            "/System/Library/Fonts/Supplemental/Arial Italic.ttf",
+            r"C:\Windows\Fonts\ariali.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Oblique.ttf",
+            "/usr/share/fonts/truetype/liberation/LiberationSans-Italic.ttf",
+        ],
+        FONT_BOLD_ITALIC: [
+            "/System/Library/Fonts/Supplemental/Arial Bold Italic.ttf",
+            r"C:\Windows\Fonts\arialbi.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-BoldOblique.ttf",
+            "/usr/share/fonts/truetype/liberation/LiberationSans-BoldItalic.ttf",
+        ],
     }
-    for name, path in font_paths.items():
-        if os.path.exists(path):
+    registered = {}
+    for name, paths in candidates.items():
+        found = next((p for p in paths if os.path.exists(p)), None)
+        if found:
             try:
-                pdfmetrics.registerFont(TTFont(name, path))
+                pdfmetrics.registerFont(TTFont(name, found))
+                registered[name] = True
             except Exception as e:
                 print(f"Font register error {name}: {e}")
-        else:
-            # Fallback to Times
-            fallback = "/System/Library/Fonts/Supplemental/Times New Roman.ttf"
-            if os.path.exists(fallback):
-                pdfmetrics.registerFont(TTFont(name, fallback))
+    if FONT_REGULAR not in registered:
+        FONT_REGULAR = "Helvetica"
+        FONT_BOLD = "Helvetica-Bold"
+        FONT_ITALIC = "Helvetica-Oblique"
+        FONT_BOLD_ITALIC = "Helvetica-BoldOblique"
+    else:
+        if FONT_BOLD not in registered: FONT_BOLD = FONT_REGULAR
+        if FONT_ITALIC not in registered: FONT_ITALIC = FONT_REGULAR
+        if FONT_BOLD_ITALIC not in registered: FONT_BOLD_ITALIC = FONT_BOLD
 
 register_fonts()
 
@@ -361,10 +389,18 @@ def build_contract_pdf(output_pdf_path: str, data: dict):
          "Pursuant to the Commercial Law No. 36/2005/QH11 dated June 14, 2005 and its guiding documents;"),
         ("Căn cứ Luật Doanh nghiệp số 59/2020/QH14 ngày 17/06/2020 và các văn bản hướng dẫn thi hành;",
          "Pursuant to the Law on Enterprises No. 59/2020/QH14 dated June 17, 2020 and its guiding documents;"),
-        ("Căn cứ Luật Nhập cảnh, xuất cảnh, quá cảnh, cư trú của người nước ngoài tại Việt Nam số 47/2014/QH13 ngày 16/06/2014 và các luật sửa đổi, bổ sung liên quan;",
-         "Pursuant to the Law on Entry, Exit, Transit, and Residence of Foreigners in Vietnam No. 47/2014/QH13 dated June 16, 2014 and its related amendments;"),
-        ("Căn cứ Luật Quản lý thuế số 38/2019/QH14 ngày 13/06/2019 và Luật Thuế giá trị gia tăng số 13/2008/QH12 cùng các văn bản hướng dẫn thi hành;",
-         "Pursuant to the Law on Tax Administration No. 38/2019/QH14 dated June 13, 2019 and the Law on Value Added Tax No. 13/2008/QH12 and their guiding documents;"),
+        ("Căn cứ Luật Nhập cảnh, xuất cảnh, quá cảnh, cư trú của người nước ngoài tại Việt Nam số 47/2014/QH13 ngày 16/06/2014 (đã được sửa đổi, bổ sung bởi Luật số 51/2019/QH14 và Luật số 23/2023/QH15);",
+         "Pursuant to the Law on Entry, Exit, Transit, and Residence of Foreigners in Vietnam No. 47/2014/QH13 dated June 16, 2014 (as amended by Law No. 51/2019/QH14 and Law No. 23/2023/QH15);"),
+        ("Căn cứ Luật Giao dịch điện tử số 20/2023/QH15 ngày 22/06/2023 và các văn bản hướng dẫn thi hành;",
+         "Pursuant to the Law on Electronic Transactions No. 20/2023/QH15 dated June 22, 2023 and its guiding documents;"),
+        ("Căn cứ Luật Bảo vệ quyền lợi người tiêu dùng số 19/2023/QH15 ngày 20/06/2023;",
+         "Pursuant to the Law on Protection of Consumers' Rights No. 19/2023/QH15 dated June 20, 2023;"),
+        ("Căn cứ Nghị định số 52/2013/NĐ-CP về thương mại điện tử (được sửa đổi, bổ sung bởi Nghị định số 85/2021/NĐ-CP);",
+         "Pursuant to Decree No. 52/2013/ND-CP on e-commerce (as amended and supplemented by Decree No. 85/2021/ND-CP);"),
+        ("Căn cứ Nghị định số 13/2023/NĐ-CP ngày 17/04/2023 và các quy định pháp luật hiện hành về bảo vệ dữ liệu cá nhân;",
+         "Pursuant to Decree No. 13/2023/ND-CP dated April 17, 2023 and applicable regulations on personal data protection;"),
+        ("Căn cứ Luật Quản lý thuế số 38/2019/QH14 ngày 13/06/2019 và Luật Thuế giá trị gia tăng số 48/2024/QH15 cùng các văn bản hướng dẫn thi hành;",
+         "Pursuant to the Law on Tax Administration No. 38/2019/QH14 dated June 13, 2019 and the Law on Value Added Tax No. 48/2024/QH15 and their guiding documents;"),
         ("Căn cứ Thông tư số 28/2026/TT-BTC ngày 27/03/2026 quy định về phí và lệ phí trong lĩnh vực xuất cảnh, nhập cảnh, quá cảnh, cư trú tại Việt Nam;",
          "Pursuant to Circular No. 28/2026/TT-BTC dated March 27, 2026 regulating fees and charges in the field of entry, exit, transit, and residence in Vietnam;"),
         ("Căn cứ vào nhu cầu và khả năng thực tế của hai Bên.",
@@ -385,7 +421,7 @@ def build_contract_pdf(output_pdf_path: str, data: dict):
     story.append(Paragraph("BÊN A: BÊN SỬ DỤNG DỊCH VỤ (KHÁCH HÀNG)", style_party_title))
     story.append(Paragraph("PARTY A: SERVICE USER (CUSTOMER)", style_party_title))
     story.append(Paragraph(f"Tên tổ chức/cá nhân / Name: <b>{data.get('customer_name', 'IRNRNAZAROV ENVER')}</b>", style_normal_vi))
-    story.append(Paragraph(f"Số Hộ chiếu / Passport No.: <b>{data.get('passport_no', '767587433')}</b>    Ngày cấp / Date of Issue: <b>{data.get('date_of_issue', '20/05/2022')}</b>", style_normal_vi))
+    story.append(Paragraph(f"Số Hộ chiếu / Passport No.: <b>{data.get('passport_no', '......')}</b>    Ngày cấp / Date of Issue: <b>{data.get('date_of_issue') or 'Theo hộ chiếu đính kèm / As per attached passport'}</b>", style_normal_vi))
     story.append(Paragraph(f"Quốc tịch / Nationality: <b>{data.get('nationality', 'Nga / Russian')}</b>", style_normal_vi))
     story.append(Paragraph(f"Email: {data.get('email', '.................................................................................')}", style_normal_vi))
     story.append(Paragraph("Đại diện bởi / Represented by: .......................................................", style_normal_vi))
@@ -567,12 +603,12 @@ def build_contract_pdf(output_pdf_path: str, data: dict):
     story.append(Spacer(1, 3*mm))
     story.append(Paragraph("ĐIỀU 4: QUYỀN VÀ NGHĨA VỤ CỦA BÊN B", style_article_title))
     story.append(Paragraph("ARTICLE 4: RIGHTS AND OBLIGATIONS OF PARTY B", style_article_title))
-    story.append(Paragraph("4.1 Được quyền sử dụng thông tin trên hộ chiếu, thông tin khác của bên A để thực hiện công việc tư vấn và chuẩn bị hồ sơ đăng ký các dịch vụ công của Nhà Nước Việt Nam.", style_normal_vi))
-    story.append(Paragraph("4.1 To be authorized to use Party A's passport information and other information to perform consultancy services and prepare application dossiers for public services of the State of Vietnam.", style_normal_en))
+    story.append(Paragraph("4.1 Được quyền sử dụng thông tin trên hộ chiếu và các thông tin cá nhân khác do Bên A cung cấp (theo sự đồng ý điện tử/văn bản của Bên A) để thực hiện dịch vụ tư vấn, chuẩn bị hồ sơ đăng ký thị thực, đặt chỗ vận tải hành khách (xe giường nằm/Limousine) và hỗ trợ thủ tục tại cửa khẩu.", style_normal_vi))
+    story.append(Paragraph("4.1 To be authorized, pursuant to Party A's electronic/written consent, to use Party A's passport and personal information to perform consultancy services, prepare visa dossiers, book passenger transport seats (sleeper bus/Limousine), and coordinate border checkpoint assistance.", style_normal_en))
     story.append(Paragraph("4.2 Bảo quản cẩn thận, an toàn các giấy tờ gốc, thông tin cá nhân do Bên A bàn giao trong quá trình thực hiện hợp đồng.", style_normal_vi))
     story.append(Paragraph("4.2 Carefully and safely preserve the original documents and personal information handed over by Party A during the contract execution.", style_normal_en))
-    story.append(Paragraph("4.3 Bảo mật tuyệt đối mọi thông tin cá nhân, thông tin hồ sơ của Bên A và không tiết lộ cho bất kỳ bên thứ ba nào khi chưa có sự đồng ý bằng văn bản của Bên A, trừ trường hợp cung cấp cho Cục Quản lý Xuất nhập cảnh - Bộ Công an để đăng ký cấp thị thực điện tử hoặc theo yêu cầu của pháp luật.", style_normal_vi))
-    story.append(Paragraph("4.3 Keep strictly confidential all personal and dossier information of Party A and not disclose it to any third party without Party A's prior written consent, except for submission to the Immigration Department - Ministry of Public Security for e-visa registration or as required by law.", style_normal_en))
+    story.append(Paragraph("4.3 Bảo mật tuyệt đối mọi thông tin cá nhân, thông tin hồ sơ của Bên A và không tiết lộ cho bên thứ ba nào khi chưa có sự đồng ý của Bên A, NGOẠI TRỪ việc chuyển dữ liệu tối thiểu cần thiết để thực hiện hợp đồng cho: (i) Cục Quản lý Xuất nhập cảnh – Bộ Công an để đăng ký cấp thị thực/cư trú; (ii) Đơn vị vận tải hành khách liên kết để đặt chỗ xe buýt/Limousine và lập danh sách hành khách; (iii) Nhân sự hỗ trợ thủ tục tại cửa khẩu; hoặc theo yêu cầu của cơ quan nhà nước có thẩm quyền.", style_normal_vi))
+    story.append(Paragraph("4.3 Keep strictly confidential all personal and dossier information of Party A and not disclose it to any third party without Party A's consent, EXCEPT transferring minimum necessary data strictly to perform this Contract to: (i) the Immigration Department – Ministry of Public Security for visa/residency filing; (ii) partnered passenger transport carriers for bus/Limousine seat booking and passenger manifests; (iii) border checkpoint support staff; or as required by competent state authorities.", style_normal_en))
 
     # -------------------------------------------------------------
     # PAGE 5: ĐIỀU 5 & ĐIỀU 6
@@ -637,20 +673,53 @@ def build_contract_pdf(output_pdf_path: str, data: dict):
     story.append(Paragraph("8.3 Hợp đồng được lập thành 02 (hai) bản bằng tiếng Việt và tiếng Anh. Mỗi bên giữ 01 (một) bản có giá trị pháp lý như nhau. Bản tiếng Việt sẽ được ưu tiên áp dụng nếu có bất kỳ sự khác biệt nào về cách giải thích giữa hai ngôn ngữ.", style_normal_vi))
     story.append(Paragraph("8.3 The Contract is prepared in 02 (two) copies in both Vietnamese and English. Each party shall keep 01 (one) copy with equal legal validity. The Vietnamese version shall prevail in case of any discrepancy in interpretation between the two languages.", style_normal_en))
 
-    story.append(Spacer(1, 10*mm))
+    story.append(Spacer(1, 6*mm))
 
-    # Bảng chữ ký 2 bên (Để trống phần ký tên cho Bên A và Bên B)
+    consent_audit = data.get("consent_audit")
+    if isinstance(consent_audit, dict) and consent_audit.get("consent_id"):
+        story.append(Paragraph("CHỨNG NHẬN XÁC NHẬN ĐIỆN TỬ / ELECTRONIC EXECUTION CERTIFICATE", style_article_title))
+        cert_rows = [
+            [Paragraph("<b>Mã xác nhận / Consent ID</b>", style_tbl_cell_left), Paragraph(str(consent_audit.get("consent_id", "")), style_tbl_cell_left)],
+            [Paragraph("<b>Mã đơn hàng / Order ID</b>", style_tbl_cell_left), Paragraph(str(consent_audit.get("order_id", "")), style_tbl_cell_left)],
+            [Paragraph("<b>Trạng thái / Status</b>", style_tbl_cell_left), Paragraph("ACCEPTED — Data Processing Consent + Service Contract (2 checkboxes ticked)", style_tbl_cell_left)],
+            [Paragraph("<b>Thời gian / Timestamp</b>", style_tbl_cell_left), Paragraph(str(consent_audit.get("accepted_at_vn", "")), style_tbl_cell_left)],
+            [Paragraph("<b>Phiên bản điều khoản / Terms Version</b>", style_tbl_cell_left), Paragraph(str(consent_audit.get("consent_version", "")), style_tbl_cell_left)],
+            [Paragraph("<b>Địa chỉ IP / Client IP</b>", style_tbl_cell_left), Paragraph(str(consent_audit.get("ip_address", "")), style_tbl_cell_left)],
+            [Paragraph("<b>Mã băm toàn vẹn / SHA-256 Digest</b>", style_tbl_cell_left), Paragraph(f"<font size='7'>{consent_audit.get('sha256_digest', '')}</font>", style_tbl_cell_left)],
+        ]
+        t_cert = Table(cert_rows, colWidths=[6.2*cm, 10.8*cm])
+        t_cert.setStyle(TableStyle([
+            ('GRID', (0,0), (-1,-1), 0.5, colors.HexColor("#94A3B8")),
+            ('BACKGROUND', (0,0), (0,-1), colors.HexColor("#F1F5F9")),
+            ('VALIGN', (0,0), (-1,-1), 'MIDDLE'),
+            ('TOPPADDING', (0,0), (-1,-1), 4),
+            ('BOTTOMPADDING', (0,0), (-1,-1), 4),
+            ('LEFTPADDING', (0,0), (-1,-1), 6),
+        ]))
+        story.append(t_cert)
+        story.append(Spacer(1, 2*mm))
+        story.append(Paragraph(
+            "<i>Xác nhận điện tử nêu trên được lưu vết theo Luật Giao dịch điện tử số 20/2023/QH15 và Nghị định 13/2023/NĐ-CP, có giá trị pháp lý tương đương chữ ký tay của Bên A. / "
+            "The electronic execution record above is archived pursuant to Law on Electronic Transactions No. 20/2023/QH15 and Decree No. 13/2023/ND-CP, carrying legal validity equivalent to Party A's handwritten signature.</i>",
+            style_normal_en,
+        ))
+        story.append(Spacer(1, 6*mm))
+        party_a_mid = Paragraph("<i>(Đã xác nhận điện tử /<br/>Electronically Accepted)</i>", style_tbl_cell)
+    else:
+        party_a_mid = Spacer(1, 2.0*cm)
+
+    # Bảng chữ ký 2 bên
     sig_tbl_data = [
         [
             Paragraph("<b>ĐẠI DIỆN BÊN A</b><br/><i>REPRESENTATIVE OF PARTY A</i>", style_tbl_header),
             Paragraph("<b>ĐẠI DIỆN BÊN B</b><br/><b>CÔNG TY TNHH CHUYẾN ĐI VÀ THỊ THỰC DỄ DÀNG</b><br/><i>REPRESENTATIVE OF PARTY B<br/>EASY TRIP AND VISA CO., LTD</i><br/><b>GIÁM ĐỐC</b><br/><i>DIRECTOR</i>", style_tbl_header)
         ],
         [
-            Spacer(1, 2.0*cm),
+            party_a_mid,
             Spacer(1, 2.0*cm)
         ],
         [
-            Paragraph(f"<b>{data.get('customer_name', 'IRNRNAZAROV ENVER')}</b>", style_tbl_header),
+            Paragraph(f"<b>{data.get('customer_name', '')}</b>", style_tbl_header),
             Paragraph("<b>LÝ VIỆT HOÀNG</b>", style_tbl_header)
         ]
     ]

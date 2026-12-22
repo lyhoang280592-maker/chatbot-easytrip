@@ -1,0 +1,134 @@
+{
+  "version": "2026-12-22",
+  "visibility": "PUBLIC_CUSTOMER_FACING",
+  "note": "Sanitized customer-facing guide distilled from official operations SOPs and top recurring questions across 9,002 CS messages.",
+  "source_stats": {
+    "messages_analyzed": 9002,
+    "top_topics": [
+      { "topic": "seat_bus_comfort", "count": 767 },
+      { "topic": "fast_track_airport", "count": 678 },
+      { "topic": "pickup_time_schedule", "count": 677 },
+      { "topic": "payment_method_when", "count": 644 },
+      { "topic": "children_family_kids", "count": 586 },
+      { "topic": "passport_docs_photo", "count": 408 },
+      { "topic": "food_stops_duration", "count": 317 },
+      { "topic": "laos_visa_border_fee", "count": 218 },
+      { "topic": "weekend_holiday_timing", "count": 166 },
+      { "topic": "returning_discount", "count": 116 },
+      { "topic": "cambodia_visa_fee", "count": 102 },
+      { "topic": "evisa_error_fix", "count": 74 },
+      { "topic": "luggage_baggage", "count": 54 },
+      { "topic": "cancel_reschedule", "count": 54 },
+      { "topic": "overstay_fine", "count": 48 }
+    ]
+  },
+  "zero_hidden_fee_disclosure": {
+    "bo_y_laos_border_cash": {
+      "total_vnd": 140000,
+      "vietnam_fee_vnd": 100000,
+      "vietnam_fee_detail": "50,000 VND × 2 (exit + entry)",
+      "laos_fee_vnd": 40000,
+      "laos_fee_detail": "20,000 VND × 2 (entry + exit)",
+      "laos_voa_if_required_vnd": 1650000,
+      "bo_y_fast_track_status": "SUSPENDED_MANUAL_WALK_THROUGH",
+      "evisa_copy_requirement": "DIGITAL_PHONE_PDF_ACCEPTED"
+    },
+    "lao_bao_dansavan_border_cash": {
+      "total_vnd": 225000,
+      "detail": "Dansavan (Laos) border cash fee for Da Nang ⟺ Lao Bao Visa Run",
+      "laos_voa_if_required_vnd": 1650000
+    },
+    "moc_bai_cambodia_border_cash": {
+      "all_inclusive_includes_cambodia_visa": true,
+      "bus_plus_vn_evisa_only_cambodia_voa_usd": "35-50 USD",
+      "online_cambodia_evisa_addon_vnd": 1000000,
+      "online_cambodia_evisa_excluded_nationalities": ["Kazakhstan"],
+      "vietnam_checkpoint_fee_vnd": "50,000-150,000 VND",
+      "evisa_copy_requirement": "PRINT_A4_PAPER_REQUIRED"
+    },
+    "special_nationality_surcharges_vnd": {
+      "group_1": {
+        "surcharge_vnd": 850000,
+        "nationalities": ["Egypt", "Algeria", "Tunisia", "Sri Lanka", "Mauritius"]
+      },
+      "group_2": {
+        "surcharge_vnd": 650000,
+        "nationalities": ["Turkey", "Morocco", "UAE"]
+      }
+    },
+    "multi_entry_upgrade_vnd": 1000000,
+    "airport_fasttrack_note": "Covers dedicated escort and Priority Lane only; excludes government visa stamping fees if applicable.",
+    "child_under_9": {
+      "bus_ticket_vnd": 0,
+      "bus_condition": "Free when sharing sleeper cabin with parent",
+      "evisa_3h_vnd": { "en": 1480000, "ru": 1480000, "ko": 1480000, "vi": 1480000, "ar": 2980000 },
+      "min_days_advance": 4
+    }
+  },
+  "nationality_and_route_rules": {
+    "bo_y_allowed_nationalities": [
+      "Russia",
+      "Belarus",
+      "South Korea",
+      "Japan",
+      "Luxembourg",
+      "ASEAN (Brunei, Cambodia, Timor-Leste, Indonesia, Laos, Malaysia, Myanmar, Philippines, Singapore, Thailand, Vietnam)"
+    ],
+    "moc_bai_mandatory_for": "All other nationalities departing from Nha Trang (including Kazakhstan, Ukraine, Uzbekistan, Kyrgyzstan, USA, Canada, UK, Australia, EU, Middle East/Arabic, India, etc.)",
+    "visa_free_45d_rule": "Available only to passports eligible for Vietnam 30/45-day visa exemption. Non-exempt passports must book a 90-day E-Visa package.",
+    "in_country_tourist_extension": false,
+    "in_country_extension_note": "Vietnam does not permit in-country extensions for tourist visas; exit/re-entry (Visa Run) is required."
+  },
+  "departure_and_border_timeline": {
+    "timezone": "GMT+7",
+    "anti_overstay_rule": "Bus departs 1 night BEFORE your current visa expiry date. For Tue/Thu/Sun routes, select the nearest preceding Tue/Thu/Sun.",
+    "nha_trang_pickups": [
+      { "location": "No. 4 Tran Phu (Muong Thanh)", "time": "21:15", "note": "Arrive 15 minutes early" },
+      { "location": "40 Hon Chong", "time": "21:30", "note": "Arrive 15 minutes early" }
+    ],
+    "departure_day_0845_1200": "Receive exact bus license plate (e.g., 79H-...), onboard Wi-Fi password (19002679), seat number, and Google Maps pin.",
+    "payment_and_cancel_cutoff": "14:00 (2:00 PM) on departure day",
+    "border_day": {
+      "arrival": "06:00-07:30",
+      "exit_stamp_photo_deadline": "08:00 (mandatory for all 90-day E-Visa guests)",
+      "evisa_pdf_delivery_target": "11:30",
+      "return_bus_bo_y_45d": "09:30 (arrives Nha Trang ~18:30-19:00)",
+      "return_bus_90d_bo_y_and_moc_bai": "13:00 (arrives Nha Trang ~21:00-21:30; bus waits if immigration queue is long)",
+      "stamp_warning": "Always inspect the stamped expiry date in your passport BEFORE walking away from the immigration counter."
+    },
+    "da_nang_lao_bao": {
+      "departure": "05:30 (Mon-Fri 90D, Mon-Sat 45D)",
+      "exit_stamp_photo": "09:00",
+      "evisa_delivery": "11:30-13:30",
+      "return_arrival": "18:30"
+    }
+  },
+  "sleeper_bus_seat_layout": {
+    "lower_deck_odd": ["A1", "B1", "A3", "B3", "A5", "B5", "A7", "B7", "A9", "B9"],
+    "lower_deck_note": "Standard 180 cm cabins. No A11/B11 passenger seats; rear lower deck has WC restroom.",
+    "upper_deck_even": ["A2", "B2", "A4", "B4", "A6", "B6", "A8", "B8", "A10", "B10"],
+    "upper_deck_short_cabin": "A12 (160 cm, rear upper deck when available)",
+    "seat_map_colors": "White unmarked seats = available; yellow/crossed seats = already booked."
+  },
+  "payment_cancellation_loyalty": {
+    "official_company_account": {
+      "bank": "Vietcombank (VCB)",
+      "account_name": "EASY TRIP & VISA CO. LTD",
+      "account_number": "1068582577",
+      "currency": "VND",
+      "note": "Official corporate account for VAT invoices and listed prices."
+    },
+    "other_official_methods": ["VRB company account (for Russian corporate transfers)", "VND cash", "USD cash", "USDT"],
+    "receipt_policy": "Official red-stamped payment receipt sent after confirmation.",
+    "free_bus_cancel_cutoff": "Before 14:00 (2:00 PM) on departure day",
+    "evisa_refund_guarantee": "100% full refund if E-Visa is not delivered within the agreed timeframe.",
+    "returning_customer_discounts": [
+      { "service": "45D Visa-Free Bus (Bo-Y / Moc Bai)", "discount_vnd": 100000, "crm_rate_vnd": 1300000 },
+      { "service": "90D Single (Russian Market, Bo-Y)", "discount_vnd": 400000, "crm_rate_vnd": 3000000 },
+      { "service": "90D Multi (Russian Market, Bo-Y)", "discount_vnd": 400000, "crm_rate_vnd": 4000000 },
+      { "service": "90D Single (International, Moc Bai)", "discount_vnd": 450000, "crm_rate_vnd": 3550000 }
+    ],
+    "returning_verification": "Verified via Full Name + Year of Birth in CRM.",
+    "lost_and_found": "Reported items logged and coordinated for return within 24 hours via 21 Phan Vinh office."
+  }
+}

@@ -2732,8 +2732,31 @@ async def handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
         lang = get_lang_code(getattr(order_data, "quoc_tich", "")) if order_data else "en"
 
         q_msg_text = getattr(query.message, "text", "") or ""
+        if action in ("paid", "cancel"):
+            allowed_admin_ids = set()
+            for env_name in ("ADMIN_TELEGRAM_ID", "ADMIN_TELEGRAM_IDS"):
+                raw_ids = os.getenv(env_name, "")
+                for part in raw_ids.split(","):
+                    pid = part.strip()
+                    if pid:
+                        allowed_admin_ids.add(pid)
+            caller_id = str(getattr(query.from_user, "id", "") or "")
+            if not allowed_admin_ids or caller_id not in allowed_admin_ids:
+                print(f"⛔ Unauthorized Telegram callback '{action}' by user_id={caller_id}")
+                await query.answer("⛔ Bạn không có quyền thực hiện thao tác này.", show_alert=True)
+                return
+
         if action == "paid":
-            await update_order_status(record_id, "PAID")
+            idempotency_key = f"paid_done_{record_id}"
+            if memory_store.get(idempotency_key):
+                await query.answer("ℹ️ Đơn hàng này đã được xác nhận PAID trước đó.", show_alert=True)
+                return
+            ok_lark = await update_order_status(record_id, "PAID")
+            if not ok_lark:
+                await query.answer("❌ Cập nhật Lark Base thất bại. Vui lòng thử lại.", show_alert=True)
+                return
+            memory_store[idempotency_key] = True
+
             confirm_msg = get_msg("payment_confirmed", lang)
             final_receipt = generate_booking_final_message(order_data, lang=lang)
             try:
@@ -2744,12 +2767,14 @@ async def handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 elif platform == "Zalo": 
                     from main import send_zalo_message
                     await send_zalo_message(uid, confirm_msg)
-            except: pass
+            except Exception as e_notify:
+                print(f"⚠️ Lỗi gửi xác nhận PAID cho khách ({platform}/{uid}): {e_notify}")
             
             try:
                 from google_sheet_sync import sync_order_to_sheet
                 await sync_order_to_sheet({"Order ID": order_meta.get("order_id", ""), "Status": "PAID", "Full Name": getattr(order_data, 'ho_ten', 'Customer'), "Agent": getattr(order_data, 'agent', 'Direct')})
-            except: pass
+            except Exception as e_sheet:
+                print(f"⚠️ Lỗi đồng bộ Google Sheet sau PAID ({record_id}): {e_sheet}")
             await query.edit_message_text(text=q_msg_text + "\n\n✅ Đã xác nhận PAID!")
 
         elif action == "cancel":
@@ -2839,6 +2864,13 @@ tg_app.add_handler(CallbackQueryHandler(handle_callback))
 
 @router.post("/telegram/webhook")
 async def telegram_webhook(request: Request):
+    import hmac as _hmac
+    expected_secret = os.getenv("TELEGRAM_WEBHOOK_SECRET", "").strip()
+    if expected_secret:
+        received_secret = (request.headers.get("X-Telegram-Bot-Api-Secret-Token") or "").strip()
+        if not received_secret or not _hmac.compare_digest(received_secret, expected_secret):
+            print("⛔ Rejected Telegram webhook: invalid or missing secret token.")
+            return Response(status_code=403)
     try:
         data = await request.json()
         update = Update.de_json(data, tg_app.bot)

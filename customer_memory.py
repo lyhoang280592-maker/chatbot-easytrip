@@ -6,8 +6,11 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-DB_PATH = os.getenv("DATABASE_PATH", "easytrip_chat.db")
+BASE_DIR = Path(__file__).resolve().parent
+_raw_db_path = os.getenv("DATABASE_PATH", "").strip()
+DB_PATH = str(Path(_raw_db_path) if _raw_db_path and os.path.isabs(_raw_db_path) else (BASE_DIR / (_raw_db_path or "easytrip_chat.db")))
 _local = threading.local()
+_seq_lock = threading.Lock()
 
 def get_db_connection() -> sqlite3.Connection:
     """Trả về kết nối SQLite cho từng thread (thread-safe)"""
@@ -67,6 +70,36 @@ def init_db():
         if "whatsapp_id" not in cols:
             conn.execute("ALTER TABLE customers ADD COLUMN whatsapp_id TEXT;")
         
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS order_sequences (
+                date_key TEXT PRIMARY KEY,
+                last_seq INTEGER NOT NULL DEFAULT 0
+            )
+        """)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS consent_audit_logs (
+                consent_id TEXT PRIMARY KEY,
+                order_id TEXT DEFAULT '',
+                full_name TEXT NOT NULL,
+                contact TEXT NOT NULL,
+                service_type TEXT NOT NULL,
+                route_or_speed TEXT DEFAULT '',
+                nationality TEXT DEFAULT '',
+                travel_date TEXT DEFAULT '',
+                estimated_price_vnd INTEGER DEFAULT 0,
+                language TEXT DEFAULT 'en',
+                consent_data_processing INTEGER NOT NULL,
+                consent_service_contract INTEGER NOT NULL,
+                consent_version TEXT NOT NULL,
+                accepted_at_vn TEXT NOT NULL,
+                ip_address TEXT DEFAULT '',
+                user_agent TEXT DEFAULT '',
+                sha256_digest TEXT NOT NULL,
+                status TEXT DEFAULT 'PRE_CONFIRMED',
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_consent_order ON consent_audit_logs(order_id);")
         # 2. Bảng Lịch sử Tin nhắn (Chat Messages)
         conn.execute("""
             CREATE TABLE IF NOT EXISTS chat_messages (
@@ -263,8 +296,16 @@ def update_customer_profile(customer_id: int, **kwargs) -> bool:
             if k == "phone_number" and v:
                 norm_p = normalize_phone(v)
                 if norm_p:
-                    with conn:
-                        conn.execute("UPDATE customers SET phone_number = NULL WHERE phone_number = ? AND customer_id != ?", (norm_p, customer_id))
+                    conflict = conn.execute(
+                        "SELECT customer_id, total_trips FROM customers WHERE phone_number = ? AND customer_id != ?",
+                        (norm_p, customer_id),
+                    ).fetchone()
+                    if conflict:
+                        if (conflict["total_trips"] or 0) > 0:
+                            print(f"⚠️ [customer_memory] Bỏ qua cập nhật SĐT trùng với khách cũ #{conflict['customer_id']} (total_trips={conflict['total_trips']})")
+                            return False
+                        with conn:
+                            conn.execute("UPDATE customers SET phone_number = NULL WHERE customer_id = ?", (conflict["customer_id"],))
         with conn:
             conn.execute(sql, params)
         return True
@@ -391,8 +432,16 @@ def link_platform_by_phone(phone_number: str, platform: str, user_id: str) -> Op
     
     if existing_profile:
         cust_id = existing_profile["customer_id"]
+        conflict = conn.execute(
+            f"SELECT customer_id, total_trips FROM customers WHERE {platform_col} = ? AND customer_id != ?",
+            (str(user_id), cust_id),
+        ).fetchone()
+        if conflict and (conflict["total_trips"] or 0) > 0:
+            print(f"⚠️ [customer_memory] Conflict linking {platform}:{user_id} to #{cust_id} — already owned by #{conflict['customer_id']} (trips={conflict['total_trips']})")
+            return dict(existing_profile)
         with conn:
-            conn.execute(f"UPDATE customers SET {platform_col} = NULL WHERE {platform_col} = ? AND customer_id != ?", (str(user_id), cust_id))
+            if conflict:
+                conn.execute(f"UPDATE customers SET {platform_col} = NULL WHERE customer_id = ?", (conflict["customer_id"],))
             conn.execute(f"UPDATE customers SET {platform_col} = ?, updated_at = CURRENT_TIMESTAMP WHERE customer_id = ?", (str(user_id), cust_id))
         cursor.execute("SELECT * FROM customers WHERE customer_id = ?", (cust_id,))
         return dict(cursor.fetchone())
@@ -644,6 +693,25 @@ def find_customer_by_booking_text(text: str) -> Optional[Dict[str, Any]]:
     return None
 
 
+def next_order_sequence(date_key: str) -> int:
+    """Sinh số thứ tự đơn hàng tăng dần bền vững theo ngày VN (chống trùng khi restart Render)."""
+    with _seq_lock:
+        conn = get_db_connection()
+        with conn:
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS order_sequences (
+                    date_key TEXT PRIMARY KEY,
+                    last_seq INTEGER NOT NULL DEFAULT 0
+                )
+            """)
+            conn.execute("""
+                INSERT INTO order_sequences (date_key, last_seq) VALUES (?, 1)
+                ON CONFLICT(date_key) DO UPDATE SET last_seq = last_seq + 1
+            """, (date_key,))
+            row = conn.execute("SELECT last_seq FROM order_sequences WHERE date_key = ?", (date_key,)).fetchone()
+            return int(row[0]) if row else 1
+
+
 def record_completed_trip(
     customer_id: int,
     departure_date: str,
@@ -654,9 +722,16 @@ def record_completed_trip(
     price_paid: int = 0,
     order_id: Optional[str] = None
 ) -> int:
-    """Ghi nhận chuyến đi hoàn tất vào lịch sử và nâng hạng khách hàng"""
+    """Ghi nhận chuyến đi hoàn tất vào lịch sử (idempotent theo order_id) và nâng hạng khách hàng"""
     conn = get_db_connection()
     with conn:
+        if order_id:
+            dup = conn.execute(
+                "SELECT trip_id FROM trip_history WHERE order_id = ? LIMIT 1",
+                (str(order_id),),
+            ).fetchone()
+            if dup:
+                return int(dup[0])
         cursor = conn.execute("""
             INSERT INTO trip_history (
                 customer_id, departure_date, route, visa_type, 
@@ -830,6 +905,7 @@ The customer previously selected 'Returning Customer' or provided old booking in
 """
         return directive
 
+
     # Chỉ áp dụng khi là khách cũ có hồ sơ
     if tier not in ["RETURNING", "VIP"] and total_trips <= 0 and len(past_trips) == 0:
         return ""
@@ -913,3 +989,123 @@ Customer Profile:
 ======================================================================
 """
     return directive
+
+
+def record_consent_audit(
+    *,
+    order_id: str = "",
+    full_name: str,
+    contact: str,
+    service_type: str,
+    route_or_speed: str = "",
+    nationality: str = "",
+    travel_date: str = "",
+    estimated_price_vnd: Optional[int] = 0,
+    language: str = "en",
+    consent_data_processing: bool,
+    consent_service_contract: bool,
+    consent_version: str = "v1.0-2026-12",
+    ip_address: str = "",
+    user_agent: str = "",
+) -> Dict[str, Any]:
+    """Ghi nhật ký xác nhận điện tử (Clickwrap Consent Audit Trail) theo Luật GDĐT 20/2023 & NĐ 13/2023."""
+    import hashlib
+    import uuid
+    from datetime import timedelta, timezone
+
+    init_db()
+    vn_now = datetime.now(timezone(timedelta(hours=7)))
+    accepted_at_vn = vn_now.strftime("%Y-%m-%d %H:%M:%S GMT+7")
+    consent_id = f"EC-{vn_now.strftime('%y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+    price_val = int(estimated_price_vnd or 0)
+    canonical_payload = {
+        "consent_id": consent_id,
+        "order_id": str(order_id or "").strip(),
+        "full_name": str(full_name or "").strip(),
+        "contact": str(contact or "").strip(),
+        "service_type": str(service_type or "").strip(),
+        "travel_date": str(travel_date or "").strip(),
+        "estimated_price_vnd": price_val,
+        "consent_data_processing": bool(consent_data_processing),
+        "consent_service_contract": bool(consent_service_contract),
+        "consent_version": str(consent_version or "v1.0-2026-12").strip(),
+        "accepted_at_vn": accepted_at_vn,
+        "ip_address": str(ip_address or "").strip(),
+    }
+    sha256_digest = hashlib.sha256(
+        json.dumps(canonical_payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+
+    conn = get_db_connection()
+    with conn:
+        conn.execute(
+            """
+            INSERT INTO consent_audit_logs (
+                consent_id, order_id, full_name, contact, service_type,
+                route_or_speed, nationality, travel_date, estimated_price_vnd,
+                language, consent_data_processing, consent_service_contract,
+                consent_version, accepted_at_vn, ip_address, user_agent,
+                sha256_digest, status
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                consent_id,
+                canonical_payload["order_id"],
+                canonical_payload["full_name"],
+                canonical_payload["contact"],
+                canonical_payload["service_type"],
+                str(route_or_speed or "").strip(),
+                str(nationality or "").strip(),
+                canonical_payload["travel_date"],
+                price_val,
+                str(language or "en").strip().lower(),
+                1 if consent_data_processing else 0,
+                1 if consent_service_contract else 0,
+                canonical_payload["consent_version"],
+                accepted_at_vn,
+                canonical_payload["ip_address"],
+                str(user_agent or "")[:400],
+                sha256_digest,
+                "PRE_CONFIRMED",
+            ),
+        )
+    return {
+        **canonical_payload,
+        "route_or_speed": str(route_or_speed or "").strip(),
+        "nationality": str(nationality or "").strip(),
+        "language": str(language or "en").strip().lower(),
+        "sha256_digest": sha256_digest,
+        "status": "PRE_CONFIRMED",
+    }
+
+
+def update_consent_order_id(consent_id: str, order_id: str) -> bool:
+    """Liên kết Consent ID với Order ID thật sau khi Lark Base tạo đơn."""
+    if not consent_id or not order_id:
+        return False
+    conn = get_db_connection()
+    with conn:
+        conn.execute(
+            "UPDATE consent_audit_logs SET order_id = ?, status = 'LINKED_TO_ORDER' WHERE consent_id = ?",
+            (str(order_id).strip(), str(consent_id).strip()),
+        )
+    return True
+
+
+def get_consent_audit(order_id: str = "", consent_id: str = "") -> Optional[Dict[str, Any]]:
+    """Truy vấn chỉ đọc bản ghi xác nhận điện tử theo consent_id hoặc order_id mới nhất."""
+    init_db()
+    conn = get_db_connection()
+    cur = conn.cursor()
+    row = None
+    if consent_id:
+        row = cur.execute(
+            "SELECT * FROM consent_audit_logs WHERE consent_id = ? LIMIT 1",
+            (str(consent_id).strip(),),
+        ).fetchone()
+    if row is None and order_id:
+        row = cur.execute(
+            "SELECT * FROM consent_audit_logs WHERE order_id = ? ORDER BY created_at DESC LIMIT 1",
+            (str(order_id).strip(),),
+        ).fetchone()
+    return dict(row) if row else None

@@ -1,8 +1,14 @@
 import os
 import re
 import json
+import hmac
+import hashlib
+import html as html_lib
+from types import SimpleNamespace
+from collections import defaultdict
 from typing import Optional, Dict, Any, List
 from datetime import datetime, timedelta
+from pydantic import BaseModel, Field
 import httpx
 from fastapi import FastAPI, Request, BackgroundTasks, Response, UploadFile, File, Depends, Header, HTTPException
 import shutil
@@ -37,6 +43,120 @@ from i18n import get_lang_code, get_msg
 
 import time
 import asyncio
+
+# === BẢO MẬT: RATE LIMITER & WEBHOOK HMAC HELPERS ===
+_RATE_BUCKETS: dict[str, list[float]] = defaultdict(list)
+_RATE_LIMIT_MAX = 5
+_RATE_LIMIT_WINDOW_SEC = 300.0
+_PUBLIC_LEAD_MAX = 8
+_PUBLIC_LEAD_WINDOW_SEC = 600.0
+_WEB_WIDGET_ID_RE = re.compile(
+    r"^(?:(?:web|guest|vis)_[A-Za-z0-9_-]{12,}|[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+)
+
+
+def _client_ip(request: Request) -> str:
+    fwd = request.headers.get("x-forwarded-for", "")
+    if fwd:
+        return fwd.split(",")[0].strip()
+    return request.client.host if request.client else "unknown"
+
+
+def _is_rate_limited(bucket_key: str, max_hits: int = _RATE_LIMIT_MAX, window_sec: float = _RATE_LIMIT_WINDOW_SEC) -> bool:
+    now = time.time()
+    cutoff = now - window_sec
+    hits = [t for t in _RATE_BUCKETS[bucket_key] if t > cutoff]
+    _RATE_BUCKETS[bucket_key] = hits
+    return len(hits) >= max_hits
+
+
+def _record_rate_hit(bucket_key: str) -> None:
+    _RATE_BUCKETS[bucket_key].append(time.time())
+
+
+def _clear_rate_hits(bucket_key: str) -> None:
+    _RATE_BUCKETS.pop(bucket_key, None)
+
+
+def _verify_meta_hmac(raw_body: bytes, signature_header: str) -> bool:
+    secret = (os.getenv("META_APP_SECRET") or os.getenv("FB_APP_SECRET") or "").strip()
+    if not secret:
+        return True
+    if not signature_header or not signature_header.startswith("sha256="):
+        return False
+    expected = "sha256=" + hmac.new(secret.encode("utf-8"), raw_body, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, signature_header.strip())
+
+
+def _verify_zalo_mac(raw_body: bytes, mac_header: str) -> bool:
+    secret = os.getenv("ZALO_OA_SECRET_KEY", "").strip()
+    if not secret:
+        return True
+    if not mac_header:
+        return False
+    try:
+        payload = json.loads(raw_body.decode("utf-8", errors="ignore"))
+        app_id = str(payload.get("app_id", ""))
+        ts = str(payload.get("timestamp", ""))
+        raw_str = f"{app_id}{raw_body.decode('utf-8')}{ts}{secret}"
+        calc_sha = hashlib.sha256(raw_str.encode("utf-8")).hexdigest()
+        if hmac.compare_digest(calc_sha, mac_header.replace("mac=", "").strip()):
+            return True
+    except Exception:
+        pass
+    calc_hmac = hmac.new(secret.encode("utf-8"), raw_body, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(calc_hmac, mac_header.replace("mac=", "").strip())
+
+
+def _get_allowed_origins() -> list[str]:
+    env_origins = os.getenv("ALLOWED_ORIGINS", "").strip()
+    if env_origins:
+        return [o.strip().rstrip("/") for o in env_origins.split(",") if o.strip() and o.strip() != "*"]
+    return [
+        "https://www.babysittervietnam.com",
+        "https://babysittervietnam.com",
+        "https://www.easytripvisa.com",
+        "https://easytripvisa.com",
+        "https://easytrip-p-l-dashboard.onrender.com",
+        "http://localhost:8000",
+        "http://127.0.0.1:8000",
+    ]
+
+
+class PublicVisaLeadRequest(BaseModel):
+    full_name: str = Field(..., min_length=2, max_length=120)
+    contact: str = Field(..., min_length=4, max_length=120)
+    channel: str = Field(default="whatsapp", max_length=32)
+    service_type: str = Field(..., min_length=2, max_length=80)
+    route_or_speed: str = Field(default="", max_length=160)
+    nationality: str = Field(default="", max_length=80)
+    adults: int = Field(default=1, ge=1, le=30)
+    children_under_9: int = Field(default=0, ge=0, le=20)
+    travel_date: str = Field(default="", max_length=40)
+    estimated_price_vnd: Optional[int] = Field(default=None, ge=0, le=500000000)
+    estimated_price_usd: Optional[float] = Field(default=None, ge=0, le=50000)
+    language: str = Field(default="en", max_length=10)
+    notes: str = Field(default="", max_length=4000)
+    consent_data_processing: bool = Field(...)
+    consent_service_contract: bool = Field(...)
+    consent_version: str = Field(default="v1.0-2026-12", max_length=40)
+    consent_timestamp_client: str = Field(default="", max_length=64)
+
+
+class AdminContractGenerateRequest(BaseModel):
+    order_id: str = Field(default="", max_length=60)
+    consent_id: str = Field(default="", max_length=60)
+    contract_no: str = Field(default="", max_length=40)
+    customer_name: str = Field(..., min_length=2, max_length=160)
+    passport_no: str = Field(..., min_length=3, max_length=40)
+    date_of_issue: str = Field(default="", max_length=40)
+    nationality: str = Field(..., min_length=2, max_length=100)
+    email: str = Field(default="", max_length=160)
+    total_amount: int = Field(..., ge=0, le=500000000)
+    state_fee: int = Field(default=662500, ge=0, le=100000000)
+    transport_fee: int = Field(default=0, ge=0, le=100000000)
+    service_fee: Optional[int] = Field(default=None, ge=0, le=500000000)
+
 
 _session_locks: dict[str, asyncio.Lock] = {}
 
@@ -96,9 +216,13 @@ async def webhook_guardian():
                     current_url = info.get("result", {}).get("url", "")
                     if current_url != webhook_url:
                         print(f"🛡️ Webhook mismatch! Current: '{current_url}', Expected: '{webhook_url}'. Restoring...")
+                        wh_data = {"url": webhook_url}
+                        tg_secret = os.getenv("TELEGRAM_WEBHOOK_SECRET", "").strip()
+                        if tg_secret:
+                            wh_data["secret_token"] = tg_secret
                         set_res = await client.post(
                             f"https://api.telegram.org/bot{token}/setWebhook",
-                            data={"url": webhook_url}
+                            data=wh_data
                         )
                         print(f"🛡️ Webhook restored: {set_res.json()}")
         except Exception as e:
@@ -128,9 +252,15 @@ async def lifespan(app: FastAPI):
             print(f"Setting Telegram Webhook to: {webhook_url}")
             async with httpx.AsyncClient() as client:
                 try:
+                    wh_data = {"url": webhook_url}
+                    tg_secret = os.getenv("TELEGRAM_WEBHOOK_SECRET", "").strip()
+                    if tg_secret:
+                        wh_data["secret_token"] = tg_secret
+                    else:
+                        print("⚠️ [SECURITY] TELEGRAM_WEBHOOK_SECRET is not set; Telegram webhook signature check disabled.")
                     res = await client.post(
                         f"https://api.telegram.org/bot{token}/setWebhook",
-                        data={"url": webhook_url}
+                        data=wh_data
                     )
                     print(f"Set webhook result: {res.json()}")
                 except Exception as e:
@@ -206,17 +336,37 @@ if not os.path.exists("copilot"):
 app.mount("/copilot", StaticFiles(directory="copilot"), name="copilot")
 
 
+if not os.getenv("ADMIN_ACCESS_PASSWORD", "").strip():
+    print("🚨 [SECURITY] ADMIN_ACCESS_PASSWORD env var is not set; admin routes will fail closed (503).")
+if not os.getenv("INTERNAL_SYNC_KEY", "").strip():
+    print("🚨 [SECURITY] INTERNAL_SYNC_KEY env var is not set; internal CRM analytics route will fail closed (503).")
+if not (os.getenv("META_APP_SECRET") or os.getenv("FB_APP_SECRET") or "").strip():
+    print("⚠️ [SECURITY] META_APP_SECRET/FB_APP_SECRET not set; Meta webhook HMAC verification disabled.")
+if not os.getenv("ZALO_OA_SECRET_KEY", "").strip():
+    print("⚠️ [SECURITY] ZALO_OA_SECRET_KEY not set; Zalo webhook MAC verification disabled.")
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=_get_allowed_origins(),
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "X-Internal-Key", "X-Telegram-Bot-Api-Secret-Token"],
 )
 
 
+def verify_admin_access(authorization: str = Header(None)):
+    expected_password = os.getenv("ADMIN_ACCESS_PASSWORD", "").strip()
+    if not expected_password:
+        raise HTTPException(status_code=503, detail="Admin authentication is not configured.")
+    if not authorization:
+        raise HTTPException(status_code=401, detail="Mã truy cập bị thiếu.")
+    token = authorization.split(" ")[-1].strip() if " " in authorization else authorization.strip()
+    if not hmac.compare_digest(token, expected_password):
+        raise HTTPException(status_code=403, detail="Mã truy cập không hợp lệ.")
+
+
 # === TRANG QUẢN TRỊ LOGS ===
-@app.get("/admin/logs", response_class=HTMLResponse)
+@app.get("/admin/logs", response_class=HTMLResponse, dependencies=[Depends(verify_admin_access)])
 async def view_logs():
     logs = get_recent_logs(200)
     html = """<html><head><title>Admin Logs</title>
@@ -234,11 +384,17 @@ async def view_logs():
     <h1>📋 Lịch sử hội thoại Omnichannel</h1>
     """
     for log in logs:
-        role = log.get("role", "User")
+        raw_role = str(log.get("role", "User") or "User")
+        css_role = "Bot" if raw_role.lower() in ("bot", "assistant") else "User"
+        safe_role = html_lib.escape(raw_role)
+        safe_ts = html_lib.escape(str(log.get("timestamp", "")))
+        safe_plat = html_lib.escape(str(log.get("platform", "")))
+        safe_uid = html_lib.escape(str(log.get("user_id", "")))
+        safe_content = html_lib.escape(str(log.get("content", "")))
         html += f"""
-        <div class="item {role}">
-            <div class="meta">{log.get('timestamp')} | <span class="platform">{log.get('platform')}</span> | ID: {log.get('user_id')}</div>
-            <div class="content"><b>{role}:</b> {log.get('content')}</div>
+        <div class="item {css_role}">
+            <div class="meta">{safe_ts} | <span class="platform">{safe_plat}</span> | ID: {safe_uid}</div>
+            <div class="content"><b>{safe_role}:</b> {safe_content}</div>
         </div>
         """
     return html + "</div></body></html>"
@@ -1003,23 +1159,171 @@ async def process_omnichannel_logic(user_id, platform, user_text, session_id, ag
 # === ENDPOINTS ===
 # === ENDPOINTS ===
 
-def verify_admin_access(authorization: str = Header(None)):
-    expected_password = os.getenv("ADMIN_ACCESS_PASSWORD", "03012026")
-    if not authorization:
-        raise HTTPException(status_code=401, detail="Mã truy cập bị thiếu.")
-    token = authorization.split(" ")[-1] if " " in authorization else authorization
-    if token != expected_password:
-        raise HTTPException(status_code=403, detail="Mã truy cập không hợp lệ.")
-
-
 @app.post("/api/verify_code")
 async def verify_code(request: Request):
+    ip_key = f"verify_code:{_client_ip(request)}"
+    if _is_rate_limited(ip_key):
+        raise HTTPException(status_code=429, detail="Quá nhiều lần thử sai. Vui lòng thử lại sau 5 phút.")
+    expected = os.getenv("ADMIN_ACCESS_PASSWORD", "").strip()
+    if not expected:
+        raise HTTPException(status_code=503, detail="Admin authentication is not configured.")
     body = await request.json()
-    code = body.get("code", "")
-    expected = os.getenv("ADMIN_ACCESS_PASSWORD", "03012026")
-    if code == expected:
+    code = str(body.get("code", "") or "").strip()
+    if hmac.compare_digest(code, expected):
+        _clear_rate_hits(ip_key)
         return {"success": True}
+    _record_rate_hit(ip_key)
     return {"success": False, "message": "Mã truy cập không chính xác!"}
+
+
+@app.post("/api/public/visa-lead")
+async def public_visa_lead(payload: PublicVisaLeadRequest, request: Request):
+    """Nhận lead đặt dịch vụ từ babysittervietnam.com/visa/, lưu Consent Audit Trail & ghi vào Lark Base."""
+    client_ip = _client_ip(request)
+    ip_key = f"visa_lead:{client_ip}"
+    if _is_rate_limited(ip_key, max_hits=_PUBLIC_LEAD_MAX, window_sec=_PUBLIC_LEAD_WINDOW_SEC):
+        raise HTTPException(status_code=429, detail="Too many requests. Please try again shortly.")
+    _record_rate_hit(ip_key)
+
+    if not (payload.consent_data_processing and payload.consent_service_contract):
+        raise HTTPException(
+            status_code=400,
+            detail="Both personal data processing consent and electronic service contract acceptance are required.",
+        )
+
+    route_label = payload.service_type
+    if payload.route_or_speed:
+        route_label = f"{payload.service_type} — {payload.route_or_speed}"
+
+    audit = customer_memory.record_consent_audit(
+        order_id="",
+        full_name=payload.full_name.strip(),
+        contact=payload.contact.strip(),
+        service_type=payload.service_type.strip(),
+        route_or_speed=payload.route_or_speed.strip(),
+        nationality=payload.nationality.strip(),
+        travel_date=payload.travel_date.strip(),
+        estimated_price_vnd=payload.estimated_price_vnd,
+        language=payload.language.strip().lower(),
+        consent_data_processing=payload.consent_data_processing,
+        consent_service_contract=payload.consent_service_contract,
+        consent_version=payload.consent_version.strip() or "v1.0-2026-12",
+        ip_address=client_ip,
+        user_agent=request.headers.get("user-agent", ""),
+    )
+
+    notes_parts = [
+        f"Channel: {payload.channel}",
+        f"Adults: {payload.adults}",
+        f"Kids<9: {payload.children_under_9}",
+        f"Lang: {payload.language}",
+        f"Consent: {audit['consent_id']}",
+        f"Ver: {audit['consent_version']}",
+        f"At: {audit['accepted_at_vn']}",
+        f"IP: {client_ip}",
+        f"SHA256: {audit['sha256_digest'][:16]}",
+    ]
+    if payload.estimated_price_usd is not None:
+        notes_parts.append(f"Est USD: ${payload.estimated_price_usd:.0f}")
+    if payload.notes:
+        notes_parts.append(payload.notes)
+
+    order_obj = SimpleNamespace(
+        ho_ten=payload.full_name.strip(),
+        nam_sinh="",
+        quoc_tich=payload.nationality.strip(),
+        loai_visa=route_label,
+        ngay_khoi_hanh=payload.travel_date.strip(),
+        diem_don="",
+        ghe_chon="",
+        so_dien_thoai=payload.contact.strip(),
+        ngon_ngu=payload.language.strip().lower(),
+        gia_vnd=payload.estimated_price_vnd,
+        ghi_chu=" | ".join(notes_parts),
+    )
+
+    result = await create_order(order_obj, channel=f"Web /visa/ ({payload.language})", agent="Direct")
+    order_id = result.get("order_id") or ""
+    if order_id:
+        customer_memory.update_consent_order_id(audit["consent_id"], order_id)
+
+    if result.get("ok"):
+        return {
+            "ok": True,
+            "order_id": order_id,
+            "price_vnd": result.get("price"),
+            "consent_id": audit["consent_id"],
+            "consent_version": audit["consent_version"],
+            "accepted_at_vn": audit["accepted_at_vn"],
+            "consent_sha256": audit["sha256_digest"],
+        }
+    return {
+        "ok": False,
+        "order_id": order_id,
+        "consent_id": audit["consent_id"],
+        "consent_version": audit["consent_version"],
+        "accepted_at_vn": audit["accepted_at_vn"],
+        "consent_sha256": audit["sha256_digest"],
+        "error": result.get("error") or "Could not save order to Lark Base right now.",
+    }
+
+
+@app.post("/admin/contracts/generate", dependencies=[Depends(verify_admin_access)])
+async def admin_generate_contract(payload: AdminContractGenerateRequest):
+    """Xuất Hợp đồng dịch vụ PDF 7 trang song ngữ kèm Chứng nhận Xác nhận Điện tử (nếu có Consent Audit)."""
+    from pathlib import Path
+    from datetime import timezone
+    import sys as _sys
+
+    scripts_dir = str(Path(__file__).resolve().parent / "scripts" / "contracts")
+    if scripts_dir not in _sys.path:
+        _sys.path.insert(0, scripts_dir)
+    from generate_contracts import build_contract_pdf
+
+    consent_audit = customer_memory.get_consent_audit(
+        order_id=payload.order_id.strip(),
+        consent_id=payload.consent_id.strip(),
+    )
+
+    vn_now = datetime.now(timezone(timedelta(hours=7)))
+    raw_no = payload.contract_no.strip() or payload.order_id.strip() or vn_now.strftime("%y%m%d%H%M")
+    safe_no = re.sub(r"[^A-Za-z0-9_-]+", "", raw_no)[:32] or vn_now.strftime("%y%m%d%H%M")
+    safe_name = re.sub(r"[^A-Za-z0-9_-]+", "_", payload.customer_name.strip().upper()).strip("_")[:48] or "CUSTOMER"
+
+    out_dir = Path(__file__).resolve().parent / "output_contracts"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    filename = f"HopDong_{safe_no}_{safe_name}.pdf"
+    pdf_path = str(out_dir / filename)
+
+    combined_fee = max(0, int(payload.total_amount) - int(payload.state_fee))
+    pure_fee = int(payload.service_fee) if payload.service_fee is not None else max(0, combined_fee - int(payload.transport_fee))
+
+    contract_data = {
+        "contract_no": safe_no,
+        "date_vi": f"ngày {vn_now.day:02d} tháng {vn_now.month:02d} năm {vn_now.year}",
+        "date_en": vn_now.strftime("%B %d, %Y"),
+        "customer_name": payload.customer_name.strip().upper(),
+        "passport_no": payload.passport_no.strip().upper(),
+        "date_of_issue": payload.date_of_issue.strip(),
+        "nationality": payload.nationality.strip(),
+        "email": payload.email.strip() or "................................................",
+        "total_amount": int(payload.total_amount),
+        "state_fee": int(payload.state_fee),
+        "transport_fee": int(payload.transport_fee),
+        "service_fee": pure_fee,
+        "consent_audit": consent_audit,
+    }
+
+    await asyncio.to_thread(build_contract_pdf, pdf_path, contract_data)
+    return {
+        "ok": True,
+        "contract_no": safe_no,
+        "filename": filename,
+        "pdf_path": pdf_path,
+        "has_electronic_consent": bool(consent_audit),
+        "consent_id": consent_audit["consent_id"] if consent_audit else None,
+        "consent_sha256": consent_audit["sha256_digest"] if consent_audit else None,
+    }
 
 
 @app.post("/chat")  # Website Chatbox
@@ -1053,7 +1357,9 @@ async def web_chat(request: Request):
 
 
 @app.get("/chat/{user_id}/history")
-async def get_web_chat_history(user_id: str):
+async def get_web_chat_history(user_id: str, authorization: str = Header(None)):
+    if not _WEB_WIDGET_ID_RE.match(user_id):
+        verify_admin_access(authorization)
     session_id = f"web_{user_id}"
     history = memory_store.get(session_id, [])
     is_complete = memory_store.get(f"{session_id}_completed", False)
@@ -1178,7 +1484,12 @@ async def zalo_oauth_callback(request: Request):
 @app.post("/zalo/webhook")
 async def zalo_webhook(request: Request, background_tasks: BackgroundTasks):
     try:
-        data = await request.json()
+        raw_body = await request.body()
+        mac_header = request.headers.get("X-ZEvent-Signature") or request.headers.get("mac") or ""
+        if not _verify_zalo_mac(raw_body, mac_header):
+            print("⛔ Rejected Zalo webhook: invalid MAC signature.")
+            return Response(status_code=403)
+        data = json.loads(raw_body.decode("utf-8"))
         event_name = data.get("event_name", "")
         if event_name.startswith("user_send_"):
             u_id = data.get("sender", {}).get("id")
@@ -1328,7 +1639,7 @@ async def handle_ig_flow(u_id, text):
 
 
 # === ADMIN PAYMENT CONFIRMATION (Telegram callback) ===
-@app.post("/admin/order/{record_id}/paid")
+@app.post("/admin/order/{record_id}/paid", dependencies=[Depends(verify_admin_access)])
 async def admin_confirm_paid(record_id: str, request: Request):
     """HTTP fallback nếu cần confirm qua API thay vì Telegram button"""
     body = await request.json()
@@ -1337,7 +1648,7 @@ async def admin_confirm_paid(record_id: str, request: Request):
     return {"success": ok}
 
 
-@app.get("/admin/orders")
+@app.get("/admin/orders", dependencies=[Depends(verify_admin_access)])
 async def list_orders(status: str | None = None):
     """Xem toàn bộ đơn hàng, có thể lọc: ?status=PENDING"""
     orders = await get_all_orders(status_filter=status)
@@ -1346,7 +1657,10 @@ async def list_orders(status: str | None = None):
 
 @app.get("/facebook/webhook")
 async def verify_facebook_webhook(request: Request):
-    if request.query_params.get("hub.mode") == "subscribe" and request.query_params.get("hub.verify_token") == os.getenv("FB_VERIFY_TOKEN", "EasytripMessengerWebhook2026"):
+    expected_token = os.getenv("FB_VERIFY_TOKEN", "").strip()
+    if expected_token and request.query_params.get("hub.mode") == "subscribe" and hmac.compare_digest(
+        request.query_params.get("hub.verify_token", ""), expected_token
+    ):
         return Response(content=request.query_params.get("hub.challenge"), status_code=200)
     return Response(status_code=403)
 
@@ -1354,7 +1668,12 @@ async def verify_facebook_webhook(request: Request):
 @app.post("/facebook/webhook")
 async def facebook_webhook(request: Request, background_tasks: BackgroundTasks):
     try:
-        data = await request.json()
+        raw_body = await request.body()
+        sig = request.headers.get("X-Hub-Signature-256", "")
+        if not _verify_meta_hmac(raw_body, sig):
+            print("⛔ Rejected Meta webhook: invalid X-Hub-Signature-256.")
+            return Response(status_code=403)
+        data = json.loads(raw_body.decode("utf-8"))
         obj = data.get("object")
         if obj in ("page", "instagram"):
             for entry in data.get("entry", []):
@@ -1396,10 +1715,10 @@ async def facebook_webhook(request: Request, background_tasks: BackgroundTasks):
 
 @app.get("/instagram/webhook")
 async def verify_instagram_webhook(request: Request):
-    if request.query_params.get("hub.mode") == "subscribe" and request.query_params.get("hub.verify_token") in [
-        os.getenv("FB_VERIFY_TOKEN"),
-        "EasytripMessengerWebhook2026"
-    ]:
+    expected_token = os.getenv("FB_VERIFY_TOKEN", "").strip()
+    if expected_token and request.query_params.get("hub.mode") == "subscribe" and hmac.compare_digest(
+        request.query_params.get("hub.verify_token", ""), expected_token
+    ):
         return Response(content=request.query_params.get("hub.challenge"), status_code=200)
     return Response(status_code=403)
 
@@ -1472,16 +1791,14 @@ async def verify_whatsapp_webhook(request: Request):
     token = request.query_params.get("hub.verify_token")
     challenge = request.query_params.get("hub.challenge")
     expected_tokens = {
-        os.getenv("WHATSAPP_VERIFY_TOKEN"),
-        os.getenv("FB_VERIFY_TOKEN"),
-        "EasytripWhatsAppWebhook2026",
-        "EasytripMessengerWebhook2026"
+        (os.getenv("WHATSAPP_VERIFY_TOKEN") or "").strip(),
+        (os.getenv("FB_VERIFY_TOKEN") or "").strip(),
     }
-    expected_tokens = {t for t in expected_tokens if t}
-    if mode == "subscribe" and token in expected_tokens:
-        print(f"✅ WhatsApp Webhook verified successfully with token: {token}")
+    expected_tokens.discard("")
+    if mode == "subscribe" and token and any(hmac.compare_digest(token, t) for t in expected_tokens):
+        print("✅ WhatsApp Webhook verified successfully.")
         return Response(content=challenge, status_code=200)
-    print(f"⚠️ WhatsApp Webhook verification failed. Token received: {token}, expected one of: {expected_tokens}")
+    print("⚠️ WhatsApp Webhook verification failed.")
     return Response(status_code=403)
 
 
@@ -1489,7 +1806,12 @@ async def verify_whatsapp_webhook(request: Request):
 async def whatsapp_webhook(request: Request, background_tasks: BackgroundTasks):
     """Tiếp nhận tin nhắn mới từ khách hàng qua WhatsApp Cloud API"""
     try:
-        data = await request.json()
+        raw_body = await request.body()
+        sig = request.headers.get("X-Hub-Signature-256", "")
+        if not _verify_meta_hmac(raw_body, sig):
+            print("⛔ Rejected WhatsApp webhook: invalid X-Hub-Signature-256.")
+            return Response(status_code=403)
+        data = json.loads(raw_body.decode("utf-8"))
         if data.get("object") == "whatsapp_business_account":
             for entry in data.get("entry", []):
                 for change in entry.get("changes", []):
@@ -2187,7 +2509,7 @@ async def api_staff_chat(request: Request):
         return {"success": False, "message": str(e)}
 
 
-@app.post("/admin/trigger-visa-reminders")
+@app.post("/admin/trigger-visa-reminders", dependencies=[Depends(verify_admin_access)])
 async def trigger_visa_reminders_api():
     """API kích hoạt quét và gửi nhắc nhở hết hạn visa trước 10 ngày"""
     try:
@@ -2198,7 +2520,7 @@ async def trigger_visa_reminders_api():
         return {"success": False, "message": str(e)}
 
 
-@app.get("/admin/visa-reminders-preview")
+@app.get("/admin/visa-reminders-preview", dependencies=[Depends(verify_admin_access)])
 async def preview_visa_reminders_api():
     """API xem trước danh sách khách hàng sắp hết hạn visa trong 10 ngày tới"""
     from customer_memory import get_customers_needing_visa_reminder
@@ -2226,9 +2548,13 @@ async def internal_crm_analytics(request: Request):
     API nội bộ cho pnl-dashboard (Render) đọc dữ liệu SLA (< 5 phút) & Tín hiệu chat 2 chiều
     trực tiếp từ easytrip_chat.db trên máy chủ chatbot-easytrip.
     """
-    expected_key = os.getenv("INTERNAL_SYNC_KEY", "easytrip-crm-sync-2026").strip()
-    provided_key = (request.query_params.get("key") or request.headers.get("X-Internal-Key") or "").strip()
-    if expected_key and provided_key != expected_key:
+    expected_key = os.getenv("INTERNAL_SYNC_KEY", "").strip()
+    if not expected_key:
+        raise HTTPException(status_code=503, detail="Internal sync key is not configured.")
+    provided_key = (request.headers.get("X-Internal-Key") or "").strip()
+    if not provided_key and os.getenv("ALLOW_LEGACY_QUERY_KEY", "").lower() in ("1", "true", "yes"):
+        provided_key = (request.query_params.get("key") or "").strip()
+    if not provided_key or not hmac.compare_digest(provided_key, expected_key):
         raise HTTPException(status_code=403, detail="Invalid internal sync key")
 
     import sqlite3

@@ -143,6 +143,7 @@ Core objective: Collect exactly 5 pieces of information to match the bus route &
    - Xe buýt Đà Nẵng - Lao Bảo: Khách Mới: 950,000 VND
    - Visarun Đà Nẵng - Lao Bảo (Nộp hồ sơ trước 3 ngày): Khách Mới: 3,550,000 VND | Đại lý: 2,800,000 VND
    - Visarun Đà Nẵng - Lao Bảo (Khẩn): Khách Mới: 3,800,000 VND | Đại lý: 3,050,000 VND
+   - Lệ phí tiền mặt tại cửa khẩu Dansavan (Lào) cho chuyến Visa Run Lao Bảo: 225,000 VND (khách đóng trực tiếp tại cửa khẩu).
 
 👉 3.5. DỊCH VỤ FAST TRACK SÂN BAY & HỖ TRỢ CỬA KHẨU (ĐỒNG BỘ 4 WEBSITE + GIÁ NỘI BỘ):
    - Giá niêm yết công khai trên Website (Đón Arrival & Tiễn Departure, chưa gồm phí dán tem visa):

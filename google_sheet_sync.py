@@ -1,13 +1,21 @@
 """
 google_sheet_sync.py
 Tự động đồng bộ đơn hàng (sau khi PAID) vào 4 Google Sheet của đối tác.
-Yêu cầu: file `gcp_service_account.json` trong thư mục backend.
+Hardened:
+- Chạy blocking gspread qua asyncio.to_thread (không chặn event loop).
+- Dùng value_input_option="RAW" + sanitize chống formula injection.
+- Kiểm tra idempotency theo Order ID trước khi append.
+- Cho phép override 4 Sheet ID qua biến môi trường.
 """
-import os
+import asyncio
 import json
+import os
+from datetime import datetime, timedelta, timezone
+
 import gspread
 from google.oauth2.service_account import Credentials
-from datetime import datetime, timedelta
+
+VN_TZ = timezone(timedelta(hours=7))
 
 SCOPES = [
     "https://www.googleapis.com/auth/spreadsheets",
@@ -16,16 +24,28 @@ SCOPES = [
 
 SERVICE_ACCOUNT_FILE = os.path.join(os.path.dirname(__file__), "gcp_service_account.json")
 
-# Google Sheet IDs
-SERGEI_SHEET_ID = "1qRAqNkMqS9VQRrys8jc-4MhUHebumblmIYArdwSbRNo"
-BOLOT_SHEET_ID = "1mDweOPSDeoO93cL8WxAv6nUtS9kw6MXFWK42j5gPyvs"
-LUAN_SHEET_ID = "1vOnA7Zqn3T4XughsDUP0dJsBjUoWCFrt6ibVGLzGWjU"
-TUNG_SHEET_ID = "1-Extaar3qtMhAKIwVScBYtteqfHHtfJEskKEFo9x9wM"
+# Google Sheet IDs (có thể override qua biến môi trường)
+SERGEI_SHEET_ID = os.getenv("SERGEI_SHEET_ID", "1qRAqNkMqS9VQRrys8jc-4MhUHebumblmIYArdwSbRNo")
+BOLOT_SHEET_ID = os.getenv("BOLOT_SHEET_ID", "1mDweOPSDeoO93cL8WxAv6nUtS9kw6MXFWK42j5gPyvs")
+LUAN_SHEET_ID = os.getenv("LUAN_SHEET_ID", "1vOnA7Zqn3T4XughsDUP0dJsBjUoWCFrt6ibVGLzGWjU")
+TUNG_SHEET_ID = os.getenv("TUNG_SHEET_ID", "1-Extaar3qtMhAKIwVScBYtteqfHHtfJEskKEFo9x9wM")
+
+_FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
+
+
+def _sanitize_cell(value):
+    """Chống Google Sheets formula injection khi ghi dữ liệu từ khách hàng."""
+    if isinstance(value, str) and value.startswith(_FORMULA_PREFIXES):
+        return "'" + value
+    return value
+
+
+def _sanitize_row(row: list) -> list:
+    return [_sanitize_cell(v) for v in row]
 
 
 def _get_client():
-    """Khởi tạo Google Sheets client từ Service Account hoặc Biến môi trường."""
-    # 1. Ưu tiên đọc từ biến môi trường (Cho Render production)
+    """Khởi tạo Google Sheets client từ biến môi trường hoặc file local."""
     json_str = os.getenv("GCP_SERVICE_ACCOUNT_JSON")
     if json_str:
         try:
@@ -35,7 +55,6 @@ def _get_client():
         except Exception as e:
             print("Lỗi đọc GCP_SERVICE_ACCOUNT_JSON từ env:", e)
 
-    # 2. Đọc từ file local (Cho phát triển local)
     if os.path.exists(SERVICE_ACCOUNT_FILE):
         try:
             creds = Credentials.from_service_account_file(SERVICE_ACCOUNT_FILE, scopes=SCOPES)
@@ -47,15 +66,33 @@ def _get_client():
     return None
 
 
-def _append_row_safe(sheet_id: str, tab_name: str, row: list, client):
-    """Ghi 1 dòng vào Google Sheet, tạo tab nếu chưa có."""
+def _row_has_order_id(ws, order_id: str) -> bool:
+    if not order_id:
+        return False
+    try:
+        existing_values = ws.get_all_values()
+        marker = f"[OID:{order_id}]"
+        for row in existing_values:
+            for cell in row:
+                if cell == order_id or marker in cell:
+                    return True
+    except Exception as e:
+        print(f"⚠️  Không kiểm tra được idempotency trên tab {ws.title}: {e}")
+    return False
+
+
+def _append_row_safe(sheet_id: str, tab_name: str, row: list, client, order_id: str = "") -> bool:
+    """Ghi 1 dòng an toàn (RAW + sanitized + idempotent theo order_id)."""
     try:
         wb = client.open_by_key(sheet_id)
         try:
             ws = wb.worksheet(tab_name)
         except gspread.exceptions.WorksheetNotFound:
             ws = wb.add_worksheet(title=tab_name, rows=1000, cols=20)
-        ws.append_row(row, value_input_option="USER_ENTERED")
+        if order_id and _row_has_order_id(ws, order_id):
+            print(f"ℹ️  Bỏ qua ghi trùng Order ID {order_id} trong tab {tab_name}")
+            return True
+        ws.append_row(_sanitize_row(row), value_input_option="RAW")
         return True
     except Exception as e:
         print(f"Lỗi ghi Google Sheet ({sheet_id} / {tab_name}):", e)
@@ -63,100 +100,109 @@ def _append_row_safe(sheet_id: str, tab_name: str, row: list, client):
 
 
 def _format_weekly_tab() -> str:
-    """Trả về tên tab theo tuần hiện tại: 'dd/mm-dd/mm' (Thứ 2 - Chủ nhật)"""
-    now = datetime.now()
-    # monday = now - weekday (0=Mon, 6=Sun)
+    """Trả về tên tab theo tuần hiện tại (giờ VN): 'dd/mm-dd/mm' (Thứ 2 - Chủ nhật)."""
+    now = datetime.now(VN_TZ)
     monday = now - timedelta(days=now.weekday())
     sunday = monday + timedelta(days=6)
     return f"{monday.strftime('%d/%m')}-{sunday.strftime('%d/%m')}"
 
 
-# ------------------------------------------------------------------
-# Sergei & Bolot Sheet — Bus/Tour Rules
-# A: Input Date | B: Travel Date | C: Name/YOB | F: Pickup | G: Seat | H: Border | ...
-# ------------------------------------------------------------------
+def _sync_sergei_bolot_sync(order: dict, sheet_id: str, partner_name: str) -> bool:
+    client = _get_client()
+    if not client:
+        return False
+    tab = _format_weekly_tab()
+    order_id = str(order.get("Order ID", "") or "").strip()
+    note = str(order.get("Payment Note", "") or "")
+    if order_id and f"[OID:{order_id}]" not in note:
+        note = f"{note} [OID:{order_id}]".strip()
+
+    row = [
+        datetime.now(VN_TZ).strftime("%d/%m/%Y"),  # A
+        order.get("Departure Date", ""),            # B
+        order.get("Full Name", ""),                 # C
+        "YES" if order.get("Status") == "PAID" else "NO",  # D
+        "YES",                                      # E
+        order.get("Pickup Point", ""),              # F
+        order.get("Seat", ""),                      # G
+        "Lào (Bo Y)" if "lao" in (order.get("Route") or "").lower() else "Campuchia",  # H
+        "NO",                                       # I
+        "YES" if "visa" in (order.get("Route") or "").lower() else "NO",  # J
+        "", "", "", "",                             # K, L, M, N
+        note,                                       # O
+    ]
+    ok = _append_row_safe(sheet_id, tab, row, client, order_id=order_id)
+    if ok:
+        print(f"✅ Synced order {order_id} → {partner_name} Sheet ({tab})")
+    return ok
+
+
+def _sync_luan_sync(order: dict) -> bool:
+    client = _get_client()
+    if not client:
+        return False
+    tab = _format_weekly_tab()
+    order_id = str(order.get("Order ID", "") or "").strip()
+    note = f"Auto-synced from Bot [OID:{order_id}]" if order_id else "Auto-synced from Bot"
+    row = [
+        datetime.now(VN_TZ).strftime("%d/%m/%Y"),  # A
+        order.get("Full Name", ""),                 # B
+        1,                                          # C
+        order.get("Nationality", ""),               # D
+        order.get("Source Channel", ""),            # E
+        order.get("Route", ""),                     # F
+        "",                                         # G
+        f"{int(order.get('Price (VND)', 0) or 0):,}",  # H
+        note,                                       # I
+        "FALSE",                                    # J
+    ]
+    ok = _append_row_safe(LUAN_SHEET_ID, tab, row, client, order_id=order_id)
+    if ok:
+        print(f"✅ Synced order {order_id} → Luân Sheet ({tab})")
+    return ok
+
+
+def _sync_tung_sync(order: dict) -> bool:
+    client = _get_client()
+    if not client:
+        return False
+    tab = _format_weekly_tab()
+    order_id = str(order.get("Order ID", "") or "").strip()
+    row = [
+        datetime.now(VN_TZ).strftime("%d/%m/%Y"),  # A
+        order.get("Full Name", ""),                 # B
+        1,                                          # C
+        order.get("Nationality", ""),               # D
+        f"[OID:{order_id}]" if order_id else "",    # E
+        "YES" if "track" in (order.get("Route") or "").lower() else "NO",  # F
+        "YES" if "visa" in (order.get("Route") or "").lower() else "NO",   # G
+        "", "", "", "", "",                         # H, I, J, K, L
+        f"{int(order.get('Price (VND)', 0) or 0):,}",  # M
+    ]
+    ok = _append_row_safe(TUNG_SHEET_ID, tab, row, client, order_id=order_id)
+    if ok:
+        print(f"✅ Synced order {order_id} → Tùng Sheet ({tab})")
+    return ok
+
+
 async def sync_to_sergei_bolot(order: dict, sheet_id: str, partner_name: str):
-    client = _get_client()
-    if not client: return
-    tab = _format_weekly_tab()
-    
-    # Chuẩn bị dòng dữ liệu (Row 3 là header, nên append vào cuối)
-    # A: NGÀY NHẬP | B: NGÀY ĐI | C: TÊN/NS | D: THANH TOÁN | E: VÉ | F: ĐIỂM ĐÓN | G: GHẾ | H: CỬA KHẨU | I: FT | J: EVISA
-    row = [
-        datetime.now().strftime("%d/%m/%Y"), # A
-        order.get("Departure Date", ""),     # B
-        order.get("Full Name", ""),          # C
-        "YES" if order.get("Status") == "PAID" else "NO", # D
-        "YES",                               # E (Mặc định có vé)
-        order.get("Pickup Point", ""),       # F
-        order.get("Seat", ""),               # G
-        "Lào (Bo Y)" if "lao" in (order.get("Route") or "").lower() else "Campuchia", # H
-        "NO",                                # I (Fast Track)
-        "YES" if "visa" in (order.get("Route") or "").lower() else "NO", # J
-        "", "", "", "",                      # K, L, M, N
-        order.get("Payment Note", "")        # O (Ghi chú)
-    ]
-    if _append_row_safe(sheet_id, tab, row, client):
-        print(f"✅ Synced order {order.get('Order ID')} → {partner_name} Sheet ({tab})")
+    return await asyncio.to_thread(_sync_sergei_bolot_sync, order, sheet_id, partner_name)
 
 
-# ------------------------------------------------------------------
-# Mr. Luân Sheet — E-visa Rules
-# A: Ngày | B: Tên/NS | C: SL | D: Quốc tịch | E: Nguồn | F: Loại | G: Gói | H: Chi phí
-# ------------------------------------------------------------------
 async def sync_to_luan(order: dict):
-    client = _get_client()
-    if not client: return
-    tab = _format_weekly_tab()
-    row = [
-        datetime.now().strftime("%d/%m/%Y"), # A
-        order.get("Full Name", ""),          # B
-        1,                                   # C
-        order.get("Nationality", ""),        # D
-        order.get("Source Channel", ""),     # E
-        order.get("Route", ""),              # F
-        "",                                  # G
-        f"{order.get('Price (VND)', 0):,}",  # H
-        "Auto-synced from Bot",              # I
-        "FALSE"                              # J (Checkbox DXC)
-    ]
-    if _append_row_safe(LUAN_SHEET_ID, tab, row, client):
-        print(f"✅ Synced order {order.get('Order ID')} → Luân Sheet ({tab})")
+    return await asyncio.to_thread(_sync_luan_sync, order)
 
 
-# ------------------------------------------------------------------
-# Mr. Tùng Sheet — Visa & FT Rules
-# A: Ngày | B: Tên/NS | C: SL | D: Quốc tịch | F: FT | G: E-visa | M: Chi phí
-# ------------------------------------------------------------------
 async def sync_to_tung(order: dict):
-    client = _get_client()
-    if not client: return
-    tab = _format_weekly_tab()
-    # Header: A: Ngày | B: Tên | C: SL | D: QT | E: (Hidden) | F: FT | G: E-visa ... M: Chi phí
-    row = [
-        datetime.now().strftime("%d/%m/%Y"), # A
-        order.get("Full Name", ""),          # B
-        1,                                   # C
-        order.get("Nationality", ""),        # D
-        "",                                  # E
-        "YES" if "track" in (order.get("Route") or "").lower() else "NO", # F
-        "YES" if "visa" in (order.get("Route") or "").lower() else "NO",  # G
-        "", "", "", "", "",                  # H, I, J, K, L
-        f"{order.get('Price (VND)', 0):,}",  # M
-    ]
-    if _append_row_safe(TUNG_SHEET_ID, tab, row, client):
-        print(f"✅ Synced order {order.get('Order ID')} → Tùng Sheet ({tab})")
+    return await asyncio.to_thread(_sync_tung_sync, order)
 
 
-# ------------------------------------------------------------------
-# DISPATCHER
-# ------------------------------------------------------------------
 async def sync_order_to_sheet(order: dict):
     agent = (order.get("Agent") or "Direct").lower()
     if "sergei" in agent:
         await sync_to_sergei_bolot(order, SERGEI_SHEET_ID, "Sergei")
     elif "bolot" in agent:
-        await sync_to_sergei_bolot(order, BOLOT_SHEET_ID, partner_name="Bolot")
+        await sync_to_sergei_bolot(order, BOLOT_SHEET_ID, "Bolot")
     elif "lu" in agent or "luan" in agent:
         await sync_to_luan(order)
     elif "t" in agent and "ng" in agent:
