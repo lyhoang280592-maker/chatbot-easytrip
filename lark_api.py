@@ -19,7 +19,8 @@ LARK_APP_SECRET = os.getenv("LARK_APP_SECRET")
 LARK_APP_TOKEN = os.getenv("LARK_APP_TOKEN")
 KNOWLEDGE_TABLE_ID = os.getenv("LARK_KNOWLEDGE_TABLE_ID", "tbl6cnBVolclQp9v")
 CUSTOMER_TABLE_ID = os.getenv("LARK_CUSTOMER_TABLE_ID", "").strip()
-ORDERS_TABLE_ID = os.getenv("LARK_ORDERS_TABLE_ID", "tblr83gYCyGnYybF")
+ORDERS_TABLE_ID = os.getenv("LARK_ORDERS_TABLE_ID", "tblSj1LvcRzyUn0d")
+EXTERNAL_LEDGER_TABLE_ID = "tblSj1LvcRzyUn0d"
 
 _MASTER_PRICING_PATH = Path(__file__).resolve().parent / "config" / "master_pricing.json"
 _PRICING_CACHE: Optional[dict] = None
@@ -356,7 +357,129 @@ def auto_price(nationality: str, route: str, lang: str = "") -> int:
     return _pick("visarun_nt_boy_bus_only", 1_400_000)
 
 
-async def create_order(data, channel: str = "Website", agent: str = "Direct") -> dict:
+def _parse_event_date_ms(dep_date: str) -> int:
+    """Chuyển ngày khởi hành sang epoch ms cho cột DateTime của Lark Bitable."""
+    s = (dep_date or "").strip()
+    for fmt in ("%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y"):
+        try:
+            dt = datetime.strptime(s, fmt).replace(tzinfo=VN_TZ)
+            return int(dt.timestamp() * 1000)
+        except ValueError:
+            pass
+    return int(_now_vn().timestamp() * 1000)
+
+
+def _map_external_ledger_fields(
+    order_id: str,
+    full_name: str,
+    data,
+    route: str,
+    dep_date: str,
+    price: int,
+    channel: str,
+) -> dict:
+    """Ánh xạ dữ liệu đơn hàng sang đúng schema cột của bảng Khách ngoài sổ (tblSj1LvcRzyUn0d)."""
+    r_low = (route or "").lower()
+    note_raw = getattr(data, "ghi_chu", "") or ""
+    c_low = f"{channel} {note_raw}".lower()
+    phone = getattr(data, "so_dien_thoai", "") or ""
+    nat_raw = (getattr(data, "quoc_tich", "") or "").strip().upper()
+
+    # Loại dịch vụ (type) — MultiSelect
+    svc_tags: list[str] = []
+    if "evisa_1h" in r_low or "1-hour" in r_low or "1 giờ" in r_low:
+        svc_tags.append("e-visa 1 hour")
+    elif "evisa_" in r_low or "4-hour" in r_low or "4 giờ" in r_low or "3h" in r_low:
+        svc_tags.append("E-visa 4 tiếng")
+    if "bo_y" in r_low or "bờ y" in r_low or "bo y" in r_low:
+        svc_tags.append("90D - Bo Y" if "90" in r_low else "Bus Laos")
+    elif "lao_bao" in r_low or "lao bảo" in r_low or "dansavan" in r_low:
+        svc_tags.append("Bus Laos")
+    elif "moc_bai" in r_low or "mộc bài" in r_low or "cambodia" in r_low:
+        svc_tags.append("90D - Cambodia" if "90" in r_low else "Bus Cambodia")
+    elif "overstay" in r_low or "quá hạn" in r_low:
+        svc_tags.append("Support Lao Bảo")
+
+    # Entry — MultiSelect
+    entry_tags: list[str] = []
+    if "multi" in r_low or "nhiều lần" in r_low:
+        entry_tags.append("Multi")
+    elif "single" in r_low or "1 lần" in r_low or "đơn" in r_low:
+        entry_tags.append("Single")
+
+    # Nguồn( Channel) — MultiSelect
+    src_tags: list[str] = []
+    if "whatsapp" in c_low:
+        src_tags.append("WhatsApp")
+    elif "telegram" in c_low:
+        src_tags.append("Telegram")
+    elif "zalo" in c_low:
+        src_tags.append("Zalo")
+    else:
+        src_tags.append("Global")
+
+    # Điểm đón — MultiSelect
+    pickup_tags: list[str] = []
+    if "mũi né" in r_low or "mui ne" in r_low:
+        pickup_tags.append("Mũi Né")
+    elif "đà nẵng" in r_low or "da nang" in r_low:
+        pickup_tags.append("Bến xe ĐN")
+    elif "hà nội" in r_low or "ha noi" in r_low:
+        pickup_tags.append("Hà Nội")
+    elif "nha trang" in r_low:
+        pickup_tags.append("77 Thái Nguyên")
+
+    # Quốc tịch — MultiSelect
+    nat_map = {
+        "RU": "Russia",
+        "KO": "Korean",
+        "KR": "Korean",
+        "TR": "Turkey",
+        "TH": "Thailand",
+        "KZ": "Kazakhstan",
+        "PL": "Poland",
+        "JP": "japan",
+        "AU": "Australia",
+        "UK": "UK",
+        "GB": "UK",
+    }
+
+    note_parts = [f"Order: {order_id}"]
+    if phone:
+        note_parts.append(f"SĐT: {phone}")
+    if route:
+        note_parts.append(f"DV: {route}")
+    if note_raw:
+        note_parts.append(note_raw)
+
+    fields: dict = {
+        "Event date": _parse_event_date_ms(dep_date),
+        "Transaction status": ["Đang đợi thanh toán"],
+        "Họ và tên": full_name,
+        "Nguồn( Channel)": src_tags,
+        "Ghi chú": " | ".join(note_parts),
+    }
+    if getattr(data, "nam_sinh", None):
+        fields["Năm sinh"] = str(data.nam_sinh)
+    if svc_tags:
+        fields["Loại dịch vụ (type)"] = svc_tags
+    if entry_tags:
+        fields["Entry"] = entry_tags
+    if pickup_tags:
+        fields["Điểm đón (Pick up place)"] = pickup_tags
+    if nat_raw in nat_map:
+        fields["Quốc tịch (National)"] = [nat_map[nat_raw]]
+    if price and price > 0:
+        fields["Sales revenue"] = price
+    return fields
+
+
+async def create_order(
+    data,
+    channel: str = "Website",
+    agent: str = "Direct",
+    table_id: Optional[str] = None,
+) -> dict:
     """Tạo đơn hàng mới trong bảng Orders, trả về {order_id, record_id, price, ok, error}"""
     token = await get_tenant_access_token()
     order_id = _generate_order_id()
@@ -372,7 +495,8 @@ async def create_order(data, channel: str = "Website", agent: str = "Direct") ->
     if not token:
         return {"order_id": order_id, "record_id": None, "price": price, "ok": False, "error": "Missing Lark access token", "data": data}
 
-    url = f"https://open.larksuite.com/open-apis/bitable/v1/apps/{LARK_APP_TOKEN}/tables/{ORDERS_TABLE_ID}/records"
+    target_table = (table_id or ORDERS_TABLE_ID or EXTERNAL_LEDGER_TABLE_ID).strip()
+    url = f"https://open.larksuite.com/open-apis/bitable/v1/apps/{LARK_APP_TOKEN}/tables/{target_table}/records"
     headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
 
     name_parts = []
@@ -382,24 +506,27 @@ async def create_order(data, channel: str = "Website", agent: str = "Direct") ->
         name_parts.append(str(data.nam_sinh))
     full_name = " / ".join(name_parts) if name_parts else ""
 
-    fields = {
-        "Order ID": order_id,
-        "Full Name": full_name,
-        "Nationality": getattr(data, "quoc_tich", "") or "",
-        "Route": route,
-        "Departure Date": dep_date,
-        "Pickup Point": getattr(data, "diem_don", "") or "",
-        "Seat": getattr(data, "ghe_chon", "") or "",
-        "Phone": getattr(data, "so_dien_thoai", "") or "",
-        "Price (VND)": price,
-        "Status": "PENDING",
-        "Source Channel": channel,
-        "Agent": agent or "Direct",
-        "Created At": _now_vn().strftime("%Y-%m-%d %H:%M"),
-    }
-    note = getattr(data, "ghi_chu", "") or ""
-    if note:
-        fields["Payment Note"] = note
+    if target_table == EXTERNAL_LEDGER_TABLE_ID:
+        fields = _map_external_ledger_fields(order_id, full_name, data, route, dep_date, price, channel)
+    else:
+        fields = {
+            "Order ID": order_id,
+            "Full Name": full_name,
+            "Nationality": getattr(data, "quoc_tich", "") or "",
+            "Route": route,
+            "Departure Date": dep_date,
+            "Pickup Point": getattr(data, "diem_don", "") or "",
+            "Seat": getattr(data, "ghe_chon", "") or "",
+            "Phone": getattr(data, "so_dien_thoai", "") or "",
+            "Price (VND)": price,
+            "Status": "PENDING",
+            "Source Channel": channel,
+            "Agent": agent or "Direct",
+            "Created At": _now_vn().strftime("%Y-%m-%d %H:%M"),
+        }
+        note = getattr(data, "ghi_chu", "") or ""
+        if note:
+            fields["Payment Note"] = note
 
     try:
         async with httpx.AsyncClient(timeout=15) as client:

@@ -1242,7 +1242,12 @@ async def public_visa_lead(payload: PublicVisaLeadRequest, request: Request):
         ghi_chu=" | ".join(notes_parts),
     )
 
-    result = await create_order(order_obj, channel=f"Web /visa/ ({payload.language})", agent="Direct")
+    result = await create_order(
+        order_obj,
+        channel=f"Web /visa/ ({payload.language})",
+        agent="Direct",
+        table_id="tblSj1LvcRzyUn0d",
+    )
     order_id = result.get("order_id") or ""
     if order_id:
         customer_memory.update_consent_order_id(audit["consent_id"], order_id)
