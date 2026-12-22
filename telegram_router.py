@@ -1761,7 +1761,8 @@ async def process_customer_text_message(update: Update, context: ContextTypes.DE
             f"🚌 <b>Tuyến:</b> {service_type} ({data.loai_visa or ''})\n"
             f"📅 <b>Ngày đi:</b> {ngay_di or ''}\n"
             f"💺 <b>Ghế & Đón:</b> Ghế {data.ghe_chon or ''} | Điểm đón: {data.diem_don or 'Oceanus'}\n"
-            f"💰 <b>Lúa thu:</b> {4000000 if service_type == 'Cambodia' else 2000000:,} VND\n\n"
+            f"💰 <b>Lúa thu:</b> {4000000 if service_type == 'Cambodia' else 2000000:,} VND\n"
+            f"📋 <b>Đã đưa thông tin cơ bản vào bảng KHÁCH NGOÀI SỔ</b>\n\n"
             f"👉 <i>Đã chốt xong xuôi, bạn vào việc tiếp nhé người anh em!</i>"
         )
         await send_to_admin_group(context, order_notif)

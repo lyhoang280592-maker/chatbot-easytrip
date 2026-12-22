@@ -1122,7 +1122,8 @@ async def process_omnichannel_logic(user_id, platform, user_text, session_id, ag
                     f"💺 <b>Ghế & Đón:</b> Ghế {data.ghe_chon or ''} | Điểm đón: {data.diem_don or 'Oceanus'}\n"
                     f"📞 <b>SĐT:</b> {data.so_dien_thoai or 'Chưa có SĐT'}\n"
                     f"💰 <b>Tổng lúa:</b> <b>{price:,} VND</b>\n"
-                    f"🏷️ <b>Đại lý / Nguồn:</b> {agent or 'Trực tiếp'}\n\n"
+                    f"🏷️ <b>Đại lý / Nguồn:</b> {agent or 'Trực tiếp'}\n"
+                    f"📋 <b>Đã đưa thông tin cơ bản vào bảng KHÁCH NGOÀI SỔ</b>\n\n"
                     f"👉 <i>Mau check tài khoản xem lúa về chưa rồi bấm xác nhận bên dưới nhé bạn iu!</i>"
                 )
                 admin_id = os.getenv("ADMIN_TELEGRAM_ID") or os.getenv("ID_TELEGRAM_QUAN_TRI")
@@ -1253,6 +1254,27 @@ async def public_visa_lead(payload: PublicVisaLeadRequest, request: Request):
         customer_memory.update_consent_order_id(audit["consent_id"], order_id)
 
     if result.get("ok"):
+        try:
+            admin_id = os.getenv("ADMIN_TELEGRAM_ID") or os.getenv("ID_TELEGRAM_QUAN_TRI")
+            if admin_id and tg_app and getattr(tg_app, "bot", None):
+                import html as _html
+                price_disp = result.get("price") or payload.estimated_price_vnd or 0
+                web_notif = (
+                    "🎉 <b>NỔ ĐƠN TỪ WEB /visa/!</b> 💸\n\n"
+                    f"📦 <b>Mã đơn:</b> <code>[{_html.escape(order_id)}]</code>\n"
+                    f"👤 <b>Khách:</b> {_html.escape(payload.full_name.strip())}\n"
+                    f"📞 <b>Liên hệ:</b> {_html.escape(payload.contact.strip())} ({_html.escape(payload.channel)})\n"
+                    f"🚌 <b>Dịch vụ:</b> {_html.escape(route_label)} — {_html.escape(payload.travel_date.strip() or 'Chưa chọn ngày')}\n"
+                    f"💰 <b>Tổng ước tính:</b> <b>{int(price_disp):,} VND</b>\n"
+                    f"📋 <b>Đã đưa thông tin cơ bản vào bảng KHÁCH NGOÀI SỔ</b>"
+                )
+                await tg_app.bot.send_message(
+                    chat_id=int(admin_id),
+                    text=web_notif,
+                    parse_mode="HTML",
+                )
+        except Exception as e_adm:
+            print("⚠️ Gửi thông báo nổ đơn Web /visa/ tới Admin lỗi:", e_adm)
         return {
             "ok": True,
             "order_id": order_id,
