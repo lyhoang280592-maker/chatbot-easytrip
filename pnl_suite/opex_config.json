@@ -1,0 +1,31 @@
+{
+  "_huong_dan": "Toàn bộ cấu hình được chỉnh trực tiếp trên Dashboard Web (http://127.0.0.1:8787) — không cần sửa tay Excel.",
+  "payroll_cutoff_day": 25,
+  "payment_day": 5,
+  "bonus_rate_net_profit": 0.02,
+  "main_book_monthly_opex": {
+    "thue_van_phong": 15000000,
+    "dien_nuoc": 5000000,
+    "nuoc_uong": 300000,
+    "hoa": 4000000,
+    "van_phong_pham": 1000000,
+    "chi_phi_khac": 0
+  },
+  "offbook_monthly_opex": {
+    "an_ca_nhan_vien": 9000000
+  },
+  "tax_inputs": {
+    "vat_input_credit": 0,
+    "cit_addback": 0
+  },
+  "payroll_staff": [
+    {"name": "GM / Điều hành Ca Sáng (Chốt 09:10)", "group": "Khối 1", "base": 0, "bonus": 0, "npt": 0},
+    {"name": "Điều hành Ca Chiều/Tối + Kế toán", "group": "Khối 1", "base": 0, "bonus": 0, "npt": 0},
+    {"name": "Trưởng nhóm Điều phối Babysitter + CSKH", "group": "Khối 2", "base": 0, "bonus": 0, "npt": 0},
+    {"name": "Bảo mẫu In-House #1 (Nanny Rose)", "group": "Khối 2", "base": 0, "bonus": 0, "npt": 0},
+    {"name": "Bảo mẫu In-House #2 (Nanny Kim)", "group": "Khối 2", "base": 0, "bonus": 0, "npt": 0},
+    {"name": "Bảo mẫu In-House #3 (Nanny Isabella)", "group": "Khối 2", "base": 0, "bonus": 0, "npt": 0},
+    {"name": "Bảo mẫu In-House #4 (Nanny Tamara)", "group": "Khối 2", "base": 0, "bonus": 0, "npt": 0},
+    {"name": "Bảo mẫu In-House #5 (Nanny Mina/Mila)", "group": "Khối 2", "base": 0, "bonus": 0, "npt": 0}
+  ]
+}

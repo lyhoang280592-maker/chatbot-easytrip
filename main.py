@@ -2077,6 +2077,13 @@ async def root_index_redirect():
     return RedirectResponse(url="/copilot/index.html")
 
 
+try:
+    from pnl_bridge import register_pnl_routes as _register_pnl_routes
+    _register_pnl_routes(app)
+except Exception as _e_pnl:
+    print(f"⚠️ Không thể gắn pnl_bridge: {_e_pnl}")
+
+
 @app.get("/api/system/bot-mode")
 async def get_system_bot_mode():
     """Lấy trạng thái hoạt động của Bot toàn hệ thống"""
@@ -2589,7 +2596,7 @@ async def internal_crm_analytics(request: Request):
     import statistics
     from collections import Counter, defaultdict
 
-    db_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "easytrip_chat.db")
+    db_path = customer_memory.DB_PATH
     if not os.path.exists(db_path):
         return {"ok": False, "available": False, "message": "easytrip_chat.db not found on chatbot server"}
 
