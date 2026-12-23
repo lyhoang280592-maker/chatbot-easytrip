@@ -1064,8 +1064,9 @@ async def process_omnichannel_logic(user_id, platform, user_text, session_id, ag
         if ai_response.is_complete or ai_response.current_phase == "COMPLETED":
             completed_key = f"{session_id}_completed"
             if not memory_store.get(completed_key):
-                memory_store[completed_key] = True
                 order_info = await create_order(data, channel=platform, agent=agent)
+                if order_info.get("ok") and order_info.get("record_id"):
+                    memory_store[completed_key] = True
                 record_id = order_info["record_id"]
                 order_id = order_info["order_id"]
                 price = order_info["price"]
@@ -1106,7 +1107,7 @@ async def process_omnichannel_logic(user_id, platform, user_text, session_id, ag
                         ),
                     ]
                 ])
-                import random
+                import html as _html, random
                 ORDER_GREETINGS = [
                     "🎉 <b>NỔ ĐƠN KÌA BẠN ƠI! TING TING!</b> 💸",
                     "🚀 <b>BÙM! LẠI NỔ ĐƠN MỚI RỒI BẠN ÊI!</b> 🔥",
@@ -1115,14 +1116,14 @@ async def process_omnichannel_logic(user_id, platform, user_text, session_id, ag
                 order_head = random.choice(ORDER_GREETINGS)
                 msg = (
                     f"{order_head}\n\n"
-                    f"📦 <b>Mã đơn:</b> <code>[{order_id}]</code>\n"
-                    f"👤 <b>Khách iu:</b> {data.ho_ten or 'Khách hàng'} / {data.nam_sinh or ''}\n"
-                    f"🌏 <b>Quốc tịch:</b> {data.quoc_tich or 'Chưa rõ'} | <b>Kênh:</b> {platform}\n"
-                    f"🚌 <b>Chuyến đi:</b> {data.loai_visa or ''} — {ngay_di or ''}\n"
-                    f"💺 <b>Ghế & Đón:</b> Ghế {data.ghe_chon or ''} | Điểm đón: {data.diem_don or 'Oceanus'}\n"
-                    f"📞 <b>SĐT:</b> {data.so_dien_thoai or 'Chưa có SĐT'}\n"
+                    f"📦 <b>Mã đơn:</b> <code>[{_html.escape(str(order_id))}]</code>\n"
+                    f"👤 <b>Khách iu:</b> {_html.escape(str(data.ho_ten or 'Khách hàng'))} / {_html.escape(str(data.nam_sinh or ''))}\n"
+                    f"🌏 <b>Quốc tịch:</b> {_html.escape(str(data.quoc_tich or 'Chưa rõ'))} | <b>Kênh:</b> {_html.escape(str(platform))}\n"
+                    f"🚌 <b>Chuyến đi:</b> {_html.escape(str(data.loai_visa or ''))} — {_html.escape(str(ngay_di or ''))}\n"
+                    f"💺 <b>Ghế & Đón:</b> Ghế {_html.escape(str(data.ghe_chon or ''))} | Điểm đón: {_html.escape(str(data.diem_don or 'Oceanus'))}\n"
+                    f"📞 <b>SĐT:</b> {_html.escape(str(data.so_dien_thoai or 'Chưa có SĐT'))}\n"
                     f"💰 <b>Tổng lúa:</b> <b>{price:,} VND</b>\n"
-                    f"🏷️ <b>Đại lý / Nguồn:</b> {agent or 'Trực tiếp'}\n"
+                    f"🏷️ <b>Đại lý / Nguồn:</b> {_html.escape(str(agent or 'Trực tiếp'))}\n"
                     f"📋 <b>Đã đưa thông tin cơ bản vào bảng KHÁCH NGOÀI SỔ</b>\n\n"
                     f"👉 <i>Mau check tài khoản xem lúa về chưa rồi bấm xác nhận bên dưới nhé bạn iu!</i>"
                 )
