@@ -46,9 +46,8 @@ INCOME_CATEGORIES = {
 BALANCE_CATEGORY = "Cập nhật số dư tài khoản"
 BALANCE_TABLE_NAME = "FIN_03_So_Du_Thuc_Te"
 WALLET_OPTIONS = [
-    "VCB Babysitter Vietnam (1056275448)",
+    "VCB Babysitter (1056275448)",
     "BIDV Cá nhân (8836142054)",
-    "VCB Công ty (1068582577)",
     "Quỹ Tiền mặt VP 21 Phan Vinh",
 ]
 
@@ -1320,11 +1319,15 @@ def render_staff_login_html(error_msg=""):
   input:focus {{ outline:none; border-color:#22c55e; }}
   button {{ width:100%; padding:14px; border:none; border-radius:11px; background:linear-gradient(135deg,#16a34a,#0284c7); color:#fff; font-size:15px; font-weight:800; cursor:pointer; }}
   .err {{ color:#f87171; font-size:13px; margin-top:10px; font-weight:600; }}
+  .logo-full {{ height:46px; width:auto; max-width:220px; object-fit:contain; background:#fff; padding:5px 12px; border-radius:12px; display:block; margin:0 auto 12px; }}
+  .logo-round {{ display:none; width:64px; height:64px; border-radius:50%; object-fit:contain; background:#fff; padding:4px; border:2px solid #38bdf8; margin:0 auto 12px; }}
+  @media (max-width:639px) {{ .logo-full {{ display:none; }} .logo-round {{ display:block; }} }}
 </style>
 </head>
 <body>
   <div class="box">
-    <div style="width:72px;height:72px;border-radius:50%;overflow:hidden;margin:0 auto 10px;border:2px solid #38bdf8;"><img src="/logo.png" alt="Finance - Easy Trip" style="width:100%;height:100%;display:block;object-fit:cover;"></div>
+    <img class="logo-full" src="/logo.png?v=bsv2026b" alt="Babysitter Vietnam">
+    <img class="logo-round" src="/logo-round.png?v=bsv2026b" alt="Babysitter Vietnam">
     <h1>Finance — Cổng Thu Chi</h1>
     <p>Chụp ảnh hóa đơn &amp; gửi chứng từ đối soát<br>(Không hiển thị báo cáo lợi nhuận nội bộ)</p>
     <form method="POST" action="/staff-login">
@@ -1360,6 +1363,9 @@ def render_staff_portal_html(is_admin=False):
   .head {{ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; background:linear-gradient(135deg,#0f172a,#1e3a8a); border:1px solid #1e3a8a; border-radius:16px; padding:16px 20px; margin-bottom:16px; }}
   .head h1 {{ margin:0; font-size:18px; }}
   .head .sub {{ font-size:12.5px; color:#cbd5e1; margin-top:3px; }}
+  .portal-logo-full {{ height:44px; width:auto; max-width:210px; object-fit:contain; background:#fff; padding:4px 10px; border-radius:10px; border:1px solid #cbd5e1; flex:0 0 auto; }}
+  .portal-logo-round {{ display:none; width:44px; height:44px; border-radius:50%; object-fit:contain; background:#fff; padding:3px; border:2px solid #38bdf8; flex:0 0 auto; }}
+  @media (max-width:639px) {{ .portal-logo-full {{ display:none; }} .portal-logo-round {{ display:block; }} }}
   .bank-card {{ background:linear-gradient(135deg,rgba(15,23,42,0.96),rgba(17,24,39,0.96)); border:1px solid #38bdf8; border-radius:14px; padding:14px 16px; margin-bottom:16px; }}
   .bank-grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:8px 14px; font-size:12.5px; margin-top:8px; }}
   .bank-warn {{ margin-top:10px; padding:8px 10px; border-radius:8px; background:rgba(245,158,11,0.14); border:1px solid rgba(245,158,11,0.45); color:#fde68a; font-size:12px; font-weight:700; }}
@@ -1411,13 +1417,25 @@ def render_staff_portal_html(is_admin=False):
 <div class="wrap">
   <div class="head">
     <div style="display:flex;align-items:center;gap:12px;">
-      <img src="/logo.png?v=bsv2026" alt="Babysitter Vietnam" style="width:48px;height:48px;border-radius:12px;background:#fff;padding:3px;border:2px solid #38bdf8;flex:0 0 auto;object-fit:contain;">
+      <img class="portal-logo-full" src="/logo.png?v=bsv2026b" alt="Babysitter Vietnam">
+      <img class="portal-logo-round" src="/logo-round.png?v=bsv2026b" alt="Babysitter Vietnam">
       <div>
         <h1>Babysitter Vietnam — Cổng Thu - Chi &amp; Chứng Từ</h1>
         <div class="sub">Quản lý thu chi Bảo mẫu &amp; Visa · Chụp hóa đơn / dán bill (Ctrl+V) · Tự động đối soát</div>
       </div>
     </div>
     {top_action}
+  </div>
+
+  <div class="bank-card" style="border-color:#22c55e;">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <strong style="color:#4ade80;font-size:13.5px;">🍼 Doanh thu riêng Babysitter (VCB 1056275448 · CRM Babysitter)</strong>
+      <a href="https://docs.google.com/spreadsheets/d/1BsFsFmU3SNxt73LNKeeNSbX-OCRpROgP2Se66fiZlZo/edit" target="_blank" rel="noopener" class="act-btn act-sync" style="text-decoration:none;">📒 Mở CRM Babysitter</a>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:18px;margin-top:8px;font-size:13px;">
+      <div>Tổng thu Bảo mẫu đã ghi: <strong id="bsv-rev-total" style="color:#4ade80;font-size:15px;">0 ₫</strong></div>
+      <div>Số phiếu thu Bảo mẫu: <strong id="bsv-rev-cnt" style="color:#38bdf8;font-size:15px;">0</strong></div>
+    </div>
   </div>
 
   <div class="bank-card">
@@ -1491,8 +1509,8 @@ def render_staff_portal_html(is_admin=False):
       <div class="field">
         <label>Tài khoản / Quỹ</label>
         <select id="v-wallet" onchange="onWalletChange()">
+          <option value="VCB Babysitter (1056275448)">VCB Babysitter (1056275448)</option>
           <option value="BIDV Cá nhân (8836142054)">BIDV Cá nhân (8836142054)</option>
-          <option value="VCB Công ty (1068582577)">VCB Công ty (1068582577)</option>
           <option value="Quỹ Tiền mặt VP 21 Phan Vinh">Quỹ Tiền mặt VP 21 Phan Vinh</option>
         </select>
       </div>
@@ -2031,6 +2049,18 @@ async function loadList() {{
     const data = await res.json();
     allVouchers = data.vouchers || [];
     document.getElementById('v-cnt').textContent = allVouchers.length;
+    const bsvVouchers = allVouchers.filter(v =>
+      v.tx_type === 'Thu' && (
+        String(v.wallet || '').includes('1056275448') ||
+        String(v.wallet || '').toLowerCase().includes('babysitter') ||
+        String(v.category || '').includes('Bảo mẫu')
+      )
+    );
+    const bsvSum = bsvVouchers.reduce((acc, v) => acc + (Number(v.amount) || 0), 0);
+    const bsvTotEl = document.getElementById('bsv-rev-total');
+    const bsvCntEl = document.getElementById('bsv-rev-cnt');
+    if (bsvTotEl) bsvTotEl.textContent = fmt(bsvSum);
+    if (bsvCntEl) bsvCntEl.textContent = bsvVouchers.length;
     document.getElementById('v-list').innerHTML = allVouchers.slice(0, 20).map(v => {{
       const canModify = !v.verified || IS_ADMIN;
       const syncTxt = v.lark_sync || '';

@@ -33,6 +33,8 @@ def _collect_hq_metrics(db_path: str) -> dict:
         "outbox_rows": [],
         "collected_rev": None,
         "unpaid_rev": None,
+        "bsv_rev": 0,
+        "bsv_cnt": 0,
         "pnl_updated": "",
         "db_path": db_path,
         "on_persistent_disk": db_path.startswith("/var/data"),
@@ -76,6 +78,28 @@ def _collect_hq_metrics(db_path: str) -> dict:
                 metrics["collected_rev"] = tots.get("collected_rev")
                 metrics["unpaid_rev"] = tots.get("unpaid_rev")
                 metrics["pnl_updated"] = data.get("generated_at") or ""
+                break
+            except Exception:
+                pass
+    voucher_candidates = [
+        pathlib.Path(db_path).parent / "pnl_output" / "vouchers_log.json",
+        pathlib.Path(__file__).resolve().parent / "output" / "vouchers_log.json",
+    ]
+    for vp_file in voucher_candidates:
+        if vp_file.exists():
+            try:
+                vlist = json.loads(vp_file.read_text(encoding="utf-8"))
+                if isinstance(vlist, list):
+                    bsv_rows = [
+                        v for v in vlist
+                        if isinstance(v, dict) and v.get("tx_type") == "Thu" and (
+                            "1056275448" in str(v.get("wallet") or "")
+                            or "babysitter" in str(v.get("wallet") or "").lower()
+                            or "Bảo mẫu" in str(v.get("category") or "")
+                        )
+                    ]
+                    metrics["bsv_cnt"] = len(bsv_rows)
+                    metrics["bsv_rev"] = sum(int(float(v.get("amount") or 0)) for v in bsv_rows)
                 break
             except Exception:
                 pass
@@ -141,13 +165,17 @@ def render_hq_html(db_path: str) -> str:
   table{{width:100%;border-collapse:collapse;font-size:13px}}
   th,td{{padding:10px;border-bottom:1px solid #e2e8f0;text-align:left}}
   th{{color:#475569;font-size:12px;text-transform:uppercase}}
+  .hq-logo-full{{height:46px;width:auto;max-width:220px;object-fit:contain;background:#fff;padding:4px 10px;border-radius:10px;border:1px solid #cbd5e1}}
+  .hq-logo-round{{display:none;width:44px;height:44px;border-radius:50%;object-fit:contain;background:#fff;padding:3px;border:1px solid #cbd5e1}}
+  @media (max-width:639px){{.hq-logo-full{{display:none}}.hq-logo-round{{display:block}}}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
     <div style="display:flex;align-items:center;gap:12px">
-      <img src="/logo.png?v=bsv2026" alt="Babysitter Vietnam" style="width:48px;height:48px;border-radius:12px;background:#fff;padding:3px;border:1px solid #cbd5e1;object-fit:contain"/>
+      <img class="hq-logo-full" src="/logo.png?v=bsv2026b" alt="Babysitter Vietnam"/>
+      <img class="hq-logo-round" src="/logo-round.png?v=bsv2026b" alt="Babysitter Vietnam"/>
       <div>
         <h1>Babysitter Vietnam &amp; EasyTrip HQ — Cổng Quản Trị 1 Nguồn</h1>
         <div class="sub">Cập nhật: {now_str} · Core Server: <code>chatbot-easytrip</code> · {disk_badge}</div>
@@ -168,7 +196,8 @@ def render_hq_html(db_path: str) -> str:
     <div class="card"><div class="k">Khách hàng (SQLite)</div><div class="v">{m['customers']:,}</div><div class="sub">Hồ sơ đa kênh đã lưu</div></div>
     <div class="card"><div class="k">Đơn chờ thu / Hoàn tất</div><div class="v">{m['trips_pending']:,} / {m['trips_completed']:,}</div><div class="sub">Chỉ nâng VIP khi PAID</div></div>
     <div class="card"><div class="k">Chứng nhận đồng ý ĐT</div><div class="v">{m['consents']:,}</div><div class="sub">Consent Audit SHA-256</div></div>
-    <div class="card"><div class="k">Doanh thu đã thu (Snapshot)</div><div class="v" style="font-size:20px">{_fmt_vnd(m['collected_rev'])}</div><div class="sub">Công nợ chờ thu: {_fmt_vnd(m['unpaid_rev'])}</div></div>
+    <div class="card"><div class="k">Doanh thu đã thu (Visa PnL)</div><div class="v" style="font-size:20px">{_fmt_vnd(m['collected_rev'])}</div><div class="sub">Công nợ chờ thu: {_fmt_vnd(m['unpaid_rev'])}</div></div>
+    <div class="card" style="border-color:#86efac"><div class="k" style="color:#15803d">Doanh thu riêng Babysitter</div><div class="v" style="font-size:20px;color:#15803d">{m['bsv_rev']:,} VND</div><div class="sub">{m['bsv_cnt']} phiếu thu · VCB 1056275448 · <a href="https://docs.google.com/spreadsheets/d/1BsFsFmU3SNxt73LNKeeNSbX-OCRpROgP2Se66fiZlZo/edit" target="_blank" rel="noopener">CRM Babysitter</a></div></div>
   </div>
 
   <div class="grid">

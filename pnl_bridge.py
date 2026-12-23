@@ -111,6 +111,7 @@ def register_pnl_routes(app: FastAPI) -> None:
         "/manifest.json",
         "/manifest-staff.json",
         "/logo.png",
+        "/logo-round.png",
         "/apple-touch-icon.png",
         "/apple-touch-icon-precomposed.png",
         "/favicon.ico",

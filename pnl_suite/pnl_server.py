@@ -164,9 +164,11 @@ def _make_icon_png(size=180):
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(raw, 6)) + chunk(b"IEND", b"")
 
 
-ICON_VER = "bsv2026"
+ICON_VER = "bsv2026b"
 LOGO_FILE = pathlib.Path(__file__).resolve().parent / "assets" / "babysitter-logo.png"
+ROUND_LOGO_FILE = pathlib.Path(__file__).resolve().parent / "assets" / "babysitter-icon.png"
 ICON_PNG_BYTES = LOGO_FILE.read_bytes() if LOGO_FILE.exists() else _make_icon_png(180)
+ROUND_ICON_PNG_BYTES = ROUND_LOGO_FILE.read_bytes() if ROUND_LOGO_FILE.exists() else ICON_PNG_BYTES
 MANIFEST_JSON_BYTES = json.dumps({
     "name": "Babysitter & EasyTrip Finance",
     "short_name": "Finance",
@@ -326,6 +328,9 @@ class PnLHandler(http.server.BaseHTTPRequestHandler):
             return
         if path == "/manifest-staff.json":
             self._send_bytes(STAFF_MANIFEST_JSON_BYTES, "application/manifest+json; charset=utf-8", extra_headers={"Cache-Control": "no-cache"})
+            return
+        if path == "/logo-round.png":
+            self._send_bytes(ROUND_ICON_PNG_BYTES, "image/png", extra_headers={"Cache-Control": "no-cache"})
             return
         if path in ("/apple-touch-icon.png", "/apple-touch-icon-precomposed.png", "/favicon.ico", "/logo.png"):
             self._send_bytes(ICON_PNG_BYTES, "image/png", extra_headers={"Cache-Control": "no-cache"})
