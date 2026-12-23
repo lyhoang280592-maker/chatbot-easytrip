@@ -5,9 +5,11 @@ cho toàn bộ hệ sinh thái Dashboard EasyTrip: P&L (/) · Ops (/ops) · Mark
 
 
 def render_app_nav_bar(active_path, is_admin=False):
+    if active_path == "/":
+        active_path = "/pnl"
     tabs = []
     if is_admin:
-        tabs.append(("/", "📊", "P&L"))
+        tabs.extend([("/hq", "🏢", "HQ"), ("/pnl", "📊", "P&L")])
     tabs.extend([
         ("/ops", "📋", "Ops"),
         ("/marketing", "📣", "MKT"),

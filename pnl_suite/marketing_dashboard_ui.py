@@ -39,7 +39,7 @@ def render_marketing_dashboard_html(is_admin=False):
     margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background: var(--bg); color: var(--text); line-height: 1.45;
   }}
-  .wrap {{ max-width: 1180px; margin: 0 auto; padding: 18px 16px 44px; }}
+  .wrap {{ max-width: 1440px; margin: 0 auto; padding: 20px 24px 84px; }}
   .topbar {{
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
     gap: 12px; margin-bottom: 18px;

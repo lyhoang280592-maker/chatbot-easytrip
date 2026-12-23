@@ -1,0 +1,60 @@
+{
+  "rss_queries": [
+    {
+      "id": "en_visarun",
+      "market": "EN",
+      "label": "Quốc tế (EN) — E-Visa & Visa Run",
+      "query": "\"Vietnam e-visa\" OR \"Vietnam visa run\" OR \"Moc Bai border\" OR \"Lao Bao border\"",
+      "hl": "en-US",
+      "gl": "US",
+      "ceid": "US:en"
+    },
+    {
+      "id": "ru_visarun",
+      "market": "RU",
+      "label": "Nga & CIS (RU) — Визаран & Е-виза",
+      "query": "\"визаран вьетнам\" OR \"е-виза вьетнам\" OR \"нячанг визаран\"",
+      "hl": "ru",
+      "gl": "RU",
+      "ceid": "RU:ru"
+    },
+    {
+      "id": "ko_visarun",
+      "market": "KO",
+      "label": "Hàn Quốc (KO) — 베트남 비자런 & 이비자",
+      "query": "\"베트남 비자런\" OR \"베트남 이비자\" OR \"베트남 전자비자\"",
+      "hl": "ko",
+      "gl": "KR",
+      "ceid": "KR:ko"
+    },
+    {
+      "id": "vi_policy",
+      "market": "VI",
+      "label": "Chính sách VN & Cửa khẩu",
+      "query": "\"e-visa Việt Nam\" OR \"thị thực điện tử\" OR \"cửa khẩu Mộc Bài\" OR \"cửa khẩu Bờ Y\"",
+      "hl": "vi",
+      "gl": "VN",
+      "ceid": "VN:vi"
+    },
+    {
+      "id": "competitor_brands",
+      "market": "RU",
+      "label": "Đối thủ (Google / Web / Facebook Mentions)",
+      "query": "\"sir_visaranus\" OR \"dyadya_vanya_vietnam\" OR \"relocationtovietnam\" OR \"viet_viza\" OR \"visarunDanang\" OR \"visarun_nhattang_laos\" OR \"innam.com.vn\"",
+      "hl": "ru",
+      "gl": "RU",
+      "ceid": "RU:ru"
+    }
+  ],
+  "telegram_public_channels": [
+    "visarun_nhattang_laos",
+    "sir_visaranus",
+    "dyadya_vanya_vietnam",
+    "relocationtovietnam",
+    "viet_viza",
+    "visarunDanang"
+  ],
+  "competitor_websites": [
+    "https://innam.com.vn/"
+  ]
+}

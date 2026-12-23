@@ -1,0 +1,412 @@
+{
+  "generated_at": "2026-12-23 09:49:03",
+  "date": "2026-12-23",
+  "slot": "INIT",
+  "schedule_slots": [
+    "14:00",
+    "22:00"
+  ],
+  "summary": {
+    "market_posts_count": 25,
+    "top_customer_topic": "Chưa có dữ liệu",
+    "recommendations_count": 2,
+    "pending_tasks_count": 3,
+    "total_tasks_count": 3,
+    "analysis_engine": "gemini_ai"
+  },
+  "watchlist": {
+    "rss_queries": [
+      {
+        "id": "en_visarun",
+        "market": "EN",
+        "label": "Quốc tế (EN) — E-Visa & Visa Run",
+        "query": "\"Vietnam e-visa\" OR \"Vietnam visa run\" OR \"Moc Bai border\" OR \"Lao Bao border\"",
+        "hl": "en-US",
+        "gl": "US",
+        "ceid": "US:en"
+      },
+      {
+        "id": "ru_visarun",
+        "market": "RU",
+        "label": "Nga & CIS (RU) — Визаран & Е-виза",
+        "query": "\"визаран вьетнам\" OR \"е-виза вьетнам\" OR \"нячанг визаран\"",
+        "hl": "ru",
+        "gl": "RU",
+        "ceid": "RU:ru"
+      },
+      {
+        "id": "ko_visarun",
+        "market": "KO",
+        "label": "Hàn Quốc (KO) — 베트남 비자런 & 이비자",
+        "query": "\"베트남 비자런\" OR \"베트남 이비자\" OR \"베트남 전자비자\"",
+        "hl": "ko",
+        "gl": "KR",
+        "ceid": "KR:ko"
+      },
+      {
+        "id": "vi_policy",
+        "market": "VI",
+        "label": "Chính sách VN & Cửa khẩu",
+        "query": "\"e-visa Việt Nam\" OR \"thị thực điện tử\" OR \"cửa khẩu Mộc Bài\" OR \"cửa khẩu Bờ Y\"",
+        "hl": "vi",
+        "gl": "VN",
+        "ceid": "VN:vi"
+      },
+      {
+        "id": "competitor_brands",
+        "market": "RU",
+        "label": "Đối thủ (Google / Web / Facebook Mentions)",
+        "query": "\"sir_visaranus\" OR \"dyadya_vanya_vietnam\" OR \"relocationtovietnam\" OR \"viet_viza\" OR \"visarunDanang\" OR \"visarun_nhattang_laos\" OR \"innam.com.vn\"",
+        "hl": "ru",
+        "gl": "RU",
+        "ceid": "RU:ru"
+      }
+    ],
+    "telegram_public_channels": [
+      "visarun_nhattang_laos",
+      "sir_visaranus",
+      "dyadya_vanya_vietnam",
+      "relocationtovietnam",
+      "viet_viza",
+      "visarunDanang"
+    ],
+    "competitor_websites": [
+      "https://innam.com.vn/"
+    ]
+  },
+  "market_posts": [
+    {
+      "market": "EN",
+      "channel_type": "News/Social",
+      "source": "Air Traveler Club",
+      "title": "Official Vietnam e-visa website: just two .gov.vn domains - Air Traveler Club",
+      "snippet": "",
+      "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxOcmdOeVRMYjNWZ29NYkhoeml4QzlKYWo0enQ5TTJpQzhRYWwtSHVBMjIxUTFUeUhVMGhWcEQzMWgxeHFSQzVIUWJVZHlNdVBwaW9NYXFzVWw4T3MwMm40Vnhoc29IUHVWc0tCODZGclNBcjhuVEFjclNuRGlWczNsZmVQaUZPV1E4?oc=5",
+      "published_at": "Mon, 02 Mar 2026 08:00:00"
+    },
+    {
+      "market": "EN",
+      "channel_type": "News/Social",
+      "source": "Wego Travel Blog",
+      "title": "Vietnam E-Visa Airports: All 15 Entry Points You Can Fly Into (2026) - Wego Travel Blog",
+      "snippet": "",
+      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE16UzZoZTVQOGNST3U3a0x1b3M5UFJLUDdsYlZrVUxaUnZ2WkFVVFRvRWE4dHNFR0cxUU14Z3hmN2xJc0d1N0prZHZpaWNJWDRMT08xQmJvZ3lFQQ?oc=5",
+      "published_at": "Thu, 30 Apr 2026 07:00:00"
+    },
+    {
+      "market": "EN",
+      "channel_type": "News/Social",
+      "source": "Cục Du lịch Quốc gia Việt Nam",
+      "title": "E-Visas Vietnam: A White-Glove, Silicon Valley Approach to Vietnam E-Visa Assistance Services - Cục Du lịch Quốc gia Việt Nam",
+      "snippet": "",
+      "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE1jZlNFWFdWczY3bkQyQ283amVCdDV2NUhJS1NFcWp6S1NjdWFJNURxTy1JOS1hUi1YUzd4Mmh4dFpScmt3UHBSVEFnOEtEVUVPemQ4dFNn?oc=5",
+      "published_at": "Wed, 25 Feb 2026 08:00:00"
+    },
+    {
+      "market": "EN",
+      "channel_type": "News/Social",
+      "source": "SMH.com.au",
+      "title": "The expensive visa trap marring trips to one of Australia’s favourite places - SMH.com.au",
+      "snippet": "",
+      "url": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxPWlpPN0l4UUhoaG1yWGlNNFJ4Q3FkSF9MRUN6bXpMdEljWC1DQXdkZ3M4OU0zMXdXUnBHYnNaR1k3Y2ZxRWdRZ3ItdFF0LXVLQWQzbjBVWmhFSnRLcjljdDRnYXdVWUJKVWhRZUo4eGNURmFGQ01lRWNQY3prVWF5VVZGNU05QWJ3MGNqUUh1UTdPUElyOXI2VF94bkxhRWZ0b21QZkVoZE81SWZydUlQV3FNTmR2SExJX18xbXFNZXFjSkdnN1hQdmdybENneW1jaWItbG5qZk1qUQ?oc=5",
+      "published_at": "Thu, 16 Jul 2026 07:00:00"
+    },
+    {
+      "market": "EN",
+      "channel_type": "News/Social",
+      "source": "One Mile at a Time",
+      "title": "My Experience Applying For A Vietnam E-Visa - One Mile at a Time",
+      "snippet": "",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9EX3BHQkFHWVFwSTRDVGJPbmtRd1pwNWNzNE5zMjNaS0FCaFFwcmhHTi01cVpIZUJGRE84b0ZDWlNsS2NibzlRWXduYlFnY0JKbHdYNk05SEhTTzA?oc=5",
+      "published_at": "Thu, 05 Jan 2023 08:00:00"
+    },
+    {
+      "market": "RU",
+      "channel_type": "News/Social",
+      "source": "Т—Ж",
+      "title": "Как попасть из России во Вьетнам - Т—Ж",
+      "snippet": "",
+      "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE02ZlNqWVRMRW5vWHJQZFA2Y21RMGFzRnZTb2Z5QU9vT1ZINU5uZWtRX0VuclBtNVE3U0luaFcxUGxvekhrOXhMSmtHUQ?oc=5",
+      "published_at": "Wed, 29 Jul 2026 07:00:00"
+    },
+    {
+      "market": "KO",
+      "channel_type": "News/Social",
+      "source": "Vietnam.vn",
+      "title": "베트남 비자 익스프레스를 이용해 베트남 전자 비자 처리 시간을 단축하는 방법 안내 - Vietnam.vn",
+      "snippet": "",
+      "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxNck1QZ3N1T1VkUE5YY3BDNV9lQlNoU2UwaDhyaG83Nk51c1lRa0FyNklyQnJuVkpXM19LLWJ4R0pFb19sZlFOSnhjRTV4eHBzUXR4Sl9sTFZibHJVV05BaGdjdlA3ZEo0TW80YnMtYVV6Zl9TUWNlZ3NvNGktTXRwUFR6VkljUm5EQ3h0bUZpUlRuMGRXUDlzSUxTM0htQ3Jwc2ZF?oc=5",
+      "published_at": "Sun, 06 Dec 2026 08:00:00"
+    },
+    {
+      "market": "KO",
+      "channel_type": "News/Social",
+      "source": "Vietnam.travel",
+      "title": "빅 뉴스! 베트남, 전자비자 90일 연장 승인 - Vietnam.travel",
+      "snippet": "",
+      "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxNRXNJVXpERW1jOE5ST2Y0RWhzOU1Zb1VpOFRZSmN0YS1WWUwzeHVnQTRkaEN3MFZRODdNQ3NEZ3hNWG53Y2RKbjdpWkhJek9ldThOc3hLSkQ4SzFaRU9HYml2MVFobnZQTXZzVzBwTDV3MVdpXzFEbnJLb3BRMFhsTDkzc0RzdjFRSGZJZVptWk83RUJxNmc?oc=5",
+      "published_at": "Sat, 24 Oct 2026 10:51:00"
+    },
+    {
+      "market": "KO",
+      "channel_type": "News/Social",
+      "source": "인사이드비나",
+      "title": "베트남, 전자비자·출입국 절차 간소화 추진…관광활성화 총력 - 인사이드비나",
+      "snippet": "",
+      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE9WOV9ST3hyRWxsWWhiVUszVjVpZmY2eUs1RnE5TDZXU3ZvaGRPUDRzTDhuZGlMWTNzWF9HWEpjWVpCZjFQQjJmNW9mZ19Cc2d1czNaQm9YS2JpVXNlXzN1Sl95ZUFPcWFWOFd5bw?oc=5",
+      "published_at": "Thu, 15 Jan 2026 08:00:00"
+    },
+    {
+      "market": "KO",
+      "channel_type": "News/Social",
+      "source": "굿모닝베트남미디어",
+      "title": "[베트남브리핑] 베트남 전자 비자: 완벽 가이드 - 굿모닝베트남미디어",
+      "snippet": "",
+      "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE52UjBGQVZ0MGJkT202WTJFdHpCdllfOW9hdHhLaVRXMVBjSWVsY3M4dHJ3WmJRRXNIbE03MExtenB1NWhfenZHTkJSaDZVVF9aWnR4NG5SeU41aU9ObWNUTFRadW5oRU9vanNEaC1NVlo?oc=5",
+      "published_at": "Tue, 09 Dec 2025 08:00:00"
+    },
+    {
+      "market": "KO",
+      "channel_type": "News/Social",
+      "source": "Vietnam.travel",
+      "title": "베트남 전자비자 가이드 - Vietnam.travel",
+      "snippet": "",
+      "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE5ZMENhT2ZFMVdLRWN6WF82NGNnLVBobHI2NTRjeDN3VmVRRzdreHBJcXJZZjV1eXl5dnlkNmx2SFJRTDBtTkx4UVZNQ2FYV0thUTBGMWRVeTdpWENoRk4ybDBQUQ?oc=5",
+      "published_at": "Mon, 08 Apr 2019 07:00:00"
+    },
+    {
+      "market": "VI",
+      "channel_type": "News/Social",
+      "source": "Báo Tin tức và Dân tộc - TTXVN",
+      "title": "Khảo sát phát triển hạ tầng thương mại biên giới tại Tây Ninh - Báo Tin tức và Dân tộc - TTXVN",
+      "snippet": "",
+      "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxPdk9ESkRJcWNJVEF2OFZWT29nMDREN3daOXRUdkhJdVd0QTA0cjBZYkNvU1Z0dVdnNGRfR0ZFa3FQZ2c3MlN5MjZtOUswSzh0YWd6OWs1NTVyMS15dW0wM19LN0ZCSXZnTkdKMWJkcmtVMi1YalBEMldtTXJsUXpyRHdZZV9xWVh1SFBmOWxmcDkwYmF1d3Zld2JDOWhQVnh2?oc=5",
+      "published_at": "Fri, 18 Dec 2026 23:00:00"
+    },
+    {
+      "market": "VI",
+      "channel_type": "News/Social",
+      "source": "Báo Thanh Niên",
+      "title": "Khách Việt du lịch Ấn Độ được miễn phí thị thực điện tử 30 ngày - Báo Thanh Niên",
+      "snippet": "",
+      "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPTG82eW9vYmJFZDdnSjlFWm5mOUpTaUcwNEdaMjd4eDVpYkdHX3hIWGVXWkNyU0JIWno1RXFGQWM2RW5lb24zdGc5N3JRUGx1VVFQeTBqalU0Qk5fQkNnWnpnSEZJR3ZRdkRNVmowRTU5M2ltUVdjQnZPRXF0dnVUYVB5bzlUM21UZGo2bGJla1NmSGpLa1hqLVBKM2llXzVfZWRycGJ5cE94Rms?oc=5",
+      "published_at": "Sun, 06 Dec 2026 08:00:00"
+    },
+    {
+      "market": "VI",
+      "channel_type": "News/Social",
+      "source": "Laodong.vn",
+      "title": "Tây Ninh phát hiện đối tượng truy nã tại cửa khẩu Mộc Bài - Laodong.vn",
+      "snippet": "",
+      "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxQOWxWU0RudGhaeUdmSFRtbGI2Z0VTLTllSUFWOUxpVWlPM1JqRkp2cFlvTjFOTER3NTVXcV9QQWR6Z2VOdDdiRHlQRF9QR1E4MHkwek1ZV1NoU3dxMVEwOW4tVGFqZC1MbHowcmNGYUsyUkVNSUQ0eFVuNFRYenUtd25aVEdza2pwQXg1YmJYdkFfQjczcG1XMWtBWDBiaW8?oc=5",
+      "published_at": "Tue, 08 Dec 2026 08:00:00"
+    },
+    {
+      "market": "VI",
+      "channel_type": "News/Social",
+      "source": "baochinhphu.vn",
+      "title": "Hoàn thiện cơ chế, chính sách để phát triển kinh tế cửa khẩu Mộc Bài và Lào Cai - baochinhphu.vn",
+      "snippet": "",
+      "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPUmR4N0Jmd3lWaER5dENib3dJeWlzWkMyQ05Jcld4bjE2a3VCRjlBem9Ed3loS0UzSXJQVVU5LUEwQUhPSXVQRWJUYzRaakwtZG93NXJNa3J5UzdTSGE0ZjFGczNXUk5aRWZhajZFVkNLUkpCTGY4UmVZOWI2Z0ZRakdic2czUkVjQUw5NW5YX1docTdaNHhxd0RaWVVqYzctdGFfWFNiY08wdkxGSjNZYnNuN3lnYTAwUEdWZg?oc=5",
+      "published_at": "Mon, 28 Sep 2026 07:00:00"
+    },
+    {
+      "market": "VI",
+      "channel_type": "News/Social",
+      "source": "BÁO SÀI GÒN GIẢI PHÓNG",
+      "title": "Campuchia cấp thị thực điện tử tại các cơ quan đại diện ở nước ngoài - BÁO SÀI GÒN GIẢI PHÓNG",
+      "snippet": "",
+      "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQc2NxeDRpOHo4V016ZVRadExGWjVtamVvcmJkZzMybm1weE95cVBETXdpdlhyaHp5d1NydmFGYlZBNHJaYzE1TE1HYUZrbWw3ZnlvRXRGSU1LNzN2YldTdWdremg0NXJNTkxyZWxvc3ZZMWRobG9HQ3RUTDR0VlVaLXFBTmFLMElhaklmV1hkTVhwdU9TbG8xNG1YNGNkWnpwU1NEUWV5SEg4bWpY?oc=5",
+      "published_at": "Thu, 08 Oct 2026 07:00:00"
+    },
+    {
+      "market": "RU",
+      "channel_type": "Telegram Public",
+      "source": "@dyadya_vanya_vietnam",
+      "title": "Отзыв туриста Серфинг в Нячанге ★★★★★ · Федор Брали несколько уроков во время отдыха в Нячанге. Очень удобно, что ребята…",
+      "snippet": "Отзыв туриста Серфинг в Нячанге ★★★★★ · Федор Брали несколько уроков во время отдыха в Нячанге. Очень удобно, что ребята сами организуют трансфер, подбирают место для катания и всё необходимое оборудование. Не нужно ни о чём заморачиваться. Инструкторы приятны",
+      "url": "https://t.me/s/dyadya_vanya_vietnam",
+      "image_url": "",
+      "published_at": "2026-12-22 04:06:06"
+    },
+    {
+      "market": "EN",
+      "channel_type": "Telegram Public",
+      "source": "@dyadya_vanya_vietnam",
+      "title": "Ảnh đăng từ @dyadya_vanya_vietnam",
+      "snippet": "",
+      "url": "https://t.me/s/dyadya_vanya_vietnam",
+      "image_url": "https://cdn4.telesco.pe/file/K88Vtm9D9ar7noRu-JaihsXXMgpCAAXW-59bQYSLzNfooaeE92Sh9pD_4z1TGvV1qXHy_-zZwZ5vKg6n2kYxi882S394B8IzQ6NAU-f4iq-kOpA887ho50mHtu0tDQ2uH3wvTV9q2zR-sfJTfvr07ReRwlinzTe4eF3OvbgwWj8WgyvJsBwCJfbstA-fpKVr9XEr_BGWwuW3j9MfWe7X6NNUpybsec0vl-EyVOzpFrqYiT5koQdPvX9hsUeA_4gkN0Myr1V4PAdSHmq3-gdJDOWvfrspn_qQ2epIAw78ClRfLpTcsfyrremOOIibzcwHbotDj8B37PTuI4BNwREcYA.jpg",
+      "published_at": "2026-12-22 04:06:05"
+    },
+    {
+      "market": "RU",
+      "channel_type": "Telegram Public",
+      "source": "@dyadya_vanya_vietnam",
+      "title": "Отзыв туриста Далат 2 дня ★★★★★ · Павел Были на двухдневной экскурсии в Далате с турагентством Дядя Ваня. У нас остались…",
+      "snippet": "Отзыв туриста Далат 2 дня ★★★★★ · Павел Были на двухдневной экскурсии в Далате с турагентством Дядя Ваня. У нас остались исключительно положительные впечатления. Всё, начиная, с бронирования, времени посещения достопримечательностей, размещения в отеле и вплот",
+      "url": "https://t.me/s/dyadya_vanya_vietnam",
+      "image_url": "",
+      "published_at": "2026-12-21 04:06:13"
+    },
+    {
+      "market": "EN",
+      "channel_type": "Telegram Public",
+      "source": "@dyadya_vanya_vietnam",
+      "title": "Ảnh đăng từ @dyadya_vanya_vietnam",
+      "snippet": "",
+      "url": "https://t.me/s/dyadya_vanya_vietnam",
+      "image_url": "https://cdn4.telesco.pe/file/dXZFTavq1b93WsR_lZ4TF2MAO0wRzs94v8_9kY9wb__x6yWMyGX_QuLvoXhMrWB1X3UtGdlViu4QNpcdAh_iyyGblh4jwzTvGPBPQGvtL5wefwY6aQp9y4wRQt9fcczU5jis9NikB9cTA6twH61qd8qAm9_mSY4wp3bU1zRh-jeOzNT50oVvB_wnM6FzbzfnuVIAKQ-BhYMrq5DJLR_UiHRGtkti3-h8T26W5SqKBfarbeUGfxRi4UHaaPW1MSyzQQ9nn8AGVNsut-oh_P6dM1mb-lVY8KN7Q5syXVHK9ibUabgyJ4Qs6nJliQp94f9Vr83RbyuQlNmWY3KQrhfi3Q.jpg",
+      "published_at": "2026-12-21 04:06:08"
+    },
+    {
+      "market": "RU",
+      "channel_type": "Telegram Public",
+      "source": "@dyadya_vanya_vietnam",
+      "title": "Отзыв туриста Далат 1 день ★★★★★ · Галина В Далате побывала второй раз. Впечатления отличные, программа потрясающая. Нес…",
+      "snippet": "Отзыв туриста Далат 1 день ★★★★★ · Галина В Далате побывала второй раз. Впечатления отличные, программа потрясающая. Несмотря на то, что во время нашего тура постоянно шёл дождь это не испортило настроения никому. Наш гид Стас был на высоте. Эрудироварый, весе",
+      "url": "https://t.me/s/dyadya_vanya_vietnam",
+      "image_url": "",
+      "published_at": "2026-12-20 04:06:05"
+    },
+    {
+      "market": "RU",
+      "channel_type": "Competitor Web",
+      "source": "innam.com.vn",
+      "title": "INNAM – Экосистема сервисов для путешествий и жизни во Вьетнаме",
+      "snippet": "",
+      "url": "https://innam.com.vn/",
+      "image_url": "",
+      "published_at": "2026-12-23"
+    },
+    {
+      "market": "RU",
+      "channel_type": "Competitor Web",
+      "source": "innam.com.vn",
+      "title": "Экосистема для путешествий и жизни во Вьетнаме",
+      "snippet": "",
+      "url": "https://innam.com.vn/",
+      "image_url": "",
+      "published_at": "2026-12-23"
+    },
+    {
+      "market": "RU",
+      "channel_type": "Competitor Web",
+      "source": "innam.com.vn",
+      "title": "Наши направления",
+      "snippet": "",
+      "url": "https://innam.com.vn/",
+      "image_url": "",
+      "published_at": "2026-12-23"
+    },
+    {
+      "market": "RU",
+      "channel_type": "Competitor Web",
+      "source": "innam.com.vn",
+      "title": "Частые вопросы",
+      "snippet": "",
+      "url": "https://innam.com.vn/",
+      "image_url": "",
+      "published_at": "2026-12-23"
+    }
+  ],
+  "chat_signals": {
+    "available": false,
+    "sla_summary": {
+      "total_customers": 0,
+      "total_messages": 0,
+      "total_sessions": 0,
+      "measured_replies": 0,
+      "sla_pass_count": 0,
+      "sla_pass_pct": null,
+      "median_response_sec": null,
+      "median_response_str": "-",
+      "avg_response_sec": null,
+      "avg_response_str": "-",
+      "unanswered_sessions": 0
+    },
+    "topics": [],
+    "languages": [],
+    "recent_customer_questions": [],
+    "two_way_stats": {
+      "user_msgs": 0,
+      "staff_msgs": 0
+    }
+  },
+  "strategy": {
+    "market_alerts": [
+      {
+        "market": "EN",
+        "headline": "Báo chí quốc tế cảnh báo bẫy visa đắt đỏ",
+        "impact": "Tăng nhu cầu tìm kiếm dịch vụ E-Visa minh bạch, giá cạnh tranh từ EasyTrip."
+      },
+      {
+        "market": "KO",
+        "headline": "Hàn Quốc quan tâm mạnh đến E-Visa nhanh và kéo dài 90 ngày",
+        "impact": "Cơ hội lớn đẩy mạnh gói E-Visa khẩn 1h-4h kết hợp Fast Track."
+      },
+      {
+        "market": "VI",
+        "headline": "Tây Ninh thúc đẩy hạ tầng và siết quản lý biên giới Mộc Bài",
+        "impact": "Đòi hỏi xe buýt Visa Run Mộc Bài của EasyTrip phải tuân thủ tuyệt đối thủ tục pháp lý."
+      }
+    ],
+    "competitor_moves": [
+      {
+        "segment": "E-Visa Express",
+        "observation": "Đối thủ đẩy mạnh quảng cáo rút gọn thời gian xử lý E-Visa.",
+        "counter_move": "Cam kết E-Visa khẩn 1h-4h độc quyền kèm bảo hiểm hoàn tiền 100% nếu trễ."
+      },
+      {
+        "segment": "Visa Run Border",
+        "observation": "Các hãng xe khác cạnh tranh bằng giá rẻ nhưng thiếu dịch vụ hỗ trợ thủ tục.",
+        "counter_move": "Đóng gói trọn gói xe buýt VIP, nhân viên hướng dẫn cửa khẩu và ưu đãi chéo Babysitter -25%."
+      }
+    ],
+    "management_recommendations": [
+      {
+        "priority": "HIGH",
+        "title": "Tối ưu hóa phễu chuyển đổi E-Visa khẩn",
+        "action": "Đẩy mạnh quảng cáo nhắm vào khách Hàn Quốc và Anh ngữ với thông điệp E-Visa 1h-4h.",
+        "expected_impact": "Tăng 30% lượng đơn hàng E-Visa khẩn cấp trong dịp cao điểm."
+      },
+      {
+        "priority": "MEDIUM",
+        "title": "Kích hoạt cross-selling dịch vụ gia đình",
+        "action": "Tích hợp voucher giảm 25% dịch vụ Babysitter Vietnam vào mọi hóa đơn Visa Run và Fast Track.",
+        "expected_impact": "Tăng giá trị vòng đời khách hàng và tối ưu doanh thu chéo."
+      }
+    ],
+    "marketing_tasks": [
+      {
+        "id": "mkt_1",
+        "market": "KO",
+        "channel": "Naver/Google Ads",
+        "priority": "HIGH",
+        "title": "Chạy chiến dịch quảng cáo E-Visa khẩn 1h-4h cho thị trường Hàn Quốc",
+        "due": "2026-12-25 12:00",
+        "status": "TODO"
+      },
+      {
+        "id": "mkt_2",
+        "market": "EN",
+        "channel": "Meta Ads",
+        "priority": "HIGH",
+        "title": "Triển khai chiến dịch chống bẫy visa đắt đỏ, làm nổi bật E-Visa chính thống",
+        "due": "2026-12-26 18:00",
+        "status": "TODO"
+      },
+      {
+        "id": "mkt_3",
+        "market": "ALL",
+        "channel": "Email CRM",
+        "priority": "MEDIUM",
+        "title": "Gửi email kích hoạt ưu đãi chéo Babysitter Vietnam -25% cho khách hàng cũ",
+        "due": "2026-12-28 10:00",
+        "status": "TODO"
+      }
+    ],
+    "engine": "gemini_ai",
+    "model": "gemini-2.5-flash"
+  }
+}

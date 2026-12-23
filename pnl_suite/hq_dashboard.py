@@ -146,9 +146,12 @@ def render_hq_html(db_path: str) -> str:
 <body>
 <div class="wrap">
   <div class="top">
-    <div>
-      <h1>🏢 EasyTrip &amp; Babysitter HQ — Cổng Quản Trị 1 Nguồn</h1>
-      <div class="sub">Cập nhật: {now_str} · Core Server: <code>chatbot-easytrip</code> · {disk_badge}</div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <img src="/logo.png?v=bsv2026" alt="Babysitter Vietnam" style="width:48px;height:48px;border-radius:12px;background:#fff;padding:3px;border:1px solid #cbd5e1;object-fit:contain"/>
+      <div>
+        <h1>Babysitter Vietnam &amp; EasyTrip HQ — Cổng Quản Trị 1 Nguồn</h1>
+        <div class="sub">Cập nhật: {now_str} · Core Server: <code>chatbot-easytrip</code> · {disk_badge}</div>
+      </div>
     </div>
     <div class="nav">
       <a class="btn primary" href="{lark_url}" target="_blank" rel="noopener">📊 Lark: Khách Ngoài Sổ</a>
@@ -190,6 +193,17 @@ def render_hq_html(db_path: str) -> str:
         <div class="sub">Luật 48/2024/QH15 · Rà soát trước 31/12/2026</div>
       </div>
     </div>
+  </div>
+
+  <div class="card" style="margin-top:14px;border-color:#93c5fd">
+    <div class="k" style="color:#0369a1;margin-bottom:8px">🏦 Tài khoản Công ty Bảo mẫu (Vietcombank — Babysitter Vietnam)</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px 16px;font-size:13px">
+      <div><strong>Account Name:</strong> BABYSITTER VIETNAM ONE MEMBER COMPANY LIMITED</div>
+      <div><strong>Bank:</strong> Bank for Foreign Trade of Vietnam (Vietcombank)</div>
+      <div><strong>Account No:</strong> <code>1056275448</code> · <strong>SWIFT:</strong> <code>BFTVVNVX</code></div>
+      <div><strong>Address:</strong> 12 Duong Quang Ham Street, Nam Nha Trang Ward, Khanh Hoa Province · <strong>Postal Code:</strong> <code>57136</code></div>
+    </div>
+    <div class="sub" style="margin-top:8px;color:#b45309;font-weight:700">⚠️ Please write the full bank account name clearly. If the name is incomplete, our bank will reject the transfer.</div>
   </div>
 </div>
 <script>

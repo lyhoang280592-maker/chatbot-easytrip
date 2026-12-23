@@ -37,11 +37,16 @@ BUS_CATEGORIES = {
     "Thanh toán tiền xe Bus", "Xe Bus/Taxi có HĐ",
 }
 INCOME_CATEGORIES = {
-    "Thu tiền khách", "Thu khác",
+    "Thu tiền khách",
+    "Thu tiền dịch vụ Bảo mẫu (Standard / VIP)",
+    "Thu tiền đặt cọc Bảo mẫu (30%)",
+    "Thu phụ phí Bảo mẫu (Đêm / Resort / >2 bé)",
+    "Thu khác",
 }
 BALANCE_CATEGORY = "Cập nhật số dư tài khoản"
 BALANCE_TABLE_NAME = "FIN_03_So_Du_Thuc_Te"
 WALLET_OPTIONS = [
+    "VCB Babysitter Vietnam (1056275448)",
     "BIDV Cá nhân (8836142054)",
     "VCB Công ty (1068582577)",
     "Quỹ Tiền mặt VP 21 Phan Vinh",
@@ -1350,11 +1355,14 @@ def render_staff_portal_html(is_admin=False):
 <title>Finance — Cổng Thu - Chi</title>
 <style>
   * {{ box-sizing:border-box; }}
-  body {{ margin:0; background:#070b14; color:#f1f5f9; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif; padding:14px 12px 44px; }}
-  .wrap {{ max-width:700px; margin:0 auto; }}
-  .head {{ display:flex; align-items:center; justify-content:space-between; gap:10px; background:linear-gradient(135deg,#0f172a,#1e3a8a); border:1px solid #1e3a8a; border-radius:14px; padding:14px 16px; margin-bottom:14px; }}
-  .head h1 {{ margin:0; font-size:16.5px; }}
-  .head .sub {{ font-size:11.5px; color:#94a3b8; margin-top:2px; }}
+  body {{ margin:0; background:#070b14; color:#f1f5f9; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif; padding:18px 16px 84px; font-size:15px; line-height:1.5; }}
+  .wrap {{ max-width:1120px; margin:0 auto; }}
+  .head {{ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; background:linear-gradient(135deg,#0f172a,#1e3a8a); border:1px solid #1e3a8a; border-radius:16px; padding:16px 20px; margin-bottom:16px; }}
+  .head h1 {{ margin:0; font-size:18px; }}
+  .head .sub {{ font-size:12.5px; color:#cbd5e1; margin-top:3px; }}
+  .bank-card {{ background:linear-gradient(135deg,rgba(15,23,42,0.96),rgba(17,24,39,0.96)); border:1px solid #38bdf8; border-radius:14px; padding:14px 16px; margin-bottom:16px; }}
+  .bank-grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:8px 14px; font-size:12.5px; margin-top:8px; }}
+  .bank-warn {{ margin-top:10px; padding:8px 10px; border-radius:8px; background:rgba(245,158,11,0.14); border:1px solid rgba(245,158,11,0.45); color:#fde68a; font-size:12px; font-weight:700; }}
   .top-link {{ color:#7dd3fc; text-decoration:none; font-size:12px; font-weight:700; padding:7px 11px; border-radius:8px; background:rgba(56,189,248,0.14); white-space:nowrap; }}
   .card {{ background:#0f172a; border:1px solid #1e293b; border-radius:14px; padding:16px; margin-bottom:14px; }}
   .card h2 {{ margin:0 0 12px; font-size:14.5px; color:#f8fafc; display:flex; justify-content:space-between; align-items:center; }}
@@ -1402,14 +1410,28 @@ def render_staff_portal_html(is_admin=False):
 <body>
 <div class="wrap">
   <div class="head">
-    <div style="display:flex;align-items:center;gap:11px;">
-      <img src="/logo.png" alt="Easy Trip" style="width:44px;height:44px;border-radius:50%;border:2px solid #38bdf8;flex:0 0 auto;object-fit:cover;">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <img src="/logo.png?v=bsv2026" alt="Babysitter Vietnam" style="width:48px;height:48px;border-radius:12px;background:#fff;padding:3px;border:2px solid #38bdf8;flex:0 0 auto;object-fit:contain;">
       <div>
-        <h1>Finance — Cổng Thu - Chi &amp; Chứng Từ</h1>
-        <div class="sub">Easy Trip · Chụp hóa đơn / dán bill (Ctrl+V) · Tự động khớp chuyến khách</div>
+        <h1>Babysitter Vietnam — Cổng Thu - Chi &amp; Chứng Từ</h1>
+        <div class="sub">Quản lý thu chi Bảo mẫu &amp; Visa · Chụp hóa đơn / dán bill (Ctrl+V) · Tự động đối soát</div>
       </div>
     </div>
     {top_action}
+  </div>
+
+  <div class="bank-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <strong style="color:#38bdf8;font-size:13.5px;">🏦 Thông tin Chuyển khoản Công ty (Vietcombank — Babysitter Vietnam)</strong>
+      <button type="button" class="act-btn act-sync" onclick="copyBankInfo(this)">📋 Copy thông tin NH</button>
+    </div>
+    <div class="bank-grid">
+      <div><span style="color:#94a3b8;">Bank Account Name:</span><br><strong>BABYSITTER VIETNAM ONE MEMBER COMPANY LIMITED</strong></div>
+      <div><span style="color:#94a3b8;">Bank Name:</span><br><strong>Bank for Foreign Trade of Vietnam (Vietcombank)</strong></div>
+      <div><span style="color:#94a3b8;">Account Number / SWIFT:</span><br><strong>1056275448</strong> · SWIFT: <strong>BFTVVNVX</strong></div>
+      <div><span style="color:#94a3b8;">Recipient Address &amp; Postal Code:</span><br><strong>12 Duong Quang Ham Street, Nam Nha Trang Ward, Khanh Hoa Province · 57136</strong></div>
+    </div>
+    <div class="bank-warn">⚠️ Please write the full bank account name clearly. If the name is incomplete, our bank will reject the transfer.</div>
   </div>
 
   <div class="card" id="qa-staff-card" style="display:none;border-color:#ef4444;background:rgba(127,29,29,0.22);">
@@ -1533,9 +1555,28 @@ const CATS_CHI = [
   ['Chi phí khác', '📦 [CHI] Chi phí khác']
 ];
 const CATS_THU = [
-  ['Thu tiền khách', '💰 [THU] Thu tiền khách (Đẩy vào Xác nhận THU)'],
+  ['Thu tiền dịch vụ Bảo mẫu (Standard / VIP)', '🍼 [THU] Thu tiền dịch vụ Bảo mẫu (Standard / VIP)'],
+  ['Thu tiền đặt cọc Bảo mẫu (30%)', '👶 [THU] Thu tiền đặt cọc Bảo mẫu (30%)'],
+  ['Thu phụ phí Bảo mẫu (Đêm / Resort / >2 bé)', '🌙 [THU] Thu phụ phí Bảo mẫu (Đêm / Resort / >2 bé)'],
+  ['Thu tiền khách', '💰 [THU] Thu tiền khách Visa / Bus (Đẩy vào Xác nhận THU)'],
   ['Thu khác', '💵 [THU] Thu khác (Lưu kho đối soát)']
 ];
+function copyBankInfo(btn) {{
+  const txt = [
+    'Bank Account name: BABYSITTER VIETNAM ONE MEMBER COMPANY LIMITED',
+    'Bank name: Bank for Foreign Trade of Vietnam (Vietcombank)',
+    'Account number: 1056275448',
+    'SWIFT Code: BFTVVNVX',
+    'Recipient address: 12 Duong Quang Ham Street, Nam Nha Trang Ward, Khanh Hoa Province',
+    'Postal Code: 57136',
+    'Note: Please write the full bank account name clearly. If the name is incomplete, our bank will reject the transfer'
+  ].join('\\n');
+  navigator.clipboard?.writeText(txt).then(() => {{
+    const old = btn.textContent;
+    btn.textContent = '✅ Đã copy';
+    setTimeout(() => btn.textContent = old, 1800);
+  }});
+}}
 const CATS_SODU = [
   ['Cập nhật số dư tài khoản', '🏦 [SỐ DƯ] Cập nhật số dư tài khoản (Không phát sinh thu/chi)']
 ];

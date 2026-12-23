@@ -164,13 +164,13 @@ def _make_icon_png(size=180):
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(raw, 6)) + chunk(b"IEND", b"")
 
 
-ICON_VER = "easytrip2"
-LOGO_FILE = pathlib.Path(__file__).resolve().parent / "assets" / "easytrip-logo.png"
+ICON_VER = "bsv2026"
+LOGO_FILE = pathlib.Path(__file__).resolve().parent / "assets" / "babysitter-logo.png"
 ICON_PNG_BYTES = LOGO_FILE.read_bytes() if LOGO_FILE.exists() else _make_icon_png(180)
 MANIFEST_JSON_BYTES = json.dumps({
-    "name": "Finance",
+    "name": "Babysitter & EasyTrip Finance",
     "short_name": "Finance",
-    "start_url": "/",
+    "start_url": "/pnl",
     "display": "standalone",
     "background_color": "#070b14",
     "theme_color": "#070b14",
