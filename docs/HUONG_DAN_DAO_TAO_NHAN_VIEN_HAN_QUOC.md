@@ -1,13 +1,13 @@
-# Easy Trip & Visa — 한국어 직원 실무 교육 & 비자런 표준 매뉴얼 (2026)
-> **CẨM NANG ĐÀO TẠO NHÂN VIÊN HÀN QUỐC — CHUẨN DỊCH VỤ VISA & QUY TRÌNH PHỐI HỢP VẬN HÀNH**
+# Babysitter Vietnam × Easy Trip & Visa — 한국어 직원 실무 교육 & 비자런 표준 매뉴얼 (2026 최신판)
+> **CẨM NANG ĐÀO TẠO NHÂN VIÊN HÀN QUỐC — CHUẨN DỊCH VỤ VISA & QUY TRÌNH PHỐI HỢP VẬN HÀNH (CẬP NHẬT 2026-12-23)**
 
 ---
 
 ## 1. 회사 소개 및 공식 채널 (Thông tin Công ty & Kênh chính thức)
-- **법인명:** Công ty TNHH Easy Trip & Visa (`EASY TRIP & VISA CO. LTD`)
-- **사업자등록번호 (MST):** `4202051389`
-- **본사 사무실:** `21 Phan Vinh, Phường Vĩnh Nguyên (Nam Nha Trang), Khánh Hòa` ([Google Maps](https://maps.app.goo.gl/hPNMWxUAmm4VcgWK9))
-- **한국어 공식 웹사이트 (가격 기준):** `https://www.easytripvisa.com/korean`
+- **통합 법인명:** **Công ty TNHH Babysitter Vietnam** (`BABYSITTER VIETNAM ONE MEMBER COMPANY LIMITED`)
+- **사업자등록번호 (MST):** `4202015912` *(Easy Trip & Visa 운영·재무 통합 법인)*
+- **본사 사무실:** `21 Phan Vinh, Phường Vĩnh Nguyên (Nam Nha Trang), Khánh Hòa` ([Google Maps](https://maps.app.goo.gl/3TS54DNRU3vrT2g59))
+- **한국어 공식 웹사이트 (가격·AI 검색·예약 기준):** `https://www.babysittervietnam.com/visa/ko/` (베이비시터 서비스: `https://www.babysittervietnam.com/ko/`)
 - **공식 고객 채널:**
   - **카카오톡 오픈채팅 (KakaoTalk):** `https://open.kakao.com/o/shnltJHh`
   - **WhatsApp / Zalo CSKH:** `+84 853 201 277`
@@ -17,7 +17,7 @@
 ---
 
 ## 2. 한국어 웹사이트(`/korean`) 공식 판매 요금표 (Bảng giá niêm yết chuẩn `/korean`)
-> ⚠️ **중요 원칙:** 한국인 고객 및 일반 개인 고객에게는 반드시 `https://www.easytripvisa.com/korean` 정가를 기준으로 안내합니다.
+> ⚠️ **중요 원칙:** 한국인 고객 및 일반 개인 고객에게는 반드시 `https://www.babysittervietnam.com/visa/ko/` 정가를 기준으로 안내합니다. (사이트 내 **AI 스마트 검색** 버튼으로 노선·가격·규정 즉시 검색 가능)
 
 ### 2.1. 비자런 왕복 버스 + 비자 패키지 (나트랑 / 다낭 / 하노이)
 
@@ -30,7 +30,7 @@
 | **나트랑 ⇄ 목바이 올인클루시브 단수 (버스+90일+캄보디아 비자)** | **화·목·일** `21:30` · **13:00 귀환** | **`5,000,000 VND`** | 캄보디아 비자 포함 (단, 카자흐스탄은 캄보디아 온라인 비자 불가) |
 | **나트랑 ⇄ 목바이 올인클루시브 복수 (버스+Multi+캄보디아)** | **화·목·일** `21:30` · **13:00 귀환** | **`6,000,000 VND`** | 90일 복수(Multi) + 캄보디아 비자 포함 |
 | **다낭 ⇄ 라오바오(Lao Bảo, 라오스) 45일 무비자** | **월~토** `05:30` 출발 · 당일 `18:30` 복귀 | **`950,000 VND`** | 당일 왕복 버스 전용 |
-| **다낭 ⇄ 라오바오(Lao Bảo) 90일 E-비자** | **월~금** `05:30` 출발 (90분 처리 `11:30~13:30`) · `18:30` 복귀 | **`3,800,000 VND`** | **3일 이상 사전 예약 시 `3,550,000 VND`** (라오스 비자 별도) |
+| **다낭 ⇄ 라오바오(Lao Bảo, 라오스) 90일 E-비자** | **월~금** `05:30` 출발 (90분 처리 `11:30~13:30`) · `18:30` 복귀 | **`3,800,000 VND`** | **3일 이상 사전 예약 시 `3,550,000 VND`** · 라오스 단사반(Dansavan) 국경 현금 수수료 **`225,000đ`** |
 | **하노이 ⇄ 후응이(Hữu Nghị, 중국 접경)** | **매일** `09:00` 리무진 출발 · `20:00` 복귀 | **`1,200,000 VND`** (차량) / **`3,400,000 VND`** (90일) | 리무진 9~11인승 운행 |
 
 ### 2.2. 단독 E-비자, 어린이, 공항 패스트트랙 및 추가 서비스
@@ -63,19 +63,21 @@
 한국어 채널 및 한국인 직원 응대 시 아래 **2가지 결제 경로만** 사용합니다:
 
 1. **일반 개인 고객 (세금계산서 미발행 / `세금계산서 불필요`):**
-   - **판매 가격:** `https://www.easytripvisa.com/korean` 웹사이트 정가 그대로 적용.
+   - **판매 가격:** `https://www.babysittervietnam.com/visa/ko/` 웹사이트 정가 그대로 적용.
    - **입금 계좌 (BIDV 개인 계좌):**
      - 은행: **BIDV (Bank for Investment and Development of Vietnam)**
      - 예금주: **`LY VIET HOANG`**
      - 계좌번호: **`8836142054`**
    - 기타 결제: 나트랑 사무실(`21 Phan Vinh`) 방문 현금(VND/USD) 또는 **USDT** 결제.
 
-2. **세금계산서 발행 요청 고객 (Xuất hóa đơn VAT):**
-   - **판매 가격:** **웹사이트 정가 + 8% 부가세(VAT)** 가산하여 안내 (예: `4,000,000 VND` × `1.08` = **`4,320,000 VND`**).
-   - **입금 계좌 (VCB 법인 계좌):**
-     - 은행: **Vietcombank (VCB)**
-     - 예금주: **`EASY TRIP & VISA CO. LTD`**
-     - 계좌번호: **`1068582577`** (VCB OneQR: `QRPACQ1ZZZZ50600546` | SWIFT: `BFTVVNVX`)
+2. **세금계산서 발행 요청 고객 (Xuất hóa đơn VAT +8%):**
+   - **판매 가격:** **웹사이트 정가 + 8% 부가세(VAT)** 가산하여 안내 (예: `4,000,000 VND` × `1.08` = **`4,320,000 VND`**). *(※ 2027년 1월 1일부터 베트남 부가세법 `48/2024/QH15`에 따라 10% 전환 여부 재확인 필요)*
+   - **입금 계좌 (VCB 법인 계좌 — Babysitter Vietnam):**
+     - 은행: **Bank for Foreign Trade of Vietnam (Vietcombank / VCB)**
+     - 예금주 (필수 전체 표기): **`BABYSITTER VIETNAM ONE MEMBER COMPANY LIMITED`**
+     - 계좌번호: **`1056275448`** (SWIFT Code: **`BFTVVNVX`**)
+     - 수취인 주소: **`12 Duong Quang Ham Street, Nam Nha Trang Ward, Khanh Hoa Province`** · 우편번호: **`57136`**
+     - ⚠️ *해외/법인 송금 시 예금주 전체 이름을 정확히 기재해야 은행에서 반려되지 않습니다.*
 
 ---
 
@@ -95,7 +97,7 @@
 2. **[2단계 — 운영팀 예약 보고]** 확인된 고객 정보(희망 날짜, 인원, 노선)를 **운영팀(Bộ phận Vận hành)**에 즉시 보고합니다.
 3. **[3단계 — 자료 수령]** 운영팀으로부터 **버스 좌석 배치도**, **상세 서비스 설명**, **서류 요구사항**, **판매 규칙 및(기존 고객 시) 권장 할인가**를 전달받습니다.
 4. **[4단계 — 고객 선택 안내]** 고객에게 좌석 배치도(흰색 칸=선택 가능, 노란색 X=예약됨), 출발 일시(`04 Trần Phú 21:15` / `40 Hòn Chồng 21:30`), 서비스 패키지를 안내하여 선택받습니다. (A11, B11, 13~20번 좌석은 존재하지 않음!)
-5. **[5단계 — 견적 안내 & 결제 수령]** `easytripvisa.com/korean` 기준 금액(세금계산서 요청 시 `+8%`, 기존 고객은 운영팀 승인 금액)을 안내하고 **BIDV 개인(`8836142054`)** 또는 **VCB 법인(`1068582577`, +8%)**으로 입금을 받습니다.
+5. **[5단계 — 견적 안내 & 결제 수령]** `babysittervietnam.com/visa/ko/` 기준 금액(세금계산서 요청 시 `+8%`, 기존 고객은 운영팀 승인 금액)을 안내하고 **BIDV 개인(`8836142054`)** 또는 **VCB 법인(`1056275448` · `BABYSITTER VIETNAM ONE MEMBER COMPANY LIMITED`, +8%)**으로 입금을 받습니다. (입금 영수증은 운영팀이 `/thu-chi` 및 Lark `Khách ngoài sổ`에 업로드)
 6. **[6단계 — 입금 확인 보고]** 고객의 이체 확인증(송금 캡처)을 받아 **운영팀에 결제 완료를 확인 요청**합니다.
 7. **[7단계 — 영수증 수령]** 운영팀이 입금 확인 후 회사 공식 빨간 직인(Mộc đỏ)이 찍힌 **영수증(Receipt)**을 한국어 직원에게 전달합니다.
 8. **[8단계 — 영수증 발송]** 한국어 직원이 **영수증 사진**을 고객에게 즉시 발송하여 예약을 최종 확정합니다.
