@@ -154,6 +154,18 @@ def init_db():
             ON trip_history(order_id)
             WHERE order_id IS NOT NULL AND order_id != ''
         """)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS lark_outbox (
+                outbox_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                source_endpoint TEXT NOT NULL,
+                payload_json TEXT NOT NULL,
+                last_error TEXT,
+                attempts INTEGER DEFAULT 1,
+                status TEXT DEFAULT 'PENDING',
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                sent_at TIMESTAMP
+            )
+        """)
 
 
 # Khởi tạo DB ngay khi module được import
@@ -812,6 +824,63 @@ def confirm_trip_paid(order_id: str) -> bool:
             WHERE customer_id = ?
         """, (cust_id,))
     return True
+
+
+def enqueue_lark_outbox(source_endpoint: str, payload_dict: dict, last_error: str = "") -> int:
+    """Lưu tạm đơn vào SQLite lark_outbox khi ghi Lark thất bại để retry, không mất lead."""
+    import json as _json
+    conn = get_db_connection()
+    with conn:
+        cur = conn.execute(
+            """
+            INSERT INTO lark_outbox (source_endpoint, payload_json, last_error, attempts, status)
+            VALUES (?, ?, ?, 1, 'PENDING')
+            """,
+            (source_endpoint, _json.dumps(payload_dict, ensure_ascii=False), (last_error or "")[:500]),
+        )
+        return int(cur.lastrowid or 0)
+
+
+def list_pending_outbox(limit: int = 50) -> list[dict]:
+    """Lấy danh sách các đơn đang chờ đẩy lại lên Lark."""
+    conn = get_db_connection()
+    rows = conn.execute(
+        """
+        SELECT outbox_id, source_endpoint, payload_json, last_error, attempts, created_at
+        FROM lark_outbox
+        WHERE status = 'PENDING'
+        ORDER BY outbox_id ASC
+        LIMIT ?
+        """,
+        (limit,),
+    ).fetchall()
+    return [
+        {
+            "outbox_id": r[0],
+            "source_endpoint": r[1],
+            "payload_json": r[2],
+            "last_error": r[3] or "",
+            "attempts": r[4] or 1,
+            "created_at": r[5] or "",
+        }
+        for r in rows
+    ]
+
+
+def mark_outbox_result(outbox_id: int, ok: bool, error: str = "") -> None:
+    """Cập nhật trạng thái outbox sau khi thử đẩy lại lên Lark."""
+    conn = get_db_connection()
+    with conn:
+        if ok:
+            conn.execute(
+                "UPDATE lark_outbox SET status = 'SENT', sent_at = CURRENT_TIMESTAMP, attempts = attempts + 1 WHERE outbox_id = ?",
+                (outbox_id,),
+            )
+        else:
+            conn.execute(
+                "UPDATE lark_outbox SET attempts = attempts + 1, last_error = ? WHERE outbox_id = ?",
+                ((error or "")[:500], outbox_id),
+            )
 
 
 def save_chat_message(session_id: str, platform: str, role: str, content: str, customer_id: Optional[int] = None):

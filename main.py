@@ -1288,6 +1288,28 @@ async def public_visa_lead(payload: PublicVisaLeadRequest, request: Request):
             "accepted_at_vn": audit["accepted_at_vn"],
             "consent_sha256": audit["sha256_digest"],
         }
+    err_msg = result.get("error") or "Could not save order to Lark Base right now."
+    try:
+        customer_memory.enqueue_lark_outbox(
+            "/api/public/visa-lead",
+            {
+                "ho_ten": order_obj.ho_ten,
+                "nam_sinh": order_obj.nam_sinh,
+                "quoc_tich": order_obj.quoc_tich,
+                "loai_visa": order_obj.loai_visa,
+                "ngay_khoi_hanh": order_obj.ngay_khoi_hanh,
+                "diem_don": order_obj.diem_don,
+                "ghe_chon": order_obj.ghe_chon,
+                "so_dien_thoai": order_obj.so_dien_thoai,
+                "ngon_ngu": order_obj.ngon_ngu,
+                "gia_vnd": order_obj.gia_vnd,
+                "ghi_chu": order_obj.ghi_chu,
+                "channel": f"Web /visa/ ({payload.language})",
+            },
+            last_error=err_msg,
+        )
+    except Exception as e_ob:
+        print("⚠️ Enqueue lark_outbox (/visa-lead) lỗi:", e_ob)
     return {
         "ok": False,
         "order_id": order_id,
@@ -1295,7 +1317,7 @@ async def public_visa_lead(payload: PublicVisaLeadRequest, request: Request):
         "consent_version": audit["consent_version"],
         "accepted_at_vn": audit["accepted_at_vn"],
         "consent_sha256": audit["sha256_digest"],
-        "error": result.get("error") or "Could not save order to Lark Base right now.",
+        "error": err_msg,
     }
 
 
@@ -1401,7 +1423,29 @@ async def public_babysitter_lead(request: Request):
                 print("⚠️ Gửi thông báo nổ đơn Babysitter tới topic Booking lỗi:", e_bsv)
         return {"ok": True, "order_id": order_id, "request_id": req_id}
 
-    return {"ok": False, "order_id": order_id, "error": result.get("error") or "Failed to log Babysitter lead"}
+    err_msg = result.get("error") or "Failed to log Babysitter lead"
+    try:
+        customer_memory.enqueue_lark_outbox(
+            "/api/public/babysitter-lead",
+            {
+                "ho_ten": order_obj.ho_ten,
+                "nam_sinh": order_obj.nam_sinh,
+                "quoc_tich": order_obj.quoc_tich,
+                "loai_visa": order_obj.loai_visa,
+                "ngay_khoi_hanh": order_obj.ngay_khoi_hanh,
+                "diem_don": order_obj.diem_don,
+                "ghe_chon": order_obj.ghe_chon,
+                "so_dien_thoai": order_obj.so_dien_thoai,
+                "ngon_ngu": order_obj.ngon_ngu,
+                "gia_vnd": order_obj.gia_vnd,
+                "ghi_chu": order_obj.ghi_chu,
+                "channel": f"Web Babysitter ({lang})",
+            },
+            last_error=err_msg,
+        )
+    except Exception as e_ob:
+        print("⚠️ Enqueue lark_outbox (/babysitter-lead) lỗi:", e_ob)
+    return {"ok": False, "order_id": order_id, "error": err_msg}
 
 
 @app.post("/admin/contracts/generate", dependencies=[Depends(verify_admin_access)])
@@ -2195,6 +2239,53 @@ try:
     _register_pnl_routes(app)
 except Exception as _e_pnl:
     print(f"⚠️ Không thể gắn pnl_bridge: {_e_pnl}")
+
+
+@app.get("/hq", response_class=HTMLResponse)
+async def hq_control_tower(request: Request):
+    """Cổng Quản Trị Tổng Hợp (1 nguồn duy nhất) dùng chung phiên đăng nhập DASHBOARD_PIN (/pnl)."""
+    from pnl_suite.hq_dashboard import _is_hq_admin, render_hq_html
+    if not _is_hq_admin(request):
+        return RedirectResponse(url="/pnl", status_code=303)
+    return HTMLResponse(content=render_hq_html(customer_memory.DB_PATH))
+
+
+@app.post("/api/hq/retry-outbox")
+async def hq_retry_outbox(request: Request):
+    """Thử đẩy lại các đơn đang kẹt trong lark_outbox lên Lark Base."""
+    from pnl_suite.hq_dashboard import _is_hq_admin
+    if not _is_hq_admin(request):
+        raise HTTPException(status_code=401, detail="Unauthorized")
+    pending = customer_memory.list_pending_outbox(limit=30)
+    sent_cnt = 0
+    fail_cnt = 0
+    for item in pending:
+        try:
+            p = json.loads(item["payload_json"])
+            obj = SimpleNamespace(
+                ho_ten=p.get("ho_ten", ""),
+                nam_sinh=p.get("nam_sinh", ""),
+                quoc_tich=p.get("quoc_tich", ""),
+                loai_visa=p.get("loai_visa", ""),
+                ngay_khoi_hanh=p.get("ngay_khoi_hanh", ""),
+                diem_don=p.get("diem_don", ""),
+                ghe_chon=p.get("ghe_chon", ""),
+                so_dien_thoai=p.get("so_dien_thoai", ""),
+                ngon_ngu=p.get("ngon_ngu", "en"),
+                gia_vnd=p.get("gia_vnd", 0),
+                ghi_chu=p.get("ghi_chu", ""),
+            )
+            res = await create_order(obj, channel=p.get("channel", "Outbox Retry"), agent="Direct", table_id="tblSj1LvcRzyUn0d")
+            ok = bool(res.get("ok"))
+            customer_memory.mark_outbox_result(item["outbox_id"], ok, res.get("error") or "")
+            if ok:
+                sent_cnt += 1
+            else:
+                fail_cnt += 1
+        except Exception as e_item:
+            customer_memory.mark_outbox_result(item["outbox_id"], False, str(e_item))
+            fail_cnt += 1
+    return {"ok": True, "sent": sent_cnt, "failed": fail_cnt}
 
 
 @app.get("/api/system/bot-mode")
