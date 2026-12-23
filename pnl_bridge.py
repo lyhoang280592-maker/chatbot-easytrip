@@ -29,14 +29,24 @@ def _ensure_pnl_server() -> int:
         if pnl_dir_str not in sys.path:
             sys.path.insert(0, pnl_dir_str)
 
+        import generate_pnl_report as engine  # type: ignore
         import pnl_server  # type: ignore
         import voucher_portal  # type: ignore
 
         raw_db = os.getenv("DATABASE_PATH", "").strip()
         if raw_db and os.path.isabs(raw_db):
+            import shutil
             disk_out = pathlib.Path(raw_db).parent / "pnl_output"
             disk_out.mkdir(parents=True, exist_ok=True)
             (disk_out / "uploads").mkdir(parents=True, exist_ok=True)
+            seed_dir = _PNL_DIR / "output"
+            if seed_dir.exists():
+                for fname in ("PnL_Dashboard.html", "pnl_snapshot.json"):
+                    src_f = seed_dir / fname
+                    dst_f = disk_out / fname
+                    if src_f.exists() and not dst_f.exists():
+                        shutil.copy2(str(src_f), str(dst_f))
+            engine.OUT_DIR = disk_out
             pnl_server.OUT_DIR = disk_out
             voucher_portal.OUT_DIR = disk_out
             voucher_portal.UPLOAD_DIR = disk_out / "uploads"
