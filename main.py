@@ -2288,6 +2288,16 @@ async def hq_retry_outbox(request: Request):
     return {"ok": True, "sent": sent_cnt, "failed": fail_cnt}
 
 
+@app.post("/api/hq/reconcile")
+async def hq_reconcile_endpoint(request: Request):
+    """Chạy kiểm tra toàn diện & đối soát hệ thống cho Tổng Quản Lý (/hq)."""
+    from pnl_suite.hq_dashboard import _is_hq_admin
+    from pnl_suite.reconcile_engine import run_hq_reconcile
+    if not _is_hq_admin(request):
+        raise HTTPException(status_code=401, detail="Unauthorized")
+    return run_hq_reconcile(customer_memory.DB_PATH)
+
+
 @app.get("/api/system/bot-mode")
 async def get_system_bot_mode():
     """Lấy trạng thái hoạt động của Bot toàn hệ thống"""

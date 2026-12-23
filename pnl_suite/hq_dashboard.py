@@ -207,12 +207,14 @@ def render_hq_html(db_path: str) -> str:
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
         <div class="k">Hàng đợi đồng bộ Lark Outbox ({m['outbox_pending']} đang chờ)</div>
         <button class="btn primary" type="button" onclick="retryOutbox()">🔄 Đẩy lại Lark ngay</button>
+        <button class="btn" type="button" onclick="runReconcile()">🔍 Quét &amp; Đối soát</button>
       </div>
       <table>
         <thead><tr><th>ID</th><th>Nguồn</th><th>Lần thử</th><th>Thời gian</th><th>Lỗi gần nhất</th></tr></thead>
         <tbody>{outbox_rows_html}</tbody>
       </table>
       <div id="retry-msg" class="sub" style="margin-top:8px"></div>
+      <div id="reconcile-box" class="sub" style="margin-top:8px"></div>
     </div>
     <div class="card">
       <div class="k" style="margin-bottom:10px">Kiểm soát Rủi ro &amp; Bảo mật</div>
@@ -248,6 +250,19 @@ async function retryOutbox() {{
     if ((d.sent || 0) > 0) setTimeout(() => location.reload(), 900);
   }} catch (e) {{
     el.textContent = 'Lỗi kết nối: ' + e;
+  }}
+}}
+async function runReconcile() {{
+  const box = document.getElementById('reconcile-box');
+  box.textContent = 'Đang quét SQLite, sổ thu chi, Persistent Disk & mốc thuế...';
+  try {{
+    const r = await fetch('/api/hq/reconcile', {{ method: 'POST' }});
+    const d = await r.json();
+    const okHtml = (d.checks || []).map(x => '<div style="color:#15803d">✅ ' + x + '</div>').join('');
+    const wHtml = (d.warnings || []).map(x => '<div style="color:#b45309">⚠️ ' + x + '</div>').join('');
+    box.innerHTML = '<div><strong>Kết quả đối soát (' + (d.checked_at || '') + '):</strong></div>' + okHtml + wHtml;
+  }} catch (e) {{
+    box.textContent = 'Lỗi đối soát: ' + e;
   }}
 }}
 </script>
