@@ -2765,9 +2765,9 @@ def get_payment_detail_message(method: str, lang: str = "ru") -> str:
 
                 "🏦 Банк: Joint Stock Commercial Bank for Foreign Trade of Viet Nam (Vietcombank)\n"
 
-                "👤 Получатель: EASY TRIP & VISA CO. LTD\n"
+                "👤 Получатель: BABYSITTER VIETNAM ONE MEMBER COMPANY LIMITED\n"
 
-                "🔢 Номер счета: `1068582577`\n"
+                "🔢 Номер счета: `1056275448`\n"
 
                 "🌐 SWIFT-код: `BFTVVNVX`\n"
 
@@ -2801,7 +2801,7 @@ def get_payment_detail_message(method: str, lang: str = "ru") -> str:
 
                 "👤 Chủ tài khoản: CONG TY TNHH EASY TRIP & VISA\n"
 
-                "🔢 Số tài khoản: `1068582577`\n"
+                "🔢 Số tài khoản: `1056275448`\n"
 
                 "🌐 Mã SWIFT: `BFTVVNVX`\n"
 
@@ -2833,9 +2833,9 @@ def get_payment_detail_message(method: str, lang: str = "ru") -> str:
 
                 "🏦 Bank: Joint Stock Commercial Bank for Foreign Trade of Viet Nam (Vietcombank)\n"
 
-                "👤 Beneficiary: EASY TRIP & VISA CO. LTD\n"
+                "👤 Beneficiary: BABYSITTER VIETNAM ONE MEMBER COMPANY LIMITED\n"
 
-                "🔢 Account Number: `1068582577`\n"
+                "🔢 Account Number: `1056275448`\n"
 
                 "🌐 SWIFT Code: `BFTVVNVX`\n"
 
@@ -2875,7 +2875,7 @@ def get_payment_detail_message(method: str, lang: str = "ru") -> str:
 
                 "👤 Получатель: CONG TY TNHH EASY TRIP & VISA\n"
 
-                "🔢 Номер счета: `1068582577` (или межбанковский перевод Napas 24/7 на счет VRB)\n"
+                "🔢 Номер счета: `1056275448` (или межбанковский перевод Napas 24/7 на счет VRB)\n"
 
                 "📝 Назначение перевода: `[Имя Фамилия] [Год рождения]`\n"
 
@@ -2915,7 +2915,7 @@ def get_payment_detail_message(method: str, lang: str = "ru") -> str:
 
                 "👤 Chủ tài khoản: CONG TY TNHH EASY TRIP & VISA\n"
 
-                "🔢 Số tài khoản: `1068582577` (hoặc chuyển khoản liên ngân hàng Napas 24/7)\n"
+                "🔢 Số tài khoản: `1056275448` (hoặc chuyển khoản liên ngân hàng Napas 24/7)\n"
 
                 "📝 Cú pháp nội dung: `[Họ tên khách] [năm sinh]`\n"
 
@@ -2955,7 +2955,7 @@ def get_payment_detail_message(method: str, lang: str = "ru") -> str:
 
                 "👤 Beneficiary: CONG TY TNHH EASY TRIP & VISA\n"
 
-                "🔢 Account Number: `1068582577`\n"
+                "🔢 Account Number: `1056275448`\n"
 
                 "📝 Transfer Memo: `[Full Name] [Year of Birth]`\n"
 
@@ -3055,11 +3055,11 @@ def get_payment_instruction_text(lang: str = "ru") -> str:
 
             "💳 Способы оплаты (Easy Trip & Visa):\n"
 
-            "🏦 1. Vietcombank (VCB): `1068582577` (EASY TRIP & VISA CO. LTD)\n"
+            "🏦 1. Vietcombank (VCB): `1056275448` (BABYSITTER VIETNAM ONE MEMBER COMPANY LIMITED)\n"
 
             "   📝 Назначение: `[Имя Фамилия] [Год рождения]` (Пример: IVANOV 1997)\n"
 
-            "🏦 2. VRB Bank: `1068582577`\n"
+            "🏦 2. VRB Bank: `1056275448`\n"
 
             "   📝 Назначение: `[Имя Фамилия] [Год рождения]` (Пример: IVANOV 1997)\n"
 
@@ -3081,11 +3081,11 @@ def get_payment_instruction_text(lang: str = "ru") -> str:
 
             "💳 Thông tin thanh toán (Easy Trip & Visa):\n"
 
-            "🏦 1. Vietcombank (VCB): `1068582577` (CONG TY TNHH EASY TRIP & VISA)\n"
+            "🏦 1. Vietcombank (VCB): `1056275448` (CONG TY TNHH EASY TRIP & VISA)\n"
 
             "   📝 Cú pháp nội dung: `[Họ tên khách] [năm sinh]` (Ví dụ: IVANOV 1997)\n"
 
-            "🏦 2. Ngân hàng Việt - Nga (VRB): `1068582577`\n"
+            "🏦 2. Ngân hàng Việt - Nga (VRB): `1056275448`\n"
 
             "   📝 Cú pháp nội dung: `[Họ tên khách] [năm sinh]` (Ví dụ: IVANOV 1997)\n"
 
@@ -3107,11 +3107,11 @@ def get_payment_instruction_text(lang: str = "ru") -> str:
 
             "💳 Payment Details (Easy Trip & Visa):\n"
 
-            "🏦 1. Vietcombank (VCB): `1068582577` (EASY TRIP & VISA CO. LTD)\n"
+            "🏦 1. Vietcombank (VCB): `1056275448` (BABYSITTER VIETNAM ONE MEMBER COMPANY LIMITED)\n"
 
             "   📝 Memo: `[Full Name] [Year of Birth]` (Example: IVANOV 1997)\n"
 
-            "🏦 2. VRB Bank: `1068582577`\n"
+            "🏦 2. VRB Bank: `1056275448`\n"
 
             "   📝 Memo: `[Full Name] [Year of Birth]` (Example: IVANOV 1997)\n"
 

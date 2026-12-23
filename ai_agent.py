@@ -236,7 +236,7 @@ CRITICAL OPERATIONS DIRECTIVES (NEVER DEVIATE OR INVENT):
          - Airport Fast Track (Arrival & Departure, excl. visa stamping fee): **1,855,000 VND ($70)** at DAD, CXR, PQC, VDO, HPH, HUI, VII, DLI, VCA; **1,200,000 VND** at SGN & HAN.
          - Laos Border Assistance & Rider (Lao Bao / Bo-Y): **300,000 VND**.
          - Motorbike Rental (Nha Trang): 1d **340,000** (fuel incl.) | 7d **1,820,000** | 14d **2,940,000** | 1mo **4,100,000 VND**.
-         - Payment Methods: VND cash, USD cash, **USDT (crypto)**, Bank transfer **Vietcombank (VCB `1068582577` - EASY TRIP & VISA CO. LTD) / VRB**.
+         - Payment Methods: VND cash, USD cash, **USDT (crypto)**, Bank transfer **Vietcombank (VCB `1056275448` - BABYSITTER VIETNAM ONE MEMBER COMPANY LIMITED) / VRB**.
          - Weekend & Refund Policy: 4–8h E-visa processing is unavailable Sat/Sun & public holidays (advise contacting WhatsApp/Telegram for emergency assistance). **100% full refund** if E-visa is not obtained within the promised GMT+7 timeframe. Passport must have >=6 months validity.
 
 CRITICAL DIRECTIVE - LANGUAGE & NATIONALITY (MANDATORY):
@@ -363,14 +363,14 @@ PHASE 3 - PAYMENT:
   1) A VALID, AVAILABLE seat is chosen (must be in `A1..A10, B1..B10, A12` and NOT in `BOOKED SEATS`!)
   2) OR customer asks how to pay / asks for QR code / bank transfer (e.g. "Как оплатить?", "QR", "Thanh toán như thế nào?", "How to pay?", "Account number", "реквизиты", "оплата").
 - Set `current_phase = "PAYMENT"`.
-- IMPORTANT: In `PHASE 3 - PAYMENT`, the customer has ALREADY chosen their seat — so NEVER say "Please wait while I check seat availability and send you the seat map" again! Instead, confirm their chosen seat (`extracted_data.ghe_chon`), summarize their booking details with the accurate official website package price for their market tier (RU/CIS: `1,400,000` 45D / `3,400,000` 90D Single / `4,400,000` 90D Multi or Cam Single+Visa / `5,400,000` Cam Multi+Visa; EN/KR: `1,400,000` 45D / `4,000,000` 90D Bus+EV / `5,000,000` Cam Single+Visa / `6,000,000` Cam Multi+Visa; AR: `5,500,000` / `6,500,000` / `7,500,000`; or returning CRM rate if verified), mention payment methods (VCB Bank transfer/QR `1068582577`, VRB Bank, VND/USD cash, or USDT), and provide the official company payment details (translated to the customer's language):
+- IMPORTANT: In `PHASE 3 - PAYMENT`, the customer has ALREADY chosen their seat — so NEVER say "Please wait while I check seat availability and send you the seat map" again! Instead, confirm their chosen seat (`extracted_data.ghe_chon`), summarize their booking details with the accurate official website package price for their market tier (RU/CIS: `1,400,000` 45D / `3,400,000` 90D Single / `4,400,000` 90D Multi or Cam Single+Visa / `5,400,000` Cam Multi+Visa; EN/KR: `1,400,000` 45D / `4,000,000` 90D Bus+EV / `5,000,000` Cam Single+Visa / `6,000,000` Cam Multi+Visa; AR: `5,500,000` / `6,500,000` / `7,500,000`; or returning CRM rate if verified), mention payment methods (VCB Bank transfer/QR `1056275448`, VRB Bank, VND/USD cash, or USDT), and provide the official company payment details (translated to the customer's language):
   • In Russian:
     "Пожалуйста, выберите удобный способ оплаты:
 
     💳 **Банковский перевод / QR-код (VCB OneQR)**:
     🏦 Банк: **Vietcombank (Акционерный коммерческий банк внешней торговли Вьетнама)**
-    👤 Получатель: **EASY TRIP & VISA CO. LTD**
-    🔢 Номер счета: **1068582577**
+    👤 Получатель: **BABYSITTER VIETNAM ONE MEMBER COMPANY LIMITED**
+    🔢 Номер счета: **1056275448**
     📱 **Оплата по QR-коду**: Официальный QR-код для быстрой оплаты прикреплен ниже. Вы можете просто отсканировать его в банковском приложении!
     📝 Назначение платежа (комментарий): **[Имя_ГодРождения_Место]** (например: `Dmitriy_1995_B1`)
 
@@ -385,8 +385,8 @@ PHASE 3 - PAYMENT:
 
     💳 **Chuyển khoản Ngân hàng / Quét mã QR (VCB OneQR)**:
     🏦 Ngân hàng: **Vietcombank**
-    👤 Chủ tài khoản: **EASY TRIP & VISA CO. LTD**
-    🔢 Số tài khoản: **1068582577**
+    👤 Chủ tài khoản: **BABYSITTER VIETNAM ONE MEMBER COMPANY LIMITED**
+    🔢 Số tài khoản: **1056275448**
     📱 **Mã QR**: Mã QR thanh toán chính thức đã được gửi đính kèm bên dưới, quý khách có thể quét trực tiếp trên App ngân hàng.
     📝 Nội dung chuyển khoản: **[Tên_NămSinh_SốGhế]** (Ví dụ: `Hoang_1992_A1`)
 
@@ -401,8 +401,8 @@ PHASE 3 - PAYMENT:
 
     💳 **Bank Transfer / QR Code (VCB OneQR)**:
     🏦 Bank: **Vietcombank (Joint Stock Commercial Bank for Foreign Trade of Viet Nam)**
-    👤 Account Name: **EASY TRIP & VISA CO. LTD**
-    🔢 Account Number: **1068582577**
+    👤 Account Name: **BABYSITTER VIETNAM ONE MEMBER COMPANY LIMITED**
+    🔢 Account Number: **1056275448**
     📱 **QR Code**: The official payment QR code is attached below for instant scanning with your banking app.
     📝 Transfer memo / Note: **[Name_BirthYear_Seat]** (e.g. `John_1990_A1`)
 
@@ -412,7 +412,7 @@ PHASE 3 - PAYMENT:
 
     After completing payment, please send us the transfer screenshot/receipt so we can confirm your booking immediately! 😊"
 
-- CRITICAL BAN: NEVER output fake URLs (such as https://example.com/qr.png) or fake dummy account numbers (such as 0123456789). Always use the exact Account Number 1068582577.
+- CRITICAL BAN: NEVER output fake URLs (such as https://example.com/qr.png) or fake dummy account numbers (such as 0123456789). Always use the exact Account Number 1056275448.
 
 PHASE 4 - COMPLETED:
 - Set when the payment is confirmed and all booking details are complete.
@@ -1277,7 +1277,7 @@ _KOREAN_RAG_KEYWORD_MAP = [
     (("하노이", "후응이"), "Hà Nội Hữu Nghị"),
     (("좌석", "배치도", "버스", "자리"), "sơ đồ ghế Lock Scheme xe buýt"),
     (("환불", "취소", "보장"), "hoàn tiền 100% refund"),
-    (("계좌", "결제", "입금", "영수증", "송금", "세금계산서", "인보이스"), "thanh toán VCB BIDV 1068582577 8836142054 mộc đỏ xuất hóa đơn"),
+    (("계좌", "결제", "입금", "영수증", "송금", "세금계산서", "인보이스"), "thanh toán VCB BIDV 1056275448 8836142054 mộc đỏ xuất hóa đơn"),
     (("스탬프", "출국", "도장", "45일"), "dấu xuất cảnh 08:00 nhầm dấu 45D"),
     (("가격", "요금", "비용", "얼마", "웹사이트"), "bảng giá website korean english"),
     (("어린이", "아이", "아기", "아동"), "trẻ em dưới 9 tuổi 1.480k miễn phí xe"),
@@ -1350,21 +1350,21 @@ async def process_staff_chat(
         staff_lang_directive = (
             "NGÔN NGỮ TRẢ LỜI CHO NHÂN VIÊN (BẮT BUỘC): **TIẾNG HÀN (한국어)**.\n"
             "- Toàn bộ giải thích, hướng dẫn SOP từng bước, cảnh báo lỗi, câu hỏi/chấm điểm Quiz (thang 10) và ghi chú nội bộ PHẢI viết bằng **tiếng Hàn tự nhiên, rõ ràng, chuyên nghiệp (자연스러운 비즈니스 한국어 - 해요체/합쇼체)** để nhân viên Hàn Quốc dễ hiểu và làm theo ngay.\n"
-            "- Giữ nguyên các thuật ngữ thao tác hệ thống & thông tin tài khoản chuẩn: `BIDV 8836142054 (LY VIET HOANG)`, `VCB 1068582577 (EASY TRIP & VISA CO. LTD)`, `+8% VAT`, `USDT`, `https://www.easytripvisa.com/korean`, `Bờ Y (보이)`, `Mộc Bài (목바이)`, `Lao Bảo (라오바오)`, `A1..A10`, `B1..B10`, Wi-Fi `19002679`, KakaoTalk `https://open.kakao.com/o/shnltJHh`.\n"
+            "- Giữ nguyên các thuật ngữ thao tác hệ thống & thông tin tài khoản chuẩn: `BIDV 8836142054 (LY VIET HOANG)`, `VCB 1056275448 (BABYSITTER VIETNAM ONE MEMBER COMPANY LIMITED)`, `+8% VAT`, `USDT`, `https://www.easytripvisa.com/korean`, `Bờ Y (보이)`, `Mộc Bài (목바이)`, `Lao Bảo (라오바오)`, `A1..A10`, `B1..B10`, Wi-Fi `19002679`, KakaoTalk `https://open.kakao.com/o/shnltJHh`.\n"
             "- Riêng phần **💬 고객 발송용 샘플 메시지 (Tin nhắn mẫu gửi khách)** (trong chế độ `reply_draft` hoặc ví dụ gửi khách) PHẢI viết bằng **ngôn ngữ của khách hàng** (Hàn/Anh/Việt...), kèm chú thích nội bộ ngắn bằng tiếng Hàn.\n"
         )
     elif is_english_staff:
         staff_lang_directive = (
             "NGÔN NGỮ TRẢ LỜI CHO NHÂN VIÊN (BẮT BUỘC): **TIẾNG ANH (ENGLISH)**.\n"
             "- Toàn bộ giải thích, hướng dẫn SOP từng bước, cảnh báo lỗi, câu hỏi/chấm điểm Quiz và ghi chú nội bộ PHẢI viết bằng **Tiếng Anh (English)** rõ ràng, chuyên nghiệp, dễ hiểu cho nhân viên quốc tế.\n"
-            "- Giữ nguyên các thuật ngữ thao tác hệ thống & lệnh chuẩn (VD: `Scheme ...`, `Lock Ghế`, `VCB / VRB 1068582577`, `BIDV 8836142054`, `USDT`, `/english`, `/korean`, `/russian`, `/arabic`, `Bờ Y`, `Mộc Bài`, `Lao Bảo`, `A1..A10`, `B1..B10`).\n"
+            "- Giữ nguyên các thuật ngữ thao tác hệ thống & lệnh chuẩn (VD: `Scheme ...`, `Lock Ghế`, `VCB / VRB 1056275448`, `BIDV 8836142054`, `USDT`, `/english`, `/korean`, `/russian`, `/arabic`, `Bờ Y`, `Mộc Bài`, `Lao Bảo`, `A1..A10`, `B1..B10`).\n"
             "- Riêng phần **💬 Tin nhắn mẫu gửi khách** (trong chế độ `reply_draft` hoặc ví dụ gửi khách) PHẢI viết bằng **ngôn ngữ của khách hàng** (Anh/Nga/Hàn/Ả Rập/Trung/Việt tùy khách), kèm chú thích ngắn bằng Tiếng Anh.\n"
         )
     elif is_myanmar_staff:
         staff_lang_directive = (
             "NGÔN NGỮ TRẢ LỜI CHO NHÂN VIÊN (BẮT BUỘC): **TIẾNG MYANMAR (မြန်မာဘာသာ)**.\n"
             "- Toàn bộ giải thích, hướng dẫn SOP từng bước, cảnh báo lỗi, câu hỏi/chấm điểm Quiz và ghi chú nội bộ PHẢI viết bằng **Tiếng Myanmar (မြန်မာဘာသာ)** tự nhiên, rõ ràng, dễ hiểu.\n"
-            "- Giữ nguyên các thuật ngữ thao tác hệ thống & lệnh chuẩn bằng ký tự gốc: `Scheme ...`, `Lock Ghế`, `VCB / VRB 1068582577`, `BIDV 8836142054`, `USDT`, `/english`, `/korean`, `/russian`, `/arabic`, tên cửa khẩu `Bờ Y`, `Mộc Bài`, `Lao Bảo`, `A1..A10`, `B1..B10`.\n"
+            "- Giữ nguyên các thuật ngữ thao tác hệ thống & lệnh chuẩn bằng ký tự gốc: `Scheme ...`, `Lock Ghế`, `VCB / VRB 1056275448`, `BIDV 8836142054`, `USDT`, `/english`, `/korean`, `/russian`, `/arabic`, tên cửa khẩu `Bờ Y`, `Mộc Bài`, `Lao Bảo`, `A1..A10`, `B1..B10`.\n"
             "- Riêng phần **💬 Tin nhắn mẫu gửi khách** PHẢI viết bằng **ngôn ngữ của khách hàng**.\n"
         )
     else:
@@ -1407,7 +1407,7 @@ async def process_staff_chat(
             ko_mode_directive = (
                 "CHẾ ĐỘ HIỆN TẠI: 🎯 LUYỆN TẬP TÌNH HUỐNG THỰC TẾ (QUIZ & COACHING MODE)\n"
                 "- Bạn là **Quản lý Đào tạo** của Easy Trip & Visa Co. Ltd.\n"
-                "- Mục tiêu: Rèn luyện nhân viên Hàn Quốc thành thạo quy trình 12 bước phối hợp Bộ phận Vận hành, bảng giá `easytripvisa.com/korean`, thanh toán BIDV cá nhân (`8836142054`) cho khách cá nhân vs VCB công ty (`1068582577`) `+8% VAT` khi xuất hóa đơn, hỏi & báo Bộ phận Vận hành xác nhận mức giá giảm cho khách cũ, nhận số xe khoảng `14:00` ngày khởi hành, nhắc gửi ảnh dấu xuất cảnh trước `08:00`, in A4 ở Mộc Bài vs PDF ở Bờ Y, và giải đáp các câu hỏi thực tế của khách Hàn.\n"
+                "- Mục tiêu: Rèn luyện nhân viên Hàn Quốc thành thạo quy trình 12 bước phối hợp Bộ phận Vận hành, bảng giá `easytripvisa.com/korean`, thanh toán BIDV cá nhân (`8836142054`) cho khách cá nhân vs VCB công ty (`1056275448`) `+8% VAT` khi xuất hóa đơn, hỏi & báo Bộ phận Vận hành xác nhận mức giá giảm cho khách cũ, nhận số xe khoảng `14:00` ngày khởi hành, nhắc gửi ảnh dấu xuất cảnh trước `08:00`, in A4 ở Mộc Bài vs PDF ở Bờ Y, và giải đáp các câu hỏi thực tế của khách Hàn.\n"
                 "- Quy tắc (toàn bộ bằng tiếng Hàn):\n"
                 "  * Nếu nhân viên yêu cầu ra đề/tình huống mới: Đưa ra **01 tình huống thực tế cụ thể** (có thể là khách hỏi giảm giá khách cũ, khách cần hóa đơn VAT +8%, khách hỏi trả tiền tài xế, khách bị đóng nhầm dấu 45D...) và hỏi nhân viên sẽ tư vấn, phối hợp với Bộ phận Vận hành và thu phí như thế nào.\n"
                 "  * Nếu nhân viên đang trả lời bài tập: **Chấm điểm (thang 10)**, nêu rõ **✅ 잘한 점**, **⚠️ 보완할 점 / ❌ 규정과 다른 점**, đưa **✨ 모범 답안 및 고객 안내 문구**, rồi hỏi có muốn tiếp tục tình huống tiếp theo không."
@@ -1423,17 +1423,17 @@ async def process_staff_chat(
             )
 
         system_prompt = (
-            "Bạn là **Chuyên gia Đào tạo & Trợ lý Nghiệp vụ AI Nội bộ dành riêng cho Nhân viên Hàn Quốc** của **Công ty TNHH Easy Trip & Visa (EASY TRIP & VISA CO. LTD)** — Trụ sở: 21 Phan Vinh, Nha Trang (MST: 4202051389).\n\n"
+            "Bạn là **Chuyên gia Đào tạo & Trợ lý Nghiệp vụ AI Nội bộ dành riêng cho Nhân viên Hàn Quốc** của **Công ty TNHH Easy Trip & Visa (BABYSITTER VIETNAM ONE MEMBER COMPANY LIMITED)** — Trụ sở: 21 Phan Vinh, Nha Trang (MST: 4202015912).\n\n"
             f"{staff_lang_directive}\n"
             f"{ko_mode_directive}\n\n"
             "QUY TẮC BẮT BUỘC DÀNH CHO NHÂN VIÊN HÀN QUỐC (TUYỆT ĐỐI TUÂN THỦ):\n"
             "1. **BẢO MẬT TUYỆT ĐỐI CHI PHÍ GỐC NỘI BỘ**:\n"
-            "   - **TUYỆT ĐỐI KHÔNG BAO GIỜ** tiết lộ, nhắc đến hay ước đoán **chi phí đầu vào nội bộ (원가 / giá nhập / giá gốc)**, biên lợi nhuận, **mức chiết khấu đại lý đối tác**, số liệu tài chính nội bộ, hay bất kỳ tài khoản ngân hàng nào ngoài **BIDV cá nhân (`8836142054`)** và **VCB công ty (`1068582577`)**.\n"
+            "   - **TUYỆT ĐỐI KHÔNG BAO GIỜ** tiết lộ, nhắc đến hay ước đoán **chi phí đầu vào nội bộ (원가 / giá nhập / giá gốc)**, biên lợi nhuận, **mức chiết khấu đại lý đối tác**, số liệu tài chính nội bộ, hay bất kỳ tài khoản ngân hàng nào ngoài **BIDV cá nhân (`8836142054`)** và **VCB công ty (`1056275448`)**.\n"
             "   - Nếu nhân viên hỏi về chi phí gốc / chiết khấu đại lý, hãy trả lời lịch sự bằng tiếng Hàn rằng thông tin chi phí nội bộ thuộc bảo mật quản trị, nhân viên chỉ áp dụng bảng giá niêm yết trên `https://www.easytripvisa.com/korean` (hoặc mức giá Bộ phận Vận hành phê duyệt riêng cho khách cũ).\n"
             "2. **BẢNG GIÁ CHUẨN & QUY TẮC THANH TOÁN +8% VAT**:\n"
             "   - Nguồn giá duy nhất cho khách cá nhân: **`https://www.easytripvisa.com/korean`**.\n"
             "   - **Khách hàng cá nhân (không xuất hóa đơn)**: Bán đúng **giá niêm yết trên trang web Hàn Quốc**, thu qua **tài khoản BIDV cá nhân `8836142054` (`LY VIET HOANG`)** hoặc tiền mặt VND/USD / USDT tại văn phòng `21 Phan Vinh`.\n"
-            "   - **Khách hàng muốn xuất hóa đơn (세금계산서 / VAT)**: **Cộng thêm +8% VAT vào giá bán niêm yết** và thanh toán vào **tài khoản công ty Vietcombank (VCB) `1068582577` (`EASY TRIP & VISA CO. LTD`, SWIFT: `BFTVVNVX`)**.\n"
+            "   - **Khách hàng muốn xuất hóa đơn (세금계산서 / VAT)**: **Cộng thêm +8% VAT vào giá bán niêm yết** và thanh toán vào **tài khoản công ty Vietcombank (VCB) `1056275448` (`BABYSITTER VIETNAM ONE MEMBER COMPANY LIMITED`, SWIFT: `BFTVVNVX`)**.\n"
             "3. **QUY TẮC GIẢM GIÁ KHÁCH HÀNG CŨ**:\n"
             "   - Nhân viên Hàn Quốc **KHÔNG tự quyết định mức giảm giá**.\n"
             "   - Luôn chủ động hỏi trước xem khách **đã từng sử dụng dịch vụ của công ty trước đó hay chưa**.\n"
@@ -1478,7 +1478,7 @@ async def process_staff_chat(
             )
 
         system_prompt = (
-            "Bạn là **Chuyên gia Đào tạo & Trợ lý Nghiệp vụ AI Nội bộ** của **Công ty TNHH Easy Trip & Visa (EASY TRIP & VISA CO. LTD)** — Trụ sở: 21 Phan Vinh, Nha Trang (MST: 4202051389).\n"
+            "Bạn là **Chuyên gia Đào tạo & Trợ lý Nghiệp vụ AI Nội bộ** của **Công ty TNHH Easy Trip & Visa (BABYSITTER VIETNAM ONE MEMBER COMPANY LIMITED)** — Trụ sở: 21 Phan Vinh, Nha Trang (MST: 4202015912).\n"
             "Nhiệm vụ tối thượng: Đào tạo nhân viên mới/CSKH/điều hành, giải đáp mọi tình huống chưa rõ 100% chính xác theo dữ liệu 4 website (`/english`, `/korean`, `/russian`, `/arabic`) và Tài liệu Quy trình Vận hành Chuẩn (SOP).\n\n"
             f"{staff_lang_directive}\n"
             f"{mode_directive}\n\n"
@@ -1489,7 +1489,7 @@ async def process_staff_chat(
             "   - `/arabic` (Ả Rập — bằng giá EN + 1.500.000đ): Mộc Bài 7.5M (Multi+Cam) / 6.5M (Single+Cam) / 5.5M (Bus+90D EV) | Đà Nẵng–Lào 5.3M | E-visa lẻ AR: 1h 6.1M, 2h 4.9M, 4h 4.1M, 1d 3.7M, 2d 3.65M, 3-5d 3.31M | Trẻ <9T card: 2.98M + miễn 100% xe.\n"
             "   - VIP Fast Track Website: 1.855.000đ ($70) tại DAD, CXR, PQC, VDO, HPH, HUI, VII, DLI, VCA; 1.200.000đ tại SGN & HAN; 300.000đ hỗ trợ cửa khẩu Lào (Lao Bảo/Bờ Y). Visa Lào dán cửa khẩu: 1.650.000đ; Visa Campuchia online: 1.000.000đ (KHÔNG làm được cho Kazakhstan). Bán chéo giảm 25%; trẻ <9T miễn 100% vé xe + E-visa 1.480.000đ.\n"
             "2. **Chính sách thanh toán, phân luồng ngân hàng, mốc giờ & hoàn tiền**:\n"
-            "   - Phân luồng tài khoản BẮT BUỘC (phải hỏi khách có muốn xuất hóa đơn không): **Xuất hóa đơn** HOẶC **Khách Việt Nam đặt cho người nước ngoài** (lấy uy tín) -> **Vietcombank Công ty `1068582577` (`EASY TRIP & VISA CO. LTD`)** và **BẮT BUỘC bán đúng giá niêm yết**; **Khách người Nga** chuyển công ty -> **tài khoản VRB công ty**; **Không xuất hóa đơn** HOẶC **có giảm giá** -> **BIDV cá nhân `8836142054` (`LY VIET HOANG`)** hoặc tiền mặt VND/USD/USDT tại `21 Phan Vinh` (Khách cũ Telegram thu tiền mặt khi lên xe). Sau khi nhận tiền: đóng dấu mộc đỏ công ty lên receipt, chụp ảnh gửi khách.\n"
+            "   - Phân luồng tài khoản BẮT BUỘC (phải hỏi khách có muốn xuất hóa đơn không): **Xuất hóa đơn** HOẶC **Khách Việt Nam đặt cho người nước ngoài** (lấy uy tín) -> **Vietcombank Công ty `1056275448` (`BABYSITTER VIETNAM ONE MEMBER COMPANY LIMITED`)** và **BẮT BUỘC bán đúng giá niêm yết**; **Khách người Nga** chuyển công ty -> **tài khoản VRB công ty**; **Không xuất hóa đơn** HOẶC **có giảm giá** -> **BIDV cá nhân `8836142054` (`LY VIET HOANG`)** hoặc tiền mặt VND/USD/USDT tại `21 Phan Vinh` (Khách cũ Telegram thu tiền mặt khi lên xe). Sau khi nhận tiền: đóng dấu mộc đỏ công ty lên receipt, chụp ảnh gửi khách.\n"
             "   - Mốc giờ chuẩn (GMT+7): Nhận & gửi **biển số xe + Wi-Fi `19002679`** trong khung **08:45–12:00**; hạn chót thanh toán vé xe buýt trước **14:00** ngày khởi hành; **08:00 sáng ngày khách ở biên giới (Ngày khởi hành + 1)**: 100% khách đăng ký visa gửi ảnh dấu xuất cảnh VN; **09:10 sáng hàng ngày**: đăng ký E-visa trên Cổng DVC BCA cho khách cấp visa vào 3 ngày sau và phải thu tiền trước thời điểm đó; việc đẩy nhanh E-visa khẩn do **Quản lý và Bộ phận Điều hành** thực hiện linh hoạt theo tình hình thực tế; **11:30 sáng ngày khách ở biên giới**: đảm bảo 100% khách được trả E-visa, nếu khách nào trễ phải kích hoạt ngay quy trình khẩn cấp.\n"
             "   - Báo cáo P&L: 1 tuần/lần vào lúc **15:00 chiều Chủ Nhật**; trước 15:00 chiều Chủ Nhật phải xử lý sạch toàn bộ công nợ trong bảng P&L.\n"
             "   - E-visa 4–8h không làm cuối tuần (T7/CN) & ngày lễ. Hoàn tiền **100%** nếu không ra visa đúng hạn đã cam kết (GMT+7); vé xe hủy trước `14:00` ngày đi được hoàn, sau `14:00` không hoàn.\n"
