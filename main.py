@@ -1088,7 +1088,8 @@ async def process_omnichannel_logic(user_id, platform, user_text, session_id, ag
                             seat_number=data.ghe_chon,
                             pickup_location=data.diem_don,
                             price_paid=price,
-                            order_id=record_id
+                            order_id=record_id or order_id,
+                            order_status="PENDING",
                         )
                     except Exception as e_trip:
                         print(f"⚠️ Lỗi lưu trip_history vào SQLite ({platform}): {e_trip}")
@@ -1673,6 +1674,11 @@ async def admin_confirm_paid(record_id: str, request: Request):
     body = await request.json()
     note = body.get("note", "")
     ok = await update_order_status(record_id, "PAID", note)
+    if ok:
+        try:
+            customer_memory.confirm_trip_paid(record_id)
+        except Exception as e_tp:
+            print("⚠️ Lỗi confirm_trip_paid:", e_tp)
     return {"success": ok}
 
 

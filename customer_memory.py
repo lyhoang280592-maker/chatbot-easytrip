@@ -140,6 +140,20 @@ def init_db():
         conn.execute("CREATE INDEX IF NOT EXISTS idx_cust_wa ON customers(whatsapp_id);")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_cust_visa_exp ON customers(visa_expiry_date);")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_msg_session ON chat_messages(session_id);")
+        conn.execute("""
+            DELETE FROM trip_history
+            WHERE order_id IS NOT NULL AND order_id != ''
+              AND trip_id NOT IN (
+                  SELECT MIN(trip_id) FROM trip_history
+                  WHERE order_id IS NOT NULL AND order_id != ''
+                  GROUP BY order_id
+              )
+        """)
+        conn.execute("""
+            CREATE UNIQUE INDEX IF NOT EXISTS idx_trip_history_order_id
+            ON trip_history(order_id)
+            WHERE order_id IS NOT NULL AND order_id != ''
+        """)
 
 
 # Khởi tạo DB ngay khi module được import
@@ -720,15 +734,18 @@ def record_completed_trip(
     seat_number: Optional[str] = None,
     pickup_location: Optional[str] = None,
     price_paid: int = 0,
-    order_id: Optional[str] = None
+    order_id: Optional[str] = None,
+    order_status: str = "COMPLETED",
 ) -> int:
-    """Ghi nhận chuyến đi hoàn tất vào lịch sử (idempotent theo order_id) và nâng hạng khách hàng"""
+    """Ghi nhận chuyến đi vào lịch sử (idempotent theo order_id); chỉ nâng hạng VIP khi order_status='COMPLETED'."""
     conn = get_db_connection()
+    clean_oid = str(order_id).strip() if order_id else None
+    norm_status = (order_status or "COMPLETED").strip().upper()
     with conn:
-        if order_id:
+        if clean_oid:
             dup = conn.execute(
                 "SELECT trip_id FROM trip_history WHERE order_id = ? LIMIT 1",
-                (str(order_id),),
+                (clean_oid,),
             ).fetchone()
             if dup:
                 return int(dup[0])
@@ -736,26 +753,65 @@ def record_completed_trip(
             INSERT INTO trip_history (
                 customer_id, departure_date, route, visa_type, 
                 seat_number, pickup_location, price_paid, order_status, order_id
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, 'COMPLETED', ?)
-        """, (customer_id, departure_date, route, visa_type, seat_number, pickup_location, price_paid, order_id))
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (customer_id, departure_date, route, visa_type, seat_number, pickup_location, price_paid, norm_status, clean_oid))
         trip_id = cursor.lastrowid
         
-        # Cập nhật số chuyến và hạng khách hàng
+        if norm_status == "COMPLETED":
+            conn.execute("""
+                UPDATE customers 
+                SET total_trips = total_trips + 1,
+                    customer_tier = CASE 
+                        WHEN total_trips + 1 >= 3 THEN 'VIP'
+                        ELSE 'RETURNING'
+                    END,
+                    preferred_seat = COALESCE(?, preferred_seat),
+                    preferred_pickup = COALESCE(?, preferred_pickup),
+                    preferred_route = COALESCE(?, preferred_route),
+                    updated_at = CURRENT_TIMESTAMP
+                WHERE customer_id = ?
+            """, (seat_number, pickup_location, route, customer_id))
+        else:
+            conn.execute("""
+                UPDATE customers 
+                SET preferred_seat = COALESCE(?, preferred_seat),
+                    preferred_pickup = COALESCE(?, preferred_pickup),
+                    preferred_route = COALESCE(?, preferred_route),
+                    updated_at = CURRENT_TIMESTAMP
+                WHERE customer_id = ?
+            """, (seat_number, pickup_location, route, customer_id))
+        
+    return trip_id or 0
+
+
+def confirm_trip_paid(order_id: str) -> bool:
+    """Chuyển chuyến đi từ PENDING -> COMPLETED khi đã thu tiền và nâng hạng khách hàng."""
+    clean_oid = (order_id or "").strip()
+    if not clean_oid:
+        return False
+    conn = get_db_connection()
+    with conn:
+        row = conn.execute(
+            "SELECT trip_id, customer_id, order_status FROM trip_history WHERE order_id = ? LIMIT 1",
+            (clean_oid,),
+        ).fetchone()
+        if not row:
+            return False
+        trip_id, cust_id, cur_status = row[0], row[1], (row[2] or "").upper()
+        if cur_status == "COMPLETED":
+            return True
+        conn.execute("UPDATE trip_history SET order_status = 'COMPLETED' WHERE trip_id = ?", (trip_id,))
         conn.execute("""
-            UPDATE customers 
+            UPDATE customers
             SET total_trips = total_trips + 1,
-                customer_tier = CASE 
+                customer_tier = CASE
                     WHEN total_trips + 1 >= 3 THEN 'VIP'
                     ELSE 'RETURNING'
                 END,
-                preferred_seat = COALESCE(?, preferred_seat),
-                preferred_pickup = COALESCE(?, preferred_pickup),
-                preferred_route = COALESCE(?, preferred_route),
                 updated_at = CURRENT_TIMESTAMP
             WHERE customer_id = ?
-        """, (seat_number, pickup_location, route, customer_id))
-        
-    return trip_id or 0
+        """, (cust_id,))
+    return True
 
 
 def save_chat_message(session_id: str, platform: str, role: str, content: str, customer_id: Optional[int] = None):

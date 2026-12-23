@@ -1743,7 +1743,8 @@ async def process_customer_text_message(update: Update, context: ContextTypes.DE
                     seat_number=data.ghe_chon,
                     pickup_location=data.diem_don,
                     price_paid=4000000 if service_type == "Cambodia" else 2000000,
-                    order_id=record_id
+                    order_id=record_id or order_res.get("order_id"),
+                    order_status="PENDING",
                 )
             except Exception as e_trip:
                 print(f"⚠️ Lỗi lưu trip_history vào SQLite: {e_trip}")
