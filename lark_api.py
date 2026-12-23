@@ -552,16 +552,25 @@ async def update_order_status(
     token = await get_tenant_access_token()
     if not token:
         return False
+    target_table = (ORDERS_TABLE_ID or EXTERNAL_LEDGER_TABLE_ID).strip()
     url = (
         f"https://open.larksuite.com/open-apis/bitable/v1/apps/{LARK_APP_TOKEN}"
-        f"/tables/{ORDERS_TABLE_ID}/records/{record_id}"
+        f"/tables/{target_table}/records/{record_id}"
     )
     headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
-    fields = {"Status": status}
-    if payment_note:
-        fields["Payment Note"] = payment_note
-    if status in ("PAID", "CONFIRMED"):
-        fields["Confirmed At"] = _now_vn().strftime("%Y-%m-%d %H:%M")
+    if target_table == EXTERNAL_LEDGER_TABLE_ID:
+        ts_val = ["QR BIDV "] if status in ("PAID", "CONFIRMED") else [status]
+        fields: dict = {"Transaction status": ts_val}
+        if status in ("PAID", "CONFIRMED"):
+            fields["Accounting date"] = int(_now_vn().timestamp() * 1000)
+        if payment_note:
+            fields["Ghi chú"] = f"[{status}] {payment_note}"
+    else:
+        fields = {"Status": status}
+        if payment_note:
+            fields["Payment Note"] = payment_note
+        if status in ("PAID", "CONFIRMED"):
+            fields["Confirmed At"] = _now_vn().strftime("%Y-%m-%d %H:%M")
     try:
         async with httpx.AsyncClient(timeout=15) as client:
             r = await client.put(url, json={"fields": fields}, headers=headers)
@@ -575,13 +584,38 @@ async def update_order_status(
         return False
 
 
+def _normalize_order_record(f: dict) -> dict:
+    """Chuẩn hóa record từ Khách ngoài sổ (tblSj1LvcRzyUn0d) sang các khóa chuẩn nếu thiếu."""
+    if "Full Name" not in f and "Họ và tên" in f:
+        f["Full Name"] = f.get("Họ và tên", "")
+    if "Price (VND)" not in f and "Sales revenue" in f:
+        f["Price (VND)"] = f.get("Sales revenue", 0)
+    if "Status" not in f and "Transaction status" in f:
+        ts = f.get("Transaction status")
+        ts_str = " ".join(ts) if isinstance(ts, list) else str(ts or "")
+        if "QR" in ts_str or "Cash" in ts_str or "PAID" in ts_str:
+            f["Status"] = "PAID"
+        elif "Huỷ" in ts_str or "CANCEL" in ts_str:
+            f["Status"] = "CANCELLED"
+        else:
+            f["Status"] = "PENDING"
+    if "Created At" not in f and f.get("Event date"):
+        try:
+            dt = datetime.fromtimestamp(int(f["Event date"]) / 1000, tz=VN_TZ)
+            f["Created At"] = dt.strftime("%Y-%m-%d %H:%M")
+        except Exception:
+            pass
+    return f
+
+
 async def get_all_orders(status_filter: str | None = None) -> list:
     """Lấy toàn bộ danh sách đơn hàng từ Lark (có phân trang đầy đủ), lọc theo status nếu có."""
     try:
-        items = await _fetch_all_table_records(ORDERS_TABLE_ID, page_size=500)
+        target_table = (ORDERS_TABLE_ID or EXTERNAL_LEDGER_TABLE_ID).strip()
+        items = await _fetch_all_table_records(target_table, page_size=500)
         orders = []
         for item in items:
-            f = dict(item.get("fields") or {})
+            f = _normalize_order_record(dict(item.get("fields") or {}))
             f["_record_id"] = item.get("record_id", "")
             if status_filter and f.get("Status") != status_filter:
                 continue
