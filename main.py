@@ -1297,6 +1297,105 @@ async def public_visa_lead(payload: PublicVisaLeadRequest, request: Request):
     }
 
 
+@app.post("/api/public/babysitter-lead")
+async def public_babysitter_lead(request: Request):
+    """Nhận booking từ babysittervietnam.com (chạy song song với GAS dự phòng), ghi vào Lark Base & báo Admin."""
+    client_ip = _client_ip(request)
+    ip_key = f"bsv_lead:{client_ip}"
+    if _is_rate_limited(ip_key, max_hits=_PUBLIC_LEAD_MAX, window_sec=_PUBLIC_LEAD_WINDOW_SEC):
+        raise HTTPException(status_code=429, detail="Too many requests. Please try again shortly.")
+    _record_rate_hit(ip_key)
+
+    try:
+        payload = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid JSON payload")
+
+    if not isinstance(payload, dict):
+        raise HTTPException(status_code=400, detail="Invalid payload")
+
+    # Honeypot chống bot spam
+    if str(payload.get("website") or "").strip():
+        return {"ok": True, "ignored": True}
+
+    req_id = str(payload.get("requestId") or "").strip()[:40]
+    lang = str(payload.get("lang") or "en").strip().lower()[:10]
+    parent_name = str(payload.get("parentName") or "").strip()[:120] or "Babysitter Guest"
+    hotel = str(payload.get("hotel") or "").strip()[:200]
+    start_time = str(payload.get("startTime") or "09:00").strip()[:20]
+    want_visa_perk = bool(payload.get("wantVisaPerk"))
+    notes = str(payload.get("notes") or "").strip()[:1000]
+    quote = payload.get("quote") if isinstance(payload.get("quote"), dict) else {}
+
+    tier = str(quote.get("tier") or "std").upper()
+    zone = str(quote.get("zone") or "city")
+    days = quote.get("days") or 1
+    total_usd = float(quote.get("totalUsd") or 0)
+    deposit_usd = float(quote.get("depositUsd") or 0)
+    est_vnd = int(round(total_usd * 26500)) if total_usd > 0 else 0
+    loc_names = ", ".join(str(x) for x in (quote.get("locNames") or [])[:5])
+    dates_list = [str(x) for x in (quote.get("sortedDates") or [])[:10]]
+    first_date = dates_list[0] if dates_list else ""
+
+    route_label = f"Babysitter {tier} ({zone}, {days}d)"
+    note_parts = [
+        f"BSV Ref: {req_id}" if req_id else "BSV Web",
+        f"Hotel: {hotel}" if hotel else "",
+        f"Time: {start_time}",
+        f"Locations: {loc_names}" if loc_names else "",
+        f"Dates: {','.join(dates_list)}" if dates_list else "",
+        f"Total USD: ${total_usd:.2f} (Deposit: ${deposit_usd:.2f})" if total_usd else "",
+        "VisaPerk: YES" if want_visa_perk else "",
+        f"Notes: {notes}" if notes else "",
+    ]
+    order_obj = SimpleNamespace(
+        ho_ten=parent_name,
+        nam_sinh="",
+        quoc_tich=lang.upper(),
+        loai_visa=route_label,
+        ngay_khoi_hanh=first_date,
+        diem_don=hotel or loc_names,
+        ghe_chon="",
+        so_dien_thoai="",
+        ngon_ngu=lang,
+        gia_vnd=est_vnd,
+        ghi_chu=" | ".join(p for p in note_parts if p),
+    )
+
+    result = await create_order(
+        order_obj,
+        channel=f"Web Babysitter ({lang})",
+        agent="Direct",
+        table_id="tblSj1LvcRzyUn0d",
+    )
+    order_id = result.get("order_id") or ""
+
+    if result.get("ok"):
+        try:
+            admin_id = os.getenv("ADMIN_TELEGRAM_ID") or os.getenv("ID_TELEGRAM_QUAN_TRI")
+            if admin_id and tg_app and getattr(tg_app, "bot", None):
+                import html as _html
+                bsv_notif = (
+                    "🍼 <b>NỔ ĐƠN BABYSITTER TỪ WEB!</b> 💸\n\n"
+                    f"📦 <b>Mã đơn:</b> <code>[{_html.escape(order_id)}]</code> (Ticket: <code>{_html.escape(req_id or 'N/A')}</code>)\n"
+                    f"👤 <b>Phụ huynh:</b> {_html.escape(parent_name)} ({_html.escape(lang.upper())})\n"
+                    f"🏨 <b>Khách sạn / Khu vực:</b> {_html.escape(hotel or loc_names or 'Chưa ghi')}\n"
+                    f"📅 <b>Ngày & Giờ:</b> {_html.escape(', '.join(dates_list[:3]) or 'Chưa rõ')} · {_html.escape(start_time)}\n"
+                    f"💰 <b>Báo giá:</b> <b>${total_usd:.2f}</b> (~{est_vnd:,} VND) · Cọc: ${deposit_usd:.2f}\n"
+                    f"📋 <b>Đã đưa thông tin cơ bản vào bảng KHÁCH NGOÀI SỔ</b>"
+                )
+                await tg_app.bot.send_message(
+                    chat_id=int(admin_id),
+                    text=bsv_notif,
+                    parse_mode="HTML",
+                )
+        except Exception as e_adm:
+            print("⚠️ Gửi thông báo nổ đơn Babysitter tới Admin lỗi:", e_adm)
+        return {"ok": True, "order_id": order_id, "request_id": req_id}
+
+    return {"ok": False, "order_id": order_id, "error": result.get("error") or "Failed to log Babysitter lead"}
+
+
 @app.post("/admin/contracts/generate", dependencies=[Depends(verify_admin_access)])
 async def admin_generate_contract(payload: AdminContractGenerateRequest):
     """Xuất Hợp đồng dịch vụ PDF 7 trang song ngữ kèm Chứng nhận Xác nhận Điện tử (nếu có Consent Audit)."""
