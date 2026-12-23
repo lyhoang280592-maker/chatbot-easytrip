@@ -913,7 +913,7 @@ def fetch_live_evisa_report(today=None, force_refresh=False):
         return _EVISA_REPORT_CACHE["report"]
 
     token = engine.get_lark_token()
-    main_recs = engine.fetch_all_records(token, engine.TABLE_MAIN_ID, engine.APP_TOKEN)
+    main_recs = []  # Đã loại bỏ Data KH 2026: chỉ theo dõi Khách ngoài sổ dưới Babysitter Vietnam
     off_recs = engine.fetch_all_records(token, engine.TABLE_OFFBOOK_ID, engine.APP_TOKEN)
     rep = analyze_evisa_deadlines(main_recs, off_recs, today=today)
     _EVISA_REPORT_CACHE["ts"] = now_ts

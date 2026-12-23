@@ -83,7 +83,6 @@ def list_lark_tables(token, app_token=APP_TOKEN):
 def sync_hr_and_opex_from_lark(token, table_map, opex_cfg, target_ym):
     """Tự động đọc HR_01, HR_02, FIN_01 từ Lark Base (cả Data lẫn HR_Va_Tai_Chinh)."""
     sync_status = {
-        "Data KH 2026": True,
         "Khách ngoài sổ": True,
         "HR_01_Ho_So_Nhan_Su": "HR_01_Ho_So_Nhan_Su" in table_map,
         "HR_02_Cham_Cong_Thang": "HR_02_Cham_Cong_Thang" in table_map,
@@ -687,7 +686,7 @@ def export_html_dashboard(report, html_path):
 <link rel="manifest" href="/manifest.json?v=easytrip2">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=easytrip2">
 <link rel="icon" type="image/png" href="/apple-touch-icon.png?v=easytrip2">
-<title>Finance — Easy Trip</title>
+<title>Finance — Babysitter Vietnam (MST 4202015912)</title>
 <style>
   :root {{
     --bg:#070b14; --card:#0f172a; --card2:#131c31; --navy:#020617;
@@ -802,16 +801,20 @@ def export_html_dashboard(report, html_path):
     .mb-btn span.ic {{ font-size:17px; line-height:1.1; }}
     .mb-btn.active {{ color:#38bdf8; }}
   }}
+  .pnl-logo-full {{ height:48px; width:auto; max-width:220px; object-fit:contain; background:#fff; padding:4px 10px; border-radius:10px; border:1px solid #38bdf8; flex:0 0 auto; }}
+  .pnl-logo-round {{ display:none; width:48px; height:48px; border-radius:50%; object-fit:contain; background:#fff; padding:3px; border:2px solid #38bdf8; flex:0 0 auto; }}
+  @media (max-width:639px) {{ .pnl-logo-full {{ display:none; }} .pnl-logo-round {{ display:block; }} }}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="topbar">
     <div style="display:flex;align-items:center;gap:13px;">
-      <img src="/logo.png" alt="Easy Trip" style="width:50px;height:50px;border-radius:50%;border:2px solid #38bdf8;flex:0 0 auto;object-fit:cover;box-shadow:0 4px 14px rgba(56,189,248,0.3);">
+      <img class="pnl-logo-full" src="/logo.png?v=bsv2026b" alt="Babysitter Vietnam">
+      <img class="pnl-logo-round" src="/logo-round.png?v=bsv2026b" alt="Babysitter Vietnam">
       <div>
-        <h1>FINANCE — EASY TRIP (REAL-TIME)</h1>
-        <div class="sub">Hợp nhất 2 bảng Lark Base: <code>Data KH 2026</code> (Chính sổ) + <code>Khách ngoài sổ</code> · Cập nhật: <strong id="gen-at"></strong></div>
+        <h1>FINANCE — BABYSITTER VIETNAM (REAL-TIME)</h1>
+        <div class="sub">Pháp nhân: <code>Công ty TNHH Babysitter Vietnam (MST 4202015912)</code> · Hợp nhất: <code>Khách ngoài sổ</code> + <code>VCB Babysitter (1056275448)</code> · Cập nhật: <strong id="gen-at"></strong></div>
       </div>
     </div>
     <div class="controls">
@@ -839,9 +842,8 @@ def export_html_dashboard(report, html_path):
   <div class="health-strip" id="health-strip"></div>
 
   <div class="tabs">
-    <button class="tab active" data-tab="all" onclick="switchTab('all')">🏢 Tổng Hợp 2 Nguồn</button>
-    <button class="tab" data-tab="main" onclick="switchTab('main')">📘 Sổ Chính (Data KH 2026)</button>
-    <button class="tab" data-tab="off" onclick="switchTab('off')">📙 Ngoài Sổ (Khách ngoài sổ)</button>
+    <button class="tab active" data-tab="all" onclick="switchTab('all')">🏢 Tổng Hợp (Babysitter Vietnam)</button>
+    <button class="tab" data-tab="off" onclick="switchTab('off')">📙 Khách Ngoài Sổ (Visa &amp; Bảo mẫu)</button>
   </div>
 
   <div class="kpi-grid" id="kpi-grid"></div>
@@ -1067,8 +1069,7 @@ def export_html_dashboard(report, html_path):
         </select>
         <select id="qa-filter-source" onchange="renderQA()" style="padding:7px 10px;border-radius:8px;background:#070b14;color:#fff;border:1px solid #334155;font-size:12.5px;">
           <option value="ALL">Tất cả nguồn</option>
-          <option value="main">📘 Data KH 2026</option>
-          <option value="offbook">📙 Khách ngoài sổ</option>
+          <option value="offbook">📙 Khách ngoài sổ (Babysitter &amp; Visa)</option>
           <option value="voucher">🧾 Phiếu /thu-chi</option>
         </select>
         <span id="qa-action-msg" style="font-size:12px;color:#38bdf8;font-weight:700;"></span>
@@ -2330,7 +2331,7 @@ def run_sync():
     table_map = {}
     table_map.update(list_lark_tables(token, APP_TOKEN))
     table_map.update(list_lark_tables(token, HR_FIN_APP_TOKEN))
-    main_recs = fetch_all_records(token, TABLE_MAIN_ID, APP_TOKEN)
+    main_recs = []  # Đã loại bỏ Data KH 2026: gộp toàn bộ vận hành dưới Babysitter Vietnam + Khách ngoài sổ
     off_recs = fetch_all_records(token, TABLE_OFFBOOK_ID, APP_TOKEN)
     base_opex_cfg = load_opex()
     now_ym = datetime.datetime.now(VN_TZ).strftime("%Y-%m")

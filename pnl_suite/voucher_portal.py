@@ -880,7 +880,7 @@ def _try_push_fin01_lark(v, saved_disk_files=None, overwrite_lark=False):
         payload = {
             "fields": {
                 "Tháng (YYYY-MM)": ym,
-                "Nguồn chi": v.get("book", "Sổ chính - Data KH 2026"),
+                "Nguồn chi": v.get("book", "Ngoài sổ - Khách ngoài sổ"),
                 "Nhóm chi phí": cat,
                 "Tài khoản kế toán": tk,
                 "Số tiền (VNĐ)": float(v.get("amount", 0)),
@@ -1042,7 +1042,7 @@ def create_voucher(payload, overwrite_lark=False):
         "date": str(payload.get("date") or datetime.datetime.now(VN_TZ).strftime("%Y-%m-%d"))[:10],
         "staff": str(payload.get("staff") or "Nhân viên").strip(),
         "tx_type": tx_type,
-        "book": str(payload.get("book") or "Sổ chính - Data KH 2026"),
+        "book": str(payload.get("book") or "Ngoài sổ - Khách ngoài sổ"),
         "wallet": str(payload.get("wallet") or "Quỹ Tiền mặt VP 21 Phan Vinh"),
         "category": cat,
         "amount": amount,
@@ -1493,8 +1493,7 @@ def render_staff_portal_html(is_admin=False):
       <div class="field">
         <label>Nguồn sổ</label>
         <select id="v-book">
-          <option value="Ngoài sổ - Khách ngoài sổ">📙 Sổ ngoài (Khách ngoài sổ)</option>
-          <option value="Sổ chính - Data KH 2026">📘 Sổ chính (Data KH 2026)</option>
+          <option value="Ngoài sổ - Khách ngoài sổ">🏢 Babysitter Vietnam (Khách ngoài sổ · MST 4202015912)</option>
         </select>
       </div>
     </div>

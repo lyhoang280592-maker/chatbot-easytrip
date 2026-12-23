@@ -232,13 +232,17 @@ def render_login_html(error_msg=""):
   .submit-btn {{ width:100%; padding:14px; border:none; border-radius:11px; background:linear-gradient(135deg,#0284c7,#2563eb); color:#fff; font-size:15px; font-weight:800; cursor:pointer; -webkit-appearance:none; }}
   .err {{ color:#f87171; font-size:13px; margin-top:12px; min-height:18px; font-weight:600; }}
   .tip {{ margin-top:14px; font-size:11.5px; color:#64748b; }}
+  .pnl-login-full {{ height:46px; width:auto; max-width:220px; object-fit:contain; background:#fff; padding:5px 12px; border-radius:12px; display:block; margin:0 auto 12px; }}
+  .pnl-login-round {{ display:none; width:64px; height:64px; border-radius:50%; object-fit:contain; background:#fff; padding:4px; border:2px solid #38bdf8; margin:0 auto 12px; }}
+  @media (max-width:639px) {{ .pnl-login-full {{ display:none; }} .pnl-login-round {{ display:block; }} }}
 </style>
 </head>
 <body>
   <div class="box">
-    <div class="icon" style="width:74px;height:74px;border-radius:50%;"><img src="/logo.png" alt="Finance - Easy Trip"></div>
-    <h1>Finance — Easy Trip</h1>
-    <p>Hệ Thống Tài Chính &amp; Kiểm Soát Chất Lượng<br>Nhập mã PIN quản trị để mở Dashboard</p>
+    <img class="pnl-login-full" src="/logo.png?v=bsv2026b" alt="Babysitter Vietnam">
+    <img class="pnl-login-round" src="/logo-round.png?v=bsv2026b" alt="Babysitter Vietnam">
+    <h1>Finance — Babysitter Vietnam</h1>
+    <p>Pháp nhân MST 4202015912 · Quản Trị Tài Chính &amp; Kiểm Soát Chất Lượng<br>Nhập mã PIN quản trị để mở Dashboard</p>
     <form method="POST" action="/login">
       <div class="pin-wrap">
         <input type="password" id="pin" name="pin" placeholder="Nhập mã PIN" autocomplete="current-password" enterkeyhint="go" required>

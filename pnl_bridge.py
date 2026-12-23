@@ -44,7 +44,7 @@ def _ensure_pnl_server() -> int:
                 for fname in ("PnL_Dashboard.html", "pnl_snapshot.json"):
                     src_f = seed_dir / fname
                     dst_f = disk_out / fname
-                    if src_f.exists() and not dst_f.exists():
+                    if src_f.exists() and (not dst_f.exists() or (fname == "PnL_Dashboard.html" and "FINANCE — EASY TRIP" in dst_f.read_text(encoding="utf-8", errors="ignore"))):
                         shutil.copy2(str(src_f), str(dst_f))
             engine.OUT_DIR = disk_out
             pnl_server.OUT_DIR = disk_out
