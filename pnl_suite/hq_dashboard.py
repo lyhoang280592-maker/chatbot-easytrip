@@ -121,7 +121,7 @@ def render_hq_html(db_path: str) -> str:
     m = _collect_hq_metrics(db_path)
     now_str = datetime.now(VN_TZ).strftime("%d/%m/%Y %H:%M GMT+7")
     lark_token = os.getenv("LARK_APP_TOKEN", "JIUZwOYhjicckYknQ2ajuCFUpsb")
-    lark_url = f"https://www.larksuite.com/base/{html.escape(lark_token)}?table=tblSj1LvcRzyUn0d"
+    lark_url = f"https://ejpiqmzrvkf1.jp.larksuite.com/wiki/{html.escape(lark_token)}?table=tblSj1LvcRzyUn0d"
     disk_badge = (
         '<span class="badge ok">Persistent Disk (/var/data)</span>'
         if m["on_persistent_disk"]
@@ -199,7 +199,7 @@ def render_hq_html(db_path: str) -> str:
     <div class="card"><div class="k">Đơn chờ thu / Hoàn tất</div><div class="v">{m['trips_pending']:,} / {m['trips_completed']:,}</div><div class="sub">Chỉ nâng VIP khi PAID</div></div>
     <div class="card"><div class="k">Chứng nhận đồng ý ĐT</div><div class="v">{m['consents']:,}</div><div class="sub">Consent Audit SHA-256</div></div>
     <div class="card"><div class="k">Doanh thu đã thu (Visa PnL)</div><div class="v" style="font-size:20px">{_fmt_vnd(m['collected_rev'])}</div><div class="sub">Công nợ chờ thu: {_fmt_vnd(m['unpaid_rev'])}</div></div>
-    <div class="card" style="border-color:#86efac"><div class="k" style="color:#15803d">Hoạt động Bảo mẫu (FIN_06)</div><div class="v" style="font-size:18px;color:#15803d">Thu {m['bsv_rev']:,} · Chi {m['bsv_exp']:,}</div><div class="sub">Lãi ròng: <strong>{(m['bsv_rev'] - m['bsv_exp']):,} VND</strong> ({m['bsv_cnt']} phiếu) · <a href="https://www.larksuite.com/base/JIUZwOYhjicckYknQ2ajuCFUpsb?table=tblpi2Qol68ZhAWM" target="_blank" rel="noopener">Bảng Thu/Chi Bảo mẫu</a> · <a href="https://docs.google.com/spreadsheets/d/1BsFsFmU3SNxt73LNKeeNSbX-OCRpROgP2Se66fiZlZo/edit" target="_blank" rel="noopener">CRM Babysitter</a></div></div>
+    <div class="card" style="border-color:#86efac"><div class="k" style="color:#15803d">Hoạt động Bảo mẫu (FIN_06)</div><div class="v" style="font-size:18px;color:#15803d">Thu {m['bsv_rev']:,} · Chi {m['bsv_exp']:,}</div><div class="sub">Lãi ròng: <strong>{(m['bsv_rev'] - m['bsv_exp']):,} VND</strong> ({m['bsv_cnt']} phiếu) · <a href="https://ejpiqmzrvkf1.jp.larksuite.com/wiki/JIUZwOYhjicckYknQ2ajuCFUpsb?table=tblpi2Qol68ZhAWM" target="_blank" rel="noopener">Bảng Thu/Chi Bảo mẫu</a> · <a href="https://docs.google.com/spreadsheets/d/1BsFsFmU3SNxt73LNKeeNSbX-OCRpROgP2Se66fiZlZo/edit" target="_blank" rel="noopener">CRM Babysitter</a></div></div>
   </div>
 
   <div class="grid">

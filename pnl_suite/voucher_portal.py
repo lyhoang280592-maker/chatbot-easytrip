@@ -1561,7 +1561,7 @@ def render_staff_portal_html(is_admin=False):
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
       <strong style="color:#4ade80;font-size:13.5px;">🍼 Hoạt động Bảo mẫu (Sổ riêng <code>FIN_06_Thu_Chi_Bao_Mau</code> · VCB 1056275448)</strong>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <a href="https://www.larksuite.com/base/JIUZwOYhjicckYknQ2ajuCFUpsb?table=tblpi2Qol68ZhAWM" target="_blank" rel="noopener" class="act-btn act-sync" style="text-decoration:none;">📊 Bảng Thu/Chi Bảo mẫu (Lark)</a>
+        <a href="https://ejpiqmzrvkf1.jp.larksuite.com/wiki/JIUZwOYhjicckYknQ2ajuCFUpsb?table=tblpi2Qol68ZhAWM" target="_blank" rel="noopener" class="act-btn act-sync" style="text-decoration:none;">📊 Bảng Thu/Chi Bảo mẫu (Lark)</a>
         <a href="https://docs.google.com/spreadsheets/d/1BsFsFmU3SNxt73LNKeeNSbX-OCRpROgP2Se66fiZlZo/edit" target="_blank" rel="noopener" class="act-btn act-sync" style="text-decoration:none;">📒 CRM Bảo mẫu</a>
       </div>
     </div>
