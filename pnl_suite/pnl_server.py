@@ -26,6 +26,7 @@ import crm_sla_monitor as crm_sla_mon
 import marketing_intel_engine as mkt_intel
 import marketing_dashboard_ui as mkt_ui
 import marketing_content_studio as mkt_studio
+import ai_brand_audit as ai_audit
 import shared_nav_ui as nav_ui
 
 PORT = int(os.environ.get("PORT", "8787"))
@@ -439,6 +440,13 @@ class PnLHandler(http.server.BaseHTTPRequestHandler):
             self._send_json({"ok": True, "report": rep})
             return
 
+        if path == "/api/marketing-intel/ai-brand-audit":
+            if not self._is_staff_authed():
+                self._send_json({"ok": False, "error": "Unauthorized"}, code=401)
+                return
+            self._send_json(ai_audit.get_latest_ai_brand_audit(auto_run_if_missing=True))
+            return
+
         if path == "/api/marketing-studio":
             if not self._is_staff_authed():
                 self._send_json({"ok": False, "error": "Unauthorized"}, code=401)
@@ -771,6 +779,14 @@ class PnLHandler(http.server.BaseHTTPRequestHandler):
                 slot_label = str(payload.get("slot_label") or "MANUAL").strip()
                 rep = mkt_intel.run_marketing_intelligence(use_ai=True, slot_label=slot_label)
                 self._send_json({"ok": True, "report": rep})
+                return
+
+            if path == "/api/marketing-intel/ai-brand-audit/scan":
+                if not self._is_staff_authed():
+                    self._send_json({"ok": False, "error": "Unauthorized"}, code=401)
+                    return
+                rep = ai_audit.run_ai_brand_audit(trigger="MANUAL")
+                self._send_json(rep)
                 return
 
             if path == "/api/marketing-intel/task":

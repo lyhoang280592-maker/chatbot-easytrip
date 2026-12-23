@@ -235,12 +235,14 @@ async def webhook_guardian():
 async def lifespan(app: FastAPI):
     import asyncio
     from visa_reminder import start_daily_reminder_loop
+    from pnl_suite.ai_brand_audit import start_daily_ai_brand_audit_loop
     
     await tg_app.initialize()
     await tg_app.start()
     
     # Khởi động tiến trình nhắc nhở hết hạn visa tự động hàng ngày
     reminder_task = asyncio.create_task(start_daily_reminder_loop(tg_app.bot, run_hour_utc=2))
+    ai_brand_task = asyncio.create_task(start_daily_ai_brand_audit_loop(run_hour_utc=3, run_minute=0))
     
     # Thiết lập webhook Telegram tự động khi chạy trên Render
     render_url = os.getenv("RENDER_EXTERNAL_URL")
@@ -284,6 +286,12 @@ async def lifespan(app: FastAPI):
         reminder_task.cancel()
         try:
             await reminder_task
+        except asyncio.CancelledError:
+            pass
+    if ai_brand_task:
+        ai_brand_task.cancel()
+        try:
+            await ai_brand_task
         except asyncio.CancelledError:
             pass
             

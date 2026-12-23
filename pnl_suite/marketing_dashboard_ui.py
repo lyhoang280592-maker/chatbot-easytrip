@@ -195,10 +195,22 @@ def render_marketing_dashboard_html(is_admin=False):
     </div>
   </div>
 
+  <div id="aiBrandBanner" class="kpi" style="margin-bottom:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;border-color:rgba(56,189,248,0.35);background:linear-gradient(90deg,rgba(15,23,42,0.96),rgba(14,35,68,0.92))">
+    <div>
+      <div class="lbl" style="color:var(--blue)">🤖 BÁO CÁO NHẬN DIỆN THƯƠNG HIỆU AI &amp; BIG DATA (TỰ ĐỘNG 10:00 SÁNG HẰNG NGÀY)</div>
+      <div id="aiBrandHeadline" style="font-size:15px;font-weight:700;margin-top:4px">Đang kiểm tra tín hiệu AI (Gemini, ChatGPT, Grok, Google, MXH)…</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="btn" onclick="switchTab('ai_brand')">📊 Xem chi tiết</button>
+      <button class="btn btn-primary" onclick="scanAiBrandNow()">🔄 Quét AI ngay</button>
+    </div>
+  </div>
+
   <div class="panel">
     <div class="toolbar">
       <div class="tabs">
         <button class="tab active" data-tab="studio" onclick="switchTab('studio')">✍️ AI Viết bài &amp; Tạo ảnh (<span id="cStudio">0</span>)</button>
+        <button class="tab" data-tab="ai_brand" onclick="switchTab('ai_brand')">🤖 AI &amp; GEO Thương hiệu (<span id="cAiBrand">-</span>)</button>
         <button class="tab" data-tab="strategy" onclick="switchTab('strategy')">🎯 Đề xuất Quản lý &amp; Đối thủ</button>
         <button class="tab" data-tab="posts" onclick="switchTab('posts')">📰 Tin thị trường (<span id="cPosts">0</span>)</button>
         <button class="tab" data-tab="chat" onclick="switchTab('chat')">💬 Tín hiệu Khách đa kênh</button>
@@ -233,6 +245,7 @@ def render_marketing_dashboard_html(is_admin=False):
 const IS_ADMIN = {admin_flag};
 let DATA = null;
 let STUDIO = null;
+let AI_BRAND = null;
 let BRAND_ASSETS = [];
 let COMP_VISUALS = [];
 let PICKER_POST_ID = null;
@@ -454,9 +467,43 @@ function renderStudio() {{
   return html;
 }}
 
+function renderAiBrand() {{
+  if (!AI_BRAND) return '<div class="empty">Đang tải báo cáo nhận diện thương hiệu AI…</div>';
+  const chks = AI_BRAND.checks || [];
+  const recs = AI_BRAND.recommendations || [];
+  const hist = AI_BRAND.history || [];
+  let html = `<div class="sec-title">🤖 Báo cáo Nhận diện Thương hiệu AI &amp; Big Data (Tự động 10:00 sáng GMT+7) · Điểm: ${{esc(AI_BRAND.score)}}% (${{esc(AI_BRAND.passed)}}/${{esc(AI_BRAND.total)}}) · Cập nhật: ${{esc(AI_BRAND.checked_at || '-')}}</div><div class="cards">`;
+  for (const c of chks) {{
+    const cls = c.ok ? 'b-green' : 'b-red';
+    const lbl = c.ok ? 'ĐẠT' : 'CẦN SỬA';
+    html += `<div class="card-item">
+      <span class="badge ${{cls}}">${{lbl}}</span>
+      <h3>${{esc(c.name)}}</h3>
+      <p style="color:var(--muted)">${{esc(c.detail)}}</p>
+    </div>`;
+  }}
+  html += '</div>';
+  if (recs.length) {{
+    html += '<div class="sec-title">💡 Khuyến nghị tối ưu hóa AI &amp; Mạng xã hội</div><div class="cards">';
+    for (const r of recs) {{
+      html += `<div class="card-item"><p>${{esc(r)}}</p></div>`;
+    }}
+    html += '</div>';
+  }}
+  if (hist.length) {{
+    html += '<div class="sec-title">📅 Lịch sử quét gần đây</div><table><thead><tr><th>Ngày</th><th>Thời gian (GMT+7)</th><th>Điểm AI/GEO</th><th>Nguồn chạy</th></tr></thead><tbody>';
+    for (const h of hist) {{
+      html += `<tr><td>${{esc(h.date)}}</td><td>${{esc(h.checked_at)}}</td><td><span class="badge ${{h.score >= 90 ? 'b-green' : 'b-amber'}}">${{esc(h.score)}}% (${{esc(h.passed)}}/${{esc(h.total)}})</span></td><td>${{esc(h.trigger)}}</td></tr>`;
+    }}
+    html += '</tbody></table>';
+  }}
+  return html;
+}}
+
 function render() {{
   const box = document.getElementById('content');
   if (TAB === 'studio') {{ box.innerHTML = renderStudio(); return; }}
+  if (TAB === 'ai_brand') {{ box.innerHTML = renderAiBrand(); return; }}
   if (!DATA) return;
   if (TAB === 'strategy') box.innerHTML = renderStrategy();
   else if (TAB === 'posts') box.innerHTML = renderPosts();
@@ -752,8 +799,33 @@ async function sendTgNow() {{
 }}
 
 function closeModal() {{ document.getElementById('tgModal').classList.remove('open'); }}
+async function loadAiBrand() {{
+  try {{
+    const r = await fetch('/api/marketing-intel/ai-brand-audit');
+    const j = await r.json();
+    if (j && j.ok) {{
+      AI_BRAND = j;
+      document.getElementById('cAiBrand').textContent = (j.score || 0) + '%';
+      document.getElementById('aiBrandHeadline').textContent = j.summary_line || 'Đã cập nhật';
+      if (TAB === 'ai_brand') render();
+    }}
+  }} catch (e) {{}}
+}}
+async function scanAiBrandNow() {{
+  showToast('🤖 Đang kiểm tra trực tiếp llms.txt, robots.txt, JSON-LD & MXH…');
+  const r = await fetch('/api/marketing-intel/ai-brand-audit/scan', {{ method: 'POST', headers: {{'Content-Type':'application/json'}}, body: '{{}}' }});
+  const j = await r.json();
+  if (j && j.ok) {{
+    AI_BRAND = j;
+    document.getElementById('cAiBrand').textContent = (j.score || 0) + '%';
+    document.getElementById('aiBrandHeadline').textContent = j.summary_line;
+    if (TAB === 'ai_brand') render();
+    showToast('✅ Đã cập nhật báo cáo nhận diện thương hiệu AI!');
+  }} else showToast('⚠️ Lỗi quét AI Brand');
+}}
 loadData();
 loadStudio();
+loadAiBrand();
 </script>
 {nav_ui.render_app_nav_bar('/marketing', is_admin=is_admin)}
 </body>
