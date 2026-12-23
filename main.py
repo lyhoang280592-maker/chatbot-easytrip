@@ -1,4 +1,5 @@
 import os
+import sys
 import re
 import json
 import hmac
@@ -1256,27 +1257,28 @@ async def public_visa_lead(payload: PublicVisaLeadRequest, request: Request):
         customer_memory.update_consent_order_id(audit["consent_id"], order_id)
 
     if result.get("ok"):
-        try:
-            admin_id = os.getenv("ADMIN_TELEGRAM_ID") or os.getenv("ID_TELEGRAM_QUAN_TRI")
-            if admin_id and tg_app and getattr(tg_app, "bot", None):
-                import html as _html
-                price_disp = result.get("price") or payload.estimated_price_vnd or 0
-                web_notif = (
-                    "🎉 <b>NỔ ĐƠN TỪ WEB /visa/!</b> 💸\n\n"
-                    f"📦 <b>Mã đơn:</b> <code>[{_html.escape(order_id)}]</code>\n"
-                    f"👤 <b>Khách:</b> {_html.escape(payload.full_name.strip())}\n"
-                    f"📞 <b>Liên hệ:</b> {_html.escape(payload.contact.strip())} ({_html.escape(payload.channel)})\n"
-                    f"🚌 <b>Dịch vụ:</b> {_html.escape(route_label)} — {_html.escape(payload.travel_date.strip() or 'Chưa chọn ngày')}\n"
-                    f"💰 <b>Tổng ước tính:</b> <b>{int(price_disp):,} VND</b>\n"
-                    f"📋 <b>Đã đưa thông tin cơ bản vào bảng KHÁCH NGOÀI SỔ</b>"
-                )
-                await tg_app.bot.send_message(
-                    chat_id=int(admin_id),
-                    text=web_notif,
-                    parse_mode="HTML",
-                )
-        except Exception as e_adm:
-            print("⚠️ Gửi thông báo nổ đơn Web /visa/ tới Admin lỗi:", e_adm)
+        if not (os.getenv("UNIT_TEST_MODE") == "1" or "unittest" in sys.modules or "pytest" in sys.modules):
+            try:
+                admin_id = os.getenv("ADMIN_TELEGRAM_ID") or os.getenv("ID_TELEGRAM_QUAN_TRI")
+                if admin_id and tg_app and getattr(tg_app, "bot", None):
+                    import html as _html
+                    price_disp = result.get("price") or payload.estimated_price_vnd or 0
+                    web_notif = (
+                        "🎉 <b>NỔ ĐƠN TỪ WEB /visa/!</b> 💸\n\n"
+                        f"📦 <b>Mã đơn:</b> <code>[{_html.escape(order_id)}]</code>\n"
+                        f"👤 <b>Khách:</b> {_html.escape(payload.full_name.strip())}\n"
+                        f"📞 <b>Liên hệ:</b> {_html.escape(payload.contact.strip())} ({_html.escape(payload.channel)})\n"
+                        f"🚌 <b>Dịch vụ:</b> {_html.escape(route_label)} — {_html.escape(payload.travel_date.strip() or 'Chưa chọn ngày')}\n"
+                        f"💰 <b>Tổng ước tính:</b> <b>{int(price_disp):,} VND</b>\n"
+                        f"📋 <b>Đã đưa thông tin cơ bản vào bảng KHÁCH NGOÀI SỔ</b>"
+                    )
+                    await tg_app.bot.send_message(
+                        chat_id=int(admin_id),
+                        text=web_notif,
+                        parse_mode="HTML",
+                    )
+            except Exception as e_adm:
+                print("⚠️ Gửi thông báo nổ đơn Web /visa/ tới Admin lỗi:", e_adm)
         return {
             "ok": True,
             "order_id": order_id,
@@ -1371,26 +1373,32 @@ async def public_babysitter_lead(request: Request):
     order_id = result.get("order_id") or ""
 
     if result.get("ok"):
-        try:
-            admin_id = os.getenv("ADMIN_TELEGRAM_ID") or os.getenv("ID_TELEGRAM_QUAN_TRI")
-            if admin_id and tg_app and getattr(tg_app, "bot", None):
-                import html as _html
-                bsv_notif = (
-                    "🍼 <b>NỔ ĐƠN BABYSITTER TỪ WEB!</b> 💸\n\n"
-                    f"📦 <b>Mã đơn:</b> <code>[{_html.escape(order_id)}]</code> (Ticket: <code>{_html.escape(req_id or 'N/A')}</code>)\n"
-                    f"👤 <b>Phụ huynh:</b> {_html.escape(parent_name)} ({_html.escape(lang.upper())})\n"
-                    f"🏨 <b>Khách sạn / Khu vực:</b> {_html.escape(hotel or loc_names or 'Chưa ghi')}\n"
-                    f"📅 <b>Ngày & Giờ:</b> {_html.escape(', '.join(dates_list[:3]) or 'Chưa rõ')} · {_html.escape(start_time)}\n"
-                    f"💰 <b>Báo giá:</b> <b>${total_usd:.2f}</b> (~{est_vnd:,} VND) · Cọc: ${deposit_usd:.2f}\n"
-                    f"📋 <b>Đã đưa thông tin cơ bản vào bảng KHÁCH NGOÀI SỔ</b>"
-                )
-                await tg_app.bot.send_message(
-                    chat_id=int(admin_id),
-                    text=bsv_notif,
-                    parse_mode="HTML",
-                )
-        except Exception as e_adm:
-            print("⚠️ Gửi thông báo nổ đơn Babysitter tới Admin lỗi:", e_adm)
+        if not (os.getenv("UNIT_TEST_MODE") == "1" or "unittest" in sys.modules or "pytest" in sys.modules):
+            try:
+                bsv_chat_id = (os.getenv("BABYSITTER_TELEGRAM_CHAT_ID") or "-1003829668562").strip()
+                bsv_thread_raw = (os.getenv("BABYSITTER_TELEGRAM_THREAD_ID") or "6").strip()
+                bsv_thread_id = int(bsv_thread_raw) if bsv_thread_raw.isdigit() else None
+                if bsv_chat_id and tg_app and getattr(tg_app, "bot", None):
+                    import html as _html
+                    bsv_notif = (
+                        "🍼 <b>NỔ ĐƠN BABYSITTER TỪ WEB!</b> 💸\n\n"
+                        f"📦 <b>Mã đơn:</b> <code>[{_html.escape(order_id)}]</code> (Ticket: <code>{_html.escape(req_id or 'N/A')}</code>)\n"
+                        f"👤 <b>Phụ huynh:</b> {_html.escape(parent_name)} ({_html.escape(lang.upper())})\n"
+                        f"🏨 <b>Khách sạn / Khu vực:</b> {_html.escape(hotel or loc_names or 'Chưa ghi')}\n"
+                        f"📅 <b>Ngày & Giờ:</b> {_html.escape(', '.join(dates_list[:3]) or 'Chưa rõ')} · {_html.escape(start_time)}\n"
+                        f"💰 <b>Báo giá:</b> <b>${total_usd:.2f}</b> (~{est_vnd:,} VND) · Cọc: ${deposit_usd:.2f}\n"
+                        f"📋 <b>Đã đưa thông tin cơ bản vào bảng KHÁCH NGOÀI SỔ</b>"
+                    )
+                    send_kwargs = {
+                        "chat_id": int(bsv_chat_id),
+                        "text": bsv_notif,
+                        "parse_mode": "HTML",
+                    }
+                    if bsv_thread_id:
+                        send_kwargs["message_thread_id"] = bsv_thread_id
+                    await tg_app.bot.send_message(**send_kwargs)
+            except Exception as e_bsv:
+                print("⚠️ Gửi thông báo nổ đơn Babysitter tới topic Booking lỗi:", e_bsv)
         return {"ok": True, "order_id": order_id, "request_id": req_id}
 
     return {"ok": False, "order_id": order_id, "error": result.get("error") or "Failed to log Babysitter lead"}

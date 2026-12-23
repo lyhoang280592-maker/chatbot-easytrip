@@ -16,7 +16,7 @@ VN_TZ = timezone(timedelta(hours=7))
 
 LARK_APP_ID = os.getenv("LARK_APP_ID")
 LARK_APP_SECRET = os.getenv("LARK_APP_SECRET")
-LARK_APP_TOKEN = os.getenv("LARK_APP_TOKEN")
+LARK_APP_TOKEN = os.getenv("LARK_APP_TOKEN", "JIUZwOYhjicckYknQ2ajuCFUpsb")
 KNOWLEDGE_TABLE_ID = os.getenv("LARK_KNOWLEDGE_TABLE_ID", "tbl6cnBVolclQp9v")
 CUSTOMER_TABLE_ID = os.getenv("LARK_CUSTOMER_TABLE_ID", "").strip()
 ORDERS_TABLE_ID = os.getenv("LARK_ORDERS_TABLE_ID", "tblSj1LvcRzyUn0d")
