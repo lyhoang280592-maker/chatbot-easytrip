@@ -169,7 +169,7 @@ def render_ops_dashboard_html(is_admin=False):
 
   <div class="kpis">
     <div class="kpi red">
-      <div class="lbl">🔴 E-Visa Hôm nay / Trễ</div>
+      <div class="lbl">🔴 Đơn hàng cần hoàn thành hôm nay</div>
       <div class="val" id="kEvT0">-</div>
       <div class="hint">Mốc đỏ trả EV trước 11:30</div>
     </div>
@@ -199,7 +199,7 @@ def render_ops_dashboard_html(is_admin=False):
       </div>
       <div class="filters" id="filterBar">
         <input class="search" id="q" type="text" placeholder="Tìm tên khách, mã EV, tuyến…" oninput="render()">
-        <label class="chk"><input type="checkbox" id="onlyErr" onchange="render()"> Chỉ đơn có lỗi</label>
+        <label class="chk"><input type="checkbox" id="onlyErr" checked onchange="render()"> Chỉ hiện đơn cần xử lý (ẩn đơn Sạch)</label>
       </div>
     </div>
     <div id="content" class="table-wrap"><div class="empty">Đang đồng bộ Lark Base…</div></div>
@@ -253,7 +253,7 @@ function renderIssues(issues) {{
 
 function renderEvisaTab() {{
   const groups = [
-    ['🔴 Hôm nay / Quá hạn chưa có EV', REPORT.overdue_or_today || [], 'b-red'],
+    ['🔴 Đơn hàng cần hoàn thành hôm nay', REPORT.overdue_or_today || [], 'b-red'],
     ['🟠 Ngày mai T-1 (Đẩy trước 09:10)', REPORT.t_minus_1 || [], 'b-amber'],
     ['🟡 Chuẩn bị sớm T-2', REPORT.t_minus_2 || [], 'b-gray'],
   ];
