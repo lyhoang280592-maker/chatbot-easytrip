@@ -38,11 +38,32 @@ BUS_CATEGORIES = {
 }
 INCOME_CATEGORIES = {
     "Thu tiền khách",
+    "Thu đặt cọc Bảo mẫu",
+    "Thu thanh toán đủ Bảo mẫu",
     "Thu tiền dịch vụ Bảo mẫu (Standard / VIP)",
     "Thu tiền đặt cọc Bảo mẫu (30%)",
     "Thu phụ phí Bảo mẫu (Đêm / Resort / >2 bé)",
     "Thu khác",
 }
+BSV_INCOME_CATEGORIES = {
+    "Thu đặt cọc Bảo mẫu",
+    "Thu thanh toán đủ Bảo mẫu",
+    "Thu tiền dịch vụ Bảo mẫu (Standard / VIP)",
+    "Thu tiền đặt cọc Bảo mẫu (30%)",
+    "Thu phụ phí Bảo mẫu (Đêm / Resort / >2 bé)",
+}
+BSV_EXPENSE_CATEGORIES = {
+    "Lương bảo mẫu",
+    "Tiền đi lại bảo mẫu",
+    "Ăn ca bảo mẫu",
+    "Thưởng thêm bảo mẫu",
+    "Chi bảo mẫu khác",
+}
+BSV_ALL_CATEGORIES = BSV_INCOME_CATEGORIES | BSV_EXPENSE_CATEGORIES
+BSV_LEDGER_TABLE_NAME = "FIN_06_Thu_Chi_Bao_Mau"
+BSV_LEDGER_TABLE_ID = "tblpi2Qol68ZhAWM"
+BSV_LEDGER_APP_TOKEN = "JIUZwOYhjicckYknQ2ajuCFUpsb"
+_BSV_TBL_CACHE = {"table_id": BSV_LEDGER_TABLE_ID}
 BALANCE_CATEGORY = "Cập nhật số dư tài khoản"
 BALANCE_TABLE_NAME = "FIN_03_So_Du_Thuc_Te"
 WALLET_OPTIONS = [
@@ -181,7 +202,7 @@ def _normalize_tx_type(tx_type, category):
         return "SoDu"
     if category in INCOME_CATEGORIES:
         return "Thu"
-    if category in COGS_CATEGORIES or category in OPEX_ONLY_CATEGORIES:
+    if category in COGS_CATEGORIES or category in OPEX_ONLY_CATEGORIES or category in BSV_EXPENSE_CATEGORIES:
         return "Chi"
     if str(tx_type) == "SoDu":
         return "SoDu"
@@ -227,7 +248,7 @@ def _resolve_or_create_balance_table(token):
             ],
         }
     }
-    url = f"https://open.larksuite.com/open-apis/bitable/v1/apps/{engine.HR_FIN_APP_TOKEN}/tables"
+    url = f"https://open.larksuite.com/open-apis/bitable/v1/apps/{BSV_LEDGER_APP_TOKEN}/tables"
     req = urllib.request.Request(
         url,
         data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
@@ -817,6 +838,113 @@ def _try_attach_bus_payment_by_dates(v, saved_disk_files):
         return f"Lưu kho nội bộ ({str(e)[:75]})"
 
 
+def _resolve_or_create_bsv_ledger_table(token):
+    """Tìm hoặc tự tạo bảng FIN_06_Thu_Chi_Bao_Mau trên Lark Base chính (JIUZwOYhjicckYknQ2ajuCFUpsb)."""
+    if _BSV_TBL_CACHE.get("table_id"):
+        return _BSV_TBL_CACHE["table_id"]
+    tmap = engine.list_lark_tables(token, BSV_LEDGER_APP_TOKEN)
+    if BSV_LEDGER_TABLE_NAME in tmap:
+        _BSV_TBL_CACHE["table_id"] = tmap[BSV_LEDGER_TABLE_NAME][1]
+        return _BSV_TBL_CACHE["table_id"]
+
+    payload = {
+        "table": {
+            "name": BSV_LEDGER_TABLE_NAME,
+            "default_view_name": "Sổ Thu Chi Bảo Mẫu",
+            "fields": [
+                {"field_name": "Mã phiếu", "type": 1},
+                {"field_name": "Ngày giao dịch", "type": 1},
+                {"field_name": "Tháng (YYYY-MM)", "type": 1},
+                {"field_name": "Loại", "type": 3, "property": {"options": [{"name": "Thu"}, {"name": "Chi"}]}},
+                {"field_name": "Hạng mục Bảo mẫu", "type": 1},
+                {"field_name": "Số tiền (VNĐ)", "type": 2},
+                {"field_name": "Tài khoản / Quỹ", "type": 1},
+                {"field_name": "Nhân viên nộp", "type": 1},
+                {"field_name": "Khách hàng / Ca làm", "type": 1},
+                {"field_name": "Ghi chú", "type": 1},
+                {"field_name": "Chứng từ", "type": 17},
+            ],
+        }
+    }
+    url = f"https://open.larksuite.com/open-apis/bitable/v1/apps/{BSV_LEDGER_APP_TOKEN}/tables"
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=20) as r:
+        res = json.loads(r.read().decode("utf-8"))
+    if res.get("code") == 0:
+        tid = (res.get("data") or {}).get("table_id")
+        if tid:
+            _BSV_TBL_CACHE["table_id"] = tid
+            return tid
+    return None
+
+
+def _try_push_bsv_ledger_lark(v, saved_disk_files=None):
+    """Đẩy phiếu Thu/Chi của hoạt động Bảo mẫu vào bảng riêng FIN_06_Thu_Chi_Bao_Mau trên Lark Base."""
+    cat = v.get("category", "")
+    tx_type = _normalize_tx_type(v.get("tx_type"), cat)
+    try:
+        token = engine.get_lark_token()
+        tbl_id = _resolve_or_create_bsv_ledger_table(token)
+        if not tbl_id:
+            return "Đã lưu kho nội bộ (Chưa tạo được bảng FIN_06_Thu_Chi_Bao_Mau)"
+
+        att_tokens = []
+        for fpath in (saved_disk_files or []):
+            try:
+                p = pathlib.Path(fpath)
+                if p.exists():
+                    ftok = _upload_lark_bitable_media(token, BSV_LEDGER_APP_TOKEN, p.name, p.read_bytes())
+                    if ftok:
+                        att_tokens.append({"file_token": ftok})
+            except Exception:
+                pass
+
+        dt_str = str(v.get("date") or datetime.datetime.now(VN_TZ).strftime("%Y-%m-%d"))[:10]
+        cust_names = ", ".join(str(c.get("name") or "") for c in (v.get("customers") or []) if c.get("name"))
+        fields = {
+            "Mã phiếu": str(v.get("id") or ""),
+            "Ngày giao dịch": dt_str,
+            "Tháng (YYYY-MM)": dt_str[:7],
+            "Loại": tx_type,
+            "Hạng mục Bảo mẫu": str(cat),
+            "Số tiền (VNĐ)": float(v.get("amount") or 0),
+            "Tài khoản / Quỹ": str(v.get("wallet") or ""),
+            "Nhân viên nộp": str(v.get("staff") or ""),
+            "Khách hàng / Ca làm": cust_names,
+            "Ghi chú": str(v.get("note") or ""),
+        }
+        if att_tokens:
+            fields["Chứng từ"] = att_tokens
+
+        url = f"https://open.larksuite.com/open-apis/bitable/v1/apps/{BSV_LEDGER_APP_TOKEN}/tables/{tbl_id}/records"
+        req = urllib.request.Request(
+            url,
+            data=json.dumps({"fields": fields}, ensure_ascii=False).encode("utf-8"),
+            headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=20) as r:
+            res = json.loads(r.read().decode("utf-8"))
+        if res.get("code") == 0:
+            rid = ((res.get("data") or {}).get("record") or {}).get("record_id", "")
+            if rid:
+                v["lark_refs"] = {
+                    "mode": "bsv_ledger_row",
+                    "app_token": BSV_LEDGER_APP_TOKEN,
+                    "table_id": tbl_id,
+                    "record_id": rid,
+                }
+            return f"Đã đẩy bảng riêng Bảo mẫu ({BSV_LEDGER_TABLE_NAME})"
+        return f"Lưu kho nội bộ (Lark {res.get('code')})"
+    except Exception as e:
+        return f"Lưu kho nội bộ ({str(e)[:70]})"
+
+
 def _try_push_fin01_lark(v, saved_disk_files=None, overwrite_lark=False):
     """
     Phân luồng chuẩn xác:
@@ -831,6 +959,8 @@ def _try_push_fin01_lark(v, saved_disk_files=None, overwrite_lark=False):
     tx_type = _normalize_tx_type(v.get("tx_type"), cat)
     if tx_type == "SoDu":
         return "Cập nhật số dư tài khoản"
+    if cat in BSV_ALL_CATEGORIES:
+        return _try_push_bsv_ledger_lark(v, saved_disk_files=saved_disk_files)
     if tx_type == "Thu":
         if cat == "Thu tiền khách":
             return _try_attach_to_offbook_column(
@@ -1429,12 +1559,17 @@ def render_staff_portal_html(is_admin=False):
 
   <div class="bank-card" style="border-color:#22c55e;">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-      <strong style="color:#4ade80;font-size:13.5px;">🍼 Doanh thu riêng Babysitter (VCB 1056275448 · CRM Babysitter)</strong>
-      <a href="https://docs.google.com/spreadsheets/d/1BsFsFmU3SNxt73LNKeeNSbX-OCRpROgP2Se66fiZlZo/edit" target="_blank" rel="noopener" class="act-btn act-sync" style="text-decoration:none;">📒 Mở CRM Babysitter</a>
+      <strong style="color:#4ade80;font-size:13.5px;">🍼 Hoạt động Bảo mẫu (Sổ riêng <code>FIN_06_Thu_Chi_Bao_Mau</code> · VCB 1056275448)</strong>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <a href="https://www.larksuite.com/base/JIUZwOYhjicckYknQ2ajuCFUpsb?table=tblpi2Qol68ZhAWM" target="_blank" rel="noopener" class="act-btn act-sync" style="text-decoration:none;">📊 Bảng Thu/Chi Bảo mẫu (Lark)</a>
+        <a href="https://docs.google.com/spreadsheets/d/1BsFsFmU3SNxt73LNKeeNSbX-OCRpROgP2Se66fiZlZo/edit" target="_blank" rel="noopener" class="act-btn act-sync" style="text-decoration:none;">📒 CRM Bảo mẫu</a>
+      </div>
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:18px;margin-top:8px;font-size:13px;">
-      <div>Tổng thu Bảo mẫu đã ghi: <strong id="bsv-rev-total" style="color:#4ade80;font-size:15px;">0 ₫</strong></div>
-      <div>Số phiếu thu Bảo mẫu: <strong id="bsv-rev-cnt" style="color:#38bdf8;font-size:15px;">0</strong></div>
+      <div>Tổng Thu Bảo mẫu: <strong id="bsv-rev-total" style="color:#4ade80;font-size:15px;">0 ₫</strong></div>
+      <div>Tổng Chi Bảo mẫu: <strong id="bsv-exp-total" style="color:#f87171;font-size:15px;">0 ₫</strong></div>
+      <div>Lãi ròng Bảo mẫu: <strong id="bsv-net-total" style="color:#38bdf8;font-size:15px;">0 ₫</strong></div>
+      <div>Số phiếu: <strong id="bsv-rev-cnt" style="color:#cbd5e1;font-size:15px;">0</strong></div>
     </div>
   </div>
 
@@ -1557,25 +1692,29 @@ def render_staff_portal_html(is_admin=False):
 <script>
 const IS_ADMIN = {admin_js};
 const CATS_CHI = [
-  ['Thanh toán Lệ phí EV VN thực tế', '💳 [CHI] Thanh toán Lệ phí EV VN thực tế (Gắn ảnh EV & tự ghi Lệ phí EV VN thực tế)'],
-  ['Thanh toán Lệ phí Visa Cam thực tế', '🇰🇭 [CHI] Thanh toán Lệ phí Visa Cam thực tế (Gắn ảnh Visa Cam & tự ghi Lệ phí Visa Cam thực tế)'],
-  ['Thanh toán tiền xe Bus', '🚌 [CHI] Thanh toán tiền xe Bus (Đẩy vào Xác nhận thanh toán Bus theo ngày xe)'],
-  ['Phí đẩy E-visa', '🛂 [CHI] Phí đẩy E-visa'],
-  ['Ăn ca nhân viên', '🍱 [CHI] Ăn ca nhân viên'],
-  ['Thuê văn phòng', '🏢 [CHI] Thuê văn phòng'],
-  ['Điện nước', '⚡ [CHI] Điện nước'],
-  ['Nước uống', '💧 [CHI] Nước uống'],
-  ['Hoa', '💐 [CHI] Hoa lễ tân / văn phòng'],
-  ['Văn phòng phẩm', '📎 [CHI] Văn phòng phẩm'],
-  ['Marketing / Ads', '📢 [CHI] Marketing / Ads'],
-  ['Xe Bus/Taxi có HĐ', '🚕 [CHI] Xe Bus/Taxi có HĐ (Đẩy theo ngày xe)'],
-  ['Chi phí khác', '📦 [CHI] Chi phí khác']
+  ['Lương bảo mẫu', '👩‍🍼 [CHI BẢO MẪU] Lương bảo mẫu'],
+  ['Tiền đi lại bảo mẫu', '🚕 [CHI BẢO MẪU] Tiền đi lại'],
+  ['Ăn ca bảo mẫu', '🍱 [CHI BẢO MẪU] Ăn ca bảo mẫu'],
+  ['Thưởng thêm bảo mẫu', '🎁 [CHI BẢO MẪU] Thưởng thêm'],
+  ['Chi bảo mẫu khác', '📦 [CHI BẢO MẪU] Chi bảo mẫu khác'],
+  ['Thanh toán Lệ phí EV VN thực tế', '💳 [CHI VISA] Thanh toán Lệ phí EV VN thực tế (Gắn ảnh EV)'],
+  ['Thanh toán Lệ phí Visa Cam thực tế', '🇰🇭 [CHI VISA] Thanh toán Lệ phí Visa Cam thực tế (Gắn ảnh Visa Cam)'],
+  ['Thanh toán tiền xe Bus', '🚌 [CHI VISA] Thanh toán tiền xe Bus theo ngày xe'],
+  ['Phí đẩy E-visa', '🛂 [CHI VISA] Phí đẩy E-visa'],
+  ['Ăn ca nhân viên', '🍱 [CHI VP] Ăn ca nhân viên'],
+  ['Thuê văn phòng', '🏢 [CHI VP] Thuê văn phòng'],
+  ['Điện nước', '⚡ [CHI VP] Điện nước'],
+  ['Nước uống', '💧 [CHI VP] Nước uống'],
+  ['Hoa', '💐 [CHI VP] Hoa lễ tân / văn phòng'],
+  ['Văn phòng phẩm', '📎 [CHI VP] Văn phòng phẩm'],
+  ['Marketing / Ads', '📢 [CHI VP] Marketing / Ads'],
+  ['Xe Bus/Taxi có HĐ', '🚕 [CHI VISA] Xe Bus/Taxi có HĐ (Đẩy theo ngày xe)'],
+  ['Chi phí khác', '📦 [CHI VP] Chi phí khác']
 ];
 const CATS_THU = [
-  ['Thu tiền dịch vụ Bảo mẫu (Standard / VIP)', '🍼 [THU] Thu tiền dịch vụ Bảo mẫu (Standard / VIP)'],
-  ['Thu tiền đặt cọc Bảo mẫu (30%)', '👶 [THU] Thu tiền đặt cọc Bảo mẫu (30%)'],
-  ['Thu phụ phí Bảo mẫu (Đêm / Resort / >2 bé)', '🌙 [THU] Thu phụ phí Bảo mẫu (Đêm / Resort / >2 bé)'],
-  ['Thu tiền khách', '💰 [THU] Thu tiền khách Visa / Bus (Đẩy vào Xác nhận THU)'],
+  ['Thu đặt cọc Bảo mẫu', '👶 [THU BẢO MẪU] Thu tiền khách: Đặt cọc'],
+  ['Thu thanh toán đủ Bảo mẫu', '🍼 [THU BẢO MẪU] Thu tiền khách: Thanh toán đủ'],
+  ['Thu tiền khách', '💰 [THU VISA] Thu tiền khách Visa / Bus (Đẩy vào Xác nhận THU)'],
   ['Thu khác', '💵 [THU] Thu khác (Lưu kho đối soát)']
 ];
 function copyBankInfo(btn) {{
@@ -2048,18 +2187,23 @@ async function loadList() {{
     const data = await res.json();
     allVouchers = data.vouchers || [];
     document.getElementById('v-cnt').textContent = allVouchers.length;
-    const bsvVouchers = allVouchers.filter(v =>
-      v.tx_type === 'Thu' && (
-        String(v.wallet || '').includes('1056275448') ||
-        String(v.wallet || '').toLowerCase().includes('babysitter') ||
-        String(v.category || '').includes('Bảo mẫu')
-      )
+    const isBsvItem = v => (
+      String(v.wallet || '').includes('1056275448') ||
+      String(v.wallet || '').toLowerCase().includes('babysitter') ||
+      String(v.category || '').toLowerCase().includes('bảo mẫu')
     );
-    const bsvSum = bsvVouchers.reduce((acc, v) => acc + (Number(v.amount) || 0), 0);
+    const bsvThu = allVouchers.filter(v => v.tx_type === 'Thu' && isBsvItem(v));
+    const bsvChi = allVouchers.filter(v => v.tx_type === 'Chi' && isBsvItem(v));
+    const bsvThuSum = bsvThu.reduce((acc, v) => acc + (Number(v.amount) || 0), 0);
+    const bsvChiSum = bsvChi.reduce((acc, v) => acc + (Number(v.amount) || 0), 0);
     const bsvTotEl = document.getElementById('bsv-rev-total');
+    const bsvExpEl = document.getElementById('bsv-exp-total');
+    const bsvNetEl = document.getElementById('bsv-net-total');
     const bsvCntEl = document.getElementById('bsv-rev-cnt');
-    if (bsvTotEl) bsvTotEl.textContent = fmt(bsvSum);
-    if (bsvCntEl) bsvCntEl.textContent = bsvVouchers.length;
+    if (bsvTotEl) bsvTotEl.textContent = fmt(bsvThuSum);
+    if (bsvExpEl) bsvExpEl.textContent = fmt(bsvChiSum);
+    if (bsvNetEl) bsvNetEl.textContent = fmt(bsvThuSum - bsvChiSum);
+    if (bsvCntEl) bsvCntEl.textContent = bsvThu.length + bsvChi.length;
     document.getElementById('v-list').innerHTML = allVouchers.slice(0, 20).map(v => {{
       const canModify = !v.verified || IS_ADMIN;
       const syncTxt = v.lark_sync || '';

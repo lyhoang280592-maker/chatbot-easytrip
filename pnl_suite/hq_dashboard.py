@@ -34,6 +34,7 @@ def _collect_hq_metrics(db_path: str) -> dict:
         "collected_rev": None,
         "unpaid_rev": None,
         "bsv_rev": 0,
+        "bsv_exp": 0,
         "bsv_cnt": 0,
         "pnl_updated": "",
         "db_path": db_path,
@@ -90,16 +91,17 @@ def _collect_hq_metrics(db_path: str) -> dict:
             try:
                 vlist = json.loads(vp_file.read_text(encoding="utf-8"))
                 if isinstance(vlist, list):
-                    bsv_rows = [
-                        v for v in vlist
-                        if isinstance(v, dict) and v.get("tx_type") == "Thu" and (
+                    def _is_bsv(v):
+                        return isinstance(v, dict) and (
                             "1056275448" in str(v.get("wallet") or "")
                             or "babysitter" in str(v.get("wallet") or "").lower()
-                            or "Bảo mẫu" in str(v.get("category") or "")
+                            or "bảo mẫu" in str(v.get("category") or "").lower()
                         )
-                    ]
-                    metrics["bsv_cnt"] = len(bsv_rows)
-                    metrics["bsv_rev"] = sum(int(float(v.get("amount") or 0)) for v in bsv_rows)
+                    bsv_thu = [v for v in vlist if _is_bsv(v) and v.get("tx_type") == "Thu"]
+                    bsv_chi = [v for v in vlist if _is_bsv(v) and v.get("tx_type") == "Chi"]
+                    metrics["bsv_cnt"] = len(bsv_thu) + len(bsv_chi)
+                    metrics["bsv_rev"] = sum(int(float(v.get("amount") or 0)) for v in bsv_thu)
+                    metrics["bsv_exp"] = sum(int(float(v.get("amount") or 0)) for v in bsv_chi)
                 break
             except Exception:
                 pass
@@ -197,7 +199,7 @@ def render_hq_html(db_path: str) -> str:
     <div class="card"><div class="k">Đơn chờ thu / Hoàn tất</div><div class="v">{m['trips_pending']:,} / {m['trips_completed']:,}</div><div class="sub">Chỉ nâng VIP khi PAID</div></div>
     <div class="card"><div class="k">Chứng nhận đồng ý ĐT</div><div class="v">{m['consents']:,}</div><div class="sub">Consent Audit SHA-256</div></div>
     <div class="card"><div class="k">Doanh thu đã thu (Visa PnL)</div><div class="v" style="font-size:20px">{_fmt_vnd(m['collected_rev'])}</div><div class="sub">Công nợ chờ thu: {_fmt_vnd(m['unpaid_rev'])}</div></div>
-    <div class="card" style="border-color:#86efac"><div class="k" style="color:#15803d">Doanh thu riêng Babysitter</div><div class="v" style="font-size:20px;color:#15803d">{m['bsv_rev']:,} VND</div><div class="sub">{m['bsv_cnt']} phiếu thu · VCB 1056275448 · <a href="https://docs.google.com/spreadsheets/d/1BsFsFmU3SNxt73LNKeeNSbX-OCRpROgP2Se66fiZlZo/edit" target="_blank" rel="noopener">CRM Babysitter</a></div></div>
+    <div class="card" style="border-color:#86efac"><div class="k" style="color:#15803d">Hoạt động Bảo mẫu (FIN_06)</div><div class="v" style="font-size:18px;color:#15803d">Thu {m['bsv_rev']:,} · Chi {m['bsv_exp']:,}</div><div class="sub">Lãi ròng: <strong>{(m['bsv_rev'] - m['bsv_exp']):,} VND</strong> ({m['bsv_cnt']} phiếu) · <a href="https://www.larksuite.com/base/JIUZwOYhjicckYknQ2ajuCFUpsb?table=tblpi2Qol68ZhAWM" target="_blank" rel="noopener">Bảng Thu/Chi Bảo mẫu</a> · <a href="https://docs.google.com/spreadsheets/d/1BsFsFmU3SNxt73LNKeeNSbX-OCRpROgP2Se66fiZlZo/edit" target="_blank" rel="noopener">CRM Babysitter</a></div></div>
   </div>
 
   <div class="grid">
