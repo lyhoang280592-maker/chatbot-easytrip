@@ -87,7 +87,7 @@ const defaultLessonsKo = [
         id: 'def-ko-3',
         keywords: ['e-비자', '단독', '3~5일', '비용', '요금', '가격', '발급'],
         promptText: "베트남 90일 E-비자 단독 신청 요금은 얼마인가요?",
-        response: "💳 한국어 공식 웹사이트(easytripvisa.com/korean) 기준 **베트남 E-비자 단독 신청(단수 입국)** 요금 안내입니다:\n* **일반 (3~5영업일):** 1,810,000 VND\n* **급행 2영업일 / 1영업일:** 2,150,000 VND / 2,200,000 VND\n* **긴급 당일 (8시간 / 4시간 / 2시간 / 1시간):** 2,900,000 / 2,600,000 / 3,400,000 / 4,600,000 VND\n*(복수 입국 선택 시 +1,000,000 VND · 세금계산서 발행 시 +8% VAT 가산)*"
+        response: "💳 한국어 공식 웹사이트(babysittervietnam.com/visa/ko/) 기준 **베트남 E-비자 단독 신청(단수 입국)** 요금 안내입니다:\n* **일반 (3~5영업일):** 1,810,000 VND\n* **급행 2영업일 / 1영업일:** 2,150,000 VND / 2,200,000 VND\n* **긴급 당일 (8시간 / 4시간 / 2시간 / 1시간):** 2,900,000 / 2,600,000 / 3,400,000 / 4,600,000 VND\n*(복수 입국 선택 시 +1,000,000 VND · 세금계산서 발행 시 +8% VAT 가산)*"
     },
     {
         id: 'def-ko-4',
@@ -1924,7 +1924,7 @@ function calculateOps() {
     const payAccEl = document.getElementById('calc-payment-account');
     if (payAccEl) {
         payAccEl.textContent = isVatInvoice
-            ? 'VCB 법인 1068582577 (EASY TRIP & VISA CO. LTD) · +8% VAT'
+            ? 'VCB 법인 1056275448 (BABYSITTER VIETNAM ONE MEMBER COMPANY LIMITED) · +8% VAT'
             : 'BIDV 개인 8836142054 (LY VIET HOANG) · 웹사이트 정가';
     }
     document.getElementById('calc-total').textContent = total.toLocaleString(numLocale) + ' VND';
@@ -1981,7 +1981,7 @@ function onVisaTypeChange() {
 const greetingTemplates = {
     vi: {
         greet: `Welcome to Easy Trip & Visa Co. Ltd, the only legitimate visarun service in Vietnam.
-Business registration number: 4202051389.
+Business registration number: 4202015912.
 Please tell us: your nationality, the city you are currently staying in Vietnam, and your visa expiry date!
 * Nhằm cung cấp trải nghiệm dịch vụ tốt nhất xin quý khách hãy cho chúng tôi biết dịch vụ mà bạn muốn sử dụng: Free visa 45 hay E-visa 90 ngày (Áp dụng cho khách hàng đến từ các quốc gia được miễn thị thực Việt Nam).`,
         route: `🚌 Lựa chọn lộ trình phù hợp dựa vào quốc tịch:
@@ -2006,7 +2006,7 @@ Please tell us: your nationality, the city you are currently staying in Vietnam,
     },
     en: {
         greet: `Welcome to Easy Trip & Visa Co. Ltd, the only legitimate visarun service in Vietnam.
-Business registration number: 4202051389.
+Business registration number: 4202015912.
 Please tell us: your nationality, the city you are currently staying in Vietnam, and your visa expiry date!
 * To provide you with the best service, please tell us which service you want to use: Free visa 45 days or E-visa 90 days (Applicable to countries exempt from Vietnam visa).`,
         route: `🚌 Recommended Route Options:
@@ -2031,7 +2031,7 @@ Please tell us: your nationality, the city you are currently staying in Vietnam,
     },
     my: {
         greet: `Easy Trip & Visa Co. Ltd မှ ကြိုဆိုပါတယ်! ဗီယက်နမ်ရှိ တရားဝင် ဗီဇာရန်း (Visa Run) ဝန်ဆောင်မှု ဖြစ်ပါသည်။
-လုပ်ငန်းမှတ်ပုံတင်အမှတ် - 4202051389
+လုပ်ငန်းမှတ်ပုံတင်အမှတ် - 4202015912
 ကျေးဇူးပြု၍ လူကြီးမင်း၏ နိုင်ငံသား၊ ဗီယက်နမ်တွင် လက်ရှိနေထိုင်သည့်မြို့ နှင့် လက်ရှိ ဗီဇာသက်တမ်းကုန်ဆုံးရက် တို့ကို ပြောပြပေးပါ။
 * မြန်မာနိုင်ငံသားဖြစ်ပါက ဗီယက်နမ်သို့ ၁၄ ရက်သာ ဗီဇာကင်းလွတ်ခွင့်ရရှိပြီး ရက် ၉၀ နေထိုင်ရန်အတွက် E-Visa 90 Days ပြုလုပ်ရန် အကြံပြုအပ်ပါသည်။`,
         route: `🚌 နိုင်ငံသားအလိုက် ရွေးချယ်သင့်သော လမ်းကြောင်းများ -
@@ -2048,7 +2048,7 @@ Please tell us: your nationality, the city you are currently staying in Vietnam,
 3. စုစုပေါင်း ကုန်ကျစရိတ် - 3,800,000 VND (၃ ရက်ကြိုတင်စာရင်းသွင်းပါက 3,550,000 VND) | 45D Visa-Free ဘတ်စ် 950,000 VND။`
     },
     kr: {
-        greet: `안녕하세요! 베트남 정식 비자런 전문 여행사 Easy Trip & Visa Co. Ltd입니다. (사업자등록번호: 4202051389)
+        greet: `안녕하세요! 베트남 정식 비자런 전문 여행사 Easy Trip & Visa Co. Ltd입니다. (사업자등록번호: 4202015912)
 고객님께 가장 정확한 일정과 노선, 요금을 안내해 드리기 위해 아래 사항을 확인 부탁드립니다.
 
 1. 국적 (여권 기준)
@@ -2058,7 +2058,7 @@ Please tell us: your nationality, the city you are currently staying in Vietnam,
 5. 연락처 (카카오톡 / WhatsApp / 전화번호)
 6. 이전에 저희 Easy Trip & Visa 서비스를 이용해 보신 적이 있으신가요?
 7. 세금계산서(VAT 인보이스) 발행이 필요하신가요?`,
-        route: `🚌 국적별 추천 비자런 노선 안내 (공식 정가: https://www.easytripvisa.com/korean)
+        route: `🚌 국적별 추천 비자런 노선 안내 (공식 정가: https://www.babysittervietnam.com/visa/ko/)
 
 ▶ 라오스 노선 (보이 국경 Bờ Y) — 한국·일본·러시아·벨라루스·룩셈부르크·ASEAN 12개국 전용
 - 45일 무비자 버스 왕복: 1,400,000 VND
@@ -2157,9 +2157,9 @@ const paymentTemplates = {
 Quý khách có thể chọn thanh toán bằng chuyển khoản ngân hàng, USDT (crypto) hoặc tiền mặt VND/USD:
 
 🏦 Ngân hàng: Vietcombank (VCB) Công ty (Khách xuất hóa đơn / VN đặt hộ, đúng giá niêm yết)
-👤 Chủ tài khoản: EASY TRIP & VISA CO. LTD
+👤 Chủ tài khoản: BABYSITTER VIETNAM ONE MEMBER COMPANY LIMITED
 🔢 Số tài khoản (VCB OneQR): QRPACQ1ZZZZ50600546
-🔢 Số tài khoản thường: 1068582577 | 🌐 SWIFT: BFTVVNVX
+🔢 Số tài khoản thường: 1056275448 | 🌐 SWIFT: BFTVVNVX
 ---
 🏦 Khách không xuất hóa đơn / có giảm giá: BIDV Cá nhân - STK \`8836142054\` (LY VIET HOANG)
 🏦 Khách Nga chuyển công ty: Tài khoản VRB công ty
@@ -2171,13 +2171,13 @@ Quý khách có thể chọn thanh toán bằng chuyển khoản ngân hàng, US
 - Hạn chót thanh toán vé xe buýt: TRƯỚC 14:00 ngày khởi hành.
 - E-Visa 4–8h không xử lý Thứ 7, Chủ Nhật & ngày lễ. Hoàn tiền 100% nếu không đạt đúng hạn GMT+7.
 - Sau khi nhận thanh toán, nhân viên đóng dấu mộc đỏ công ty lên receipt và chụp ảnh gửi khách hàng.`,
-    en: `💰 PAYMENT DETAILS — EASY TRIP & VISA CO. LTD:
+    en: `💰 PAYMENT DETAILS — BABYSITTER VIETNAM ONE MEMBER COMPANY LIMITED:
 You may pay via Bank Transfer, USDT (crypto), or Cash (VND / USD):
 
 🏦 Company Account (Invoice / Listed Price): Vietcombank (VCB) / VRB (for Russian clients)
-👤 Recipient: EASY TRIP & VISA CO. LTD
+👤 Recipient: BABYSITTER VIETNAM ONE MEMBER COMPANY LIMITED
 🔢 Account number (VCB OneQR): QRPACQ1ZZZZ50600546
-🔢 Standard Account number: 1068582577 | 🌐 SWIFT Code: BFTVVNVX
+🔢 Standard Account number: 1056275448 | 🌐 SWIFT Code: BFTVVNVX
 ---
 🏦 Non-Invoice / Discounted Retail Transfer: BIDV Personal - \`8836142054\` (LY VIET HOANG)
 🪙 Crypto: USDT accepted
@@ -2188,7 +2188,7 @@ You may pay via Bank Transfer, USDT (crypto), or Cash (VND / USD):
 - Bus ticket payment must be completed BEFORE 2:00 PM (14:00) on departure day.
 - 4–8h urgent E-visa processing is unavailable on Sat/Sun & public holidays. 100% full refund if E-visa is not delivered within promised GMT+7 hours.
 - We will issue a red-stamped confirmation receipt once payment is confirmed.`,
-    kr: `💰 결제 계좌 안내 — EASY TRIP & VISA CO. LTD
+    kr: `💰 결제 계좌 안내 — BABYSITTER VIETNAM ONE MEMBER COMPANY LIMITED
 고객님의 세금계산서 발행 필요 여부에 따라 아래 지정 계좌로 이체해 주시기 바랍니다.
 
 1️⃣ 일반 개인 고객 (세금계산서 미발행 · 공식 정가 기준)
@@ -2199,22 +2199,22 @@ You may pay via Bank Transfer, USDT (crypto), or Cash (VND / USD):
 
 2️⃣ 세금계산서(VAT 인보이스) 발행 요청 고객 (판매가 +8% VAT 가산)
 🏦 은행: Vietcombank (VCB 법인 계좌)
-👤 예금주: EASY TRIP & VISA CO. LTD
+👤 예금주: BABYSITTER VIETNAM ONE MEMBER COMPANY LIMITED
 🔢 VCB OneQR: QRPACQ1ZZZZ50600546
-🔢 계좌번호: 1068582577 | 🌐 SWIFT 코드: BFTVVNVX
+🔢 계좌번호: 1056275448 | 🌐 SWIFT 코드: BFTVVNVX
 
 📍 나트랑 사무실 위치: 21 Phan Vinh, Nha Trang (https://maps.app.goo.gl/hPNMWxUAmm4VcgWK9)
 
 🚨 중요 안내:
 - 계좌 이체 후 이체 확인증을 전달해 주시면 입금 확인 즉시 회사 공식 직인이 날인된 영수증 사진을 발송해 드립니다.
 - 출발 당일 오후 14:00 이전 취소 시 버스 요금 환불이 가능하며, E-비자는 베트남 시간(GMT+7) 기준 약속 기한 내 미발급 시 100% 전액 환불을 보장합니다.`,
-    ru: `💰 СПОСОБЫ ОПЛАТЫ — EASY TRIP & VISA CO. LTD:
+    ru: `💰 СПОСОБЫ ОПЛАТЫ — BABYSITTER VIETNAM ONE MEMBER COMPANY LIMITED:
 Вы можете оплатить наличными (VND / USD), криптовалютой USDT или банковским переводом:
 
 🏦 Банк: Vietcombank (VCB) / VRB (счет компании для клиентов из РФ)
-👤 Получатель: EASY TRIP & VISA CO. LTD
+👤 Получатель: BABYSITTER VIETNAM ONE MEMBER COMPANY LIMITED
 🔢 Номер счета (VCB OneQR): QRPACQ1ZZZZ50600546
-🔢 Номер счета: 1068582577
+🔢 Номер счета: 1056275448
 🌐 SWIFT: BFTVVNVX
 🪙 Криптовалюта: принимаем USDT
 
@@ -2224,12 +2224,12 @@ You may pay via Bank Transfer, USDT (crypto), or Cash (VND / USD):
 🚨 ВАЖНО:
 - Оплата автобуса строго до 14:00 в день отправления.
 - Срочные E-Visa 4–8ч не оформляются в сб/вс и праздники. Гарантия возврата 100% при несоблюдении сроков (GMT+7).`,
-    ar: `💰 تفاصيل الدفع — EASY TRIP & VISA CO. LTD:
+    ar: `💰 تفاصيل الدفع — BABYSITTER VIETNAM ONE MEMBER COMPANY LIMITED:
 يمكنكم الدفع نقداً (VND / USD)، أو بعملة USDT، أو عبر التحويل البنكي:
 
 🏦 البنك: Vietcombank (VCB) / VRB
-👤 اسم الحساب: EASY TRIP & VISA CO. LTD
-🔢 رقم الحساب: 1068582577
+👤 اسم الحساب: BABYSITTER VIETNAM ONE MEMBER COMPANY LIMITED
+🔢 رقم الحساب: 1056275448
 🌐 رمز SWIFT: BFTVVNVX
 🪙 العملات الرقمية: نقبل الدفع بـ USDT
 
@@ -2239,13 +2239,13 @@ You may pay via Bank Transfer, USDT (crypto), or Cash (VND / USD):
 🚨 ملاحظات هامة:
 - يجب دفع تذكرة الحافلة قبل الساعة 14:00 في يوم المغادرة.
 - استرداد 100% في حال عدم استلام التأشيرة ضمن المدة المحددة (GMT+7).`,
-    my: `💰 ငွေပေးချေမှု အချက်အလက် — EASY TRIP & VISA CO. LTD -
+    my: `💰 ငွေပေးချေမှု အချက်အလက် — BABYSITTER VIETNAM ONE MEMBER COMPANY LIMITED -
 ဘဏ်ငွေလွှဲ၊ USDT (Crypto) သို့မဟုတ် ငွေသား (VND / USD) ဖြင့် ပေးချေနိုင်ပါသည် -
 
 🏦 ဘဏ် - Vietcombank (VCB) / VRB
-👤 အကောင့်အမည် - EASY TRIP & VISA CO. LTD
+👤 အကောင့်အမည် - BABYSITTER VIETNAM ONE MEMBER COMPANY LIMITED
 🔢 VCB OneQR - QRPACQ1ZZZZ50600546
-🔢 ဘဏ်အကောင့်နံပါတ် - 1068582577
+🔢 ဘဏ်အကောင့်နံပါတ် - 1056275448
 🌐 SWIFT ကုဒ် - BFTVVNVX
 🪙 Crypto - USDT လက်ခံပါသည်
 
@@ -2471,7 +2471,7 @@ const staffAIDatabase = [
         keywords: ['tai khoan', 'ngan hang', 'vcb', 'vietcombank', 'vrb', 'bidv', 'usdt', 'bank', 'stk', 'swift', 'chuyen khoan', 'thanh toan', 'moc do', 'receipt'],
         answer: `🏦 **PHÂN LUỒNG 3 TÀI KHOẢN NGÂN HÀNG & QUY TRÌNH RECEIPT MỘC ĐỎ:**
 - **Hỏi khách có xuất hóa đơn không trước khi gửi STK:**
-  1. **Khách muốn xuất hóa đơn** HOẶC **Khách VN đặt cho người nước ngoài** (lấy uy tín) ➔ **VCB Công ty** (\`1068582577\` — \`EASY TRIP & VISA CO. LTD\`, SWIFT \`BFTVVNVX\`) & **BẮT BUỘC bán đúng giá niêm yết**.
+  1. **Khách muốn xuất hóa đơn** HOẶC **Khách VN đặt cho người nước ngoài** (lấy uy tín) ➔ **VCB Công ty** (\`1056275448\` — \`BABYSITTER VIETNAM ONE MEMBER COMPANY LIMITED\`, SWIFT \`BFTVVNVX\`) & **BẮT BUỘC bán đúng giá niêm yết**.
   2. **Khách người Nga** chuyển vào TK công ty ➔ **Tài khoản VRB công ty**.
   3. **Khách KHÔNG xuất hóa đơn** HOẶC **có giảm giá** ➔ **BIDV Cá nhân** (\`8836142054\` — \`LY VIET HOANG\`) hoặc tiền mặt VND/USD/USDT tại **21 Phan Vinh** (Khách cũ Telegram thu tiền mặt khi lên xe).
 - **Quy trình bắt buộc:** Kiểm tra tiền vào TK trước **14:00**, đóng **dấu mộc đỏ công ty** lên receipt chụp gửi khách và cập nhật \`Đã tt\` trên Telegram Lock Ghế.`
@@ -2479,7 +2479,7 @@ const staffAIDatabase = [
     {
         keywords: ['dia chi', 'van phong', 'dinh vi', 'office', 'nha trang', 'phan vinh', 'maps', 'o dau'],
         answer: `📍 **THÔNG TIN VĂN PHÒNG & ĐIỂM ĐÓN:**
-- **Văn phòng:** 21 Phan Vinh, Nha Trang ([Google Maps](https://maps.app.goo.gl/hPNMWxUAmm4VcgWK9)) — MST: \`4202051389\`
+- **Văn phòng:** 21 Phan Vinh, Nha Trang ([Google Maps](https://maps.app.goo.gl/hPNMWxUAmm4VcgWK9)) — MST: \`4202015912\`
 - **Điểm đón Nha Trang:** 40 Hòn Chồng / Oceanus (21:30) hoặc Số 4 Trần Phú (21:15).
 - **Hotline Điều hành & Giám đốc:** Mr. Lý Việt Hoàng (+84 89 69 16 361) | WhatsApp/Zalo CSKH: +84 85 320 1277 | Telegram: @easytripvisa_co_ltd.`
     },
@@ -2561,7 +2561,7 @@ const staffAIDatabaseEn = [
         keywords: ['vcb', 'vrb', 'bidv', 'usdt', 'payment', 'bank', 'receipt', 'red stamp', 'invoice'],
         answer: `🏦 **3-WAY BANK ROUTING & RED-STAMPED RECEIPT SOP:**
 - **Always ask retail clients if they need an invoice first:**
-  1. **Invoice requested** OR **Vietnamese client booking for a foreigner:** **VCB Company** (\`1068582577\` — \`EASY TRIP & VISA CO. LTD\`, SWIFT \`BFTVVNVX\`) — **MUST sell at full listed price**.
+  1. **Invoice requested** OR **Vietnamese client booking for a foreigner:** **VCB Company** (\`1056275448\` — \`BABYSITTER VIETNAM ONE MEMBER COMPANY LIMITED\`, SWIFT \`BFTVVNVX\`) — **MUST sell at full listed price**.
   2. **Russian client** transferring to company account: **VRB Company account**.
   3. **No invoice** OR **discounted price:** **BIDV Personal** (\`8836142054\` — \`LY VIET HOANG\`) or Cash (VND/USD) / **USDT** at 21 Phan Vinh (returning Telegram guests pay cash on bus).
 - **Mandatory Step:** Verify transfer before **14:00**, apply the **company red stamp** to the receipt, send photo to client, and mark **Paid** in Telegram Lock Ghế.`
@@ -2571,7 +2571,7 @@ const staffAIDatabaseEn = [
 const staffAIDatabaseKo = [
     {
         keywords: ['요금표', '가격', 'korean', '패스트트랙', '$70', '보이', '목바이', '다낭', '웹사이트'],
-        answer: `🌍 **한국어 공식 웹사이트 (https://www.easytripvisa.com/korean) 판매 요금표:**
+        answer: `🌍 **한국어 공식 웹사이트 (https://www.babysittervietnam.com/visa/ko/) 판매 요금표:**
 1. **나트랑 ↔ 보이(Bờ Y, 라오스) — 한국·일본·러시아·벨라루스·룩셈부르크·ASEAN 12개국 전용:**
    - 45일 무비자 버스 왕복(매일 21:30 출발 → 09:30 귀환): **1,400,000 VND** (국경 현금 수수료 140,000 VND 별도)
    - 90일 E-비자 + 버스 (화·목·일 21:30 출발 → 13:00 귀환): **4,000,000 VND**
@@ -2587,11 +2587,11 @@ const staffAIDatabaseKo = [
         keywords: ['계좌', '결제', 'bidv', 'vcb', '세금계산서', '+8%', '8%', 'vat', '인보이스', '영수증'],
         answer: `🏦 **한국어 버전 결제 계좌 & +8% VAT 필수 규정:**
 1. **일반 개인 고객 (세금계산서 미발행):**
-   - **가격:** \`https://www.easytripvisa.com/korean\` 공식 웹사이트 정가 그대로 적용합니다.
+   - **가격:** \`https://www.babysittervietnam.com/visa/ko/\` 공식 웹사이트 정가 그대로 적용합니다.
    - **결제 계좌:** **BIDV 개인 계좌 \`8836142054\` (\`LY VIET HOANG\`)** (또는 21 Phan Vinh 사무실 현금 · USDT)
 2. **세금계산서(VAT 인보이스) 발행 요청 고객:**
    - **가격:** **웹사이트 판매가 + 8% VAT 가산** (예: 4,000,000 VND → 4,320,000 VND).
-   - **결제 계좌:** **VCB 법인 계좌 \`1068582577\` (\`EASY TRIP & VISA CO. LTD\`, SWIFT: \`BFTVVNVX\`)**.
+   - **결제 계좌:** **VCB 법인 계좌 \`1056275448\` (\`BABYSITTER VIETNAM ONE MEMBER COMPANY LIMITED\`, SWIFT: \`BFTVVNVX\`)**.
 3. **영수증 발송:** 고객의 이체 확인증을 운영팀에 전달하여 입금 확인을 요청한 뒤, **운영팀에서 발급한 법인 직인 영수증 사진을 고객에게 발송**하세요.`
     },
     {
@@ -2601,7 +2601,7 @@ const staffAIDatabaseKo = [
 2. **운영팀**에 예약 접수 보고
 3. 운영팀으로부터 **버스 좌석 배치도, 서비스 안내문, 필수 서류 목록, 판매 규정(기존 고객 시 권장 할인가 포함)** 수령
 4. 고객에게 좌석 선택(흰색 칸)·출발 일시·서비스 패키지 안내
-5. \`easytripvisa.com/korean\` 기준 견적(세금계산서 시 +8%) 안내 및 수금 (BIDV \`8836142054\` 또는 VCB \`1068582577\`)
+5. \`babysittervietnam.com/visa/ko/\` 기준 견적(세금계산서 시 +8%) 안내 및 수금 (BIDV \`8836142054\` 또는 VCB \`1056275448\`)
 6. 운영팀에 **고객 입금 완료 확인 요청**
 7. 운영팀으로부터 **공식 영수증** 수령
 8. **영수증 사진**을 고객에게 발송
@@ -2623,12 +2623,12 @@ const staffAIDatabaseKo = [
         keywords: ['원가', 'cogs', 'gia von', '마진', '수수료', '대리점', '내부'],
         answer: `🔒 **원가(COGS) 및 내부 정산 정보 보안 안내:**
 회사의 원가, 내부 정산 및 에이전시 비공개 요금 정보는 **한국어 Co-Pilot에 제공되지 않는 기밀 사항**입니다.
-한국인 담당 직원은 항상 공식 웹사이트 **\`https://www.easytripvisa.com/korean\` 정가**(세금계산서 요청 시 +8% VAT)를 기준으로 안내하고, 기존 고객 할인이나 특수 건은 **운영팀**의 안내 가격을 따라주세요.`
+한국인 담당 직원은 항상 공식 웹사이트 **\`https://www.babysittervietnam.com/visa/ko/\` 정가**(세금계산서 요청 시 +8% VAT)를 기준으로 안내하고, 기존 고객 할인이나 특수 건은 **운영팀**의 안내 가격을 따라주세요.`
     },
     {
         keywords: ['faq', '기사님', '현장 결제', '다리', '증명사진', '취소', '환불', '실제', '질문'],
         answer: `💬 **실제 한국 고객 채팅 데이터 기반 FAQ Top 5:**
-1. **기사님 현장 결제 가능 여부:** 첫 이용 고객은 출발 전 사전 결제가 필수이므로 기사님께 직접 결제는 불가합니다 (BIDV \`8836142054\` / VCB \`1068582577\`+8% / \`21 Phan Vinh\` 사무실 방문 결제).
+1. **기사님 현장 결제 가능 여부:** 첫 이용 고객은 출발 전 사전 결제가 필수이므로 기사님께 직접 결제는 불가합니다 (BIDV \`8836142054\` / VCB \`1056275448\`+8% / \`21 Phan Vinh\` 사무실 방문 결제).
 2. **다리 근처 탑승 요청:** 다리 인근 정류장은 버스가 매우 짧게 정차하여 놓치는 경우가 잦으므로 반드시 **04 Trần Phú (21:15)** 또는 **40 Hòn Chồng (21:30)**으로 안내하세요.
 3. **인물/증명사진:** 휴대폰 셀카도 가능하나 **밝은 배경, 정면, 이마·양쪽 귀 노출, 안경/모자 미착용** + 여권 네 모서리가 선명해야 합니다.
 4. **취소 및 환불:** 출발 당일 **오후 14:00 이전** 취소 시 버스 요금 환불 가능(14:00 이후 불가). E-비자는 GMT+7 약속 시간 지연 시 **100% 환불**.
@@ -3066,7 +3066,7 @@ function getLocalStaffAnswer(question, mode = 'training') {
 한국인 고객이 메시지를 보냈습니다: *"안녕하세요, 나트랑에서 90일 라오스(보이) 비자런 하려고 합니다. 예전에 여기서 한 번 이용한 적이 있는 것 같은데 할인 되나요? 그리고 회사 경비 처리 때문에 세금계산서도 필요합니다!"*
 👉 **직원 미션 (12단계 협업 기준):**
 1. 고객의 기존 이용 여부 할인은 직원이 바로 결정할 수 있나요? 운영팀과 어떻게 확인해야 하나요?
-2. 세금계산서 요청 시 \`easytripvisa.com/korean\` 정가(4,000,000 VND)에 얼마를 추가해야 하며, **BIDV 개인 계좌**와 **VCB 법인 계좌** 중 어디로 안내해야 하나요?
+2. 세금계산서 요청 시 \`babysittervietnam.com/visa/ko/\` 정가(4,000,000 VND)에 얼마를 추가해야 하며, **BIDV 개인 계좌**와 **VCB 법인 계좌** 중 어디로 안내해야 하나요?
 3. 결제 확인 후 영수증 전달 및 출발 당일 **약 14:00** 차량번호·익일 **08:00** 출국 스탬프 안내는 어떻게 진행하나요?`;
         }
         let bestKo = '';
