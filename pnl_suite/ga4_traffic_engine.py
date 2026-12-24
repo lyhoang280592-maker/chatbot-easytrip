@@ -126,6 +126,10 @@ def _query_ga4_property(property_id: str, sa_info: dict, site_kind: str) -> dict
                 "expressions": [
                     {"filter": {"fieldName": "pagePath", "stringFilter": {"matchType": "BEGINS_WITH", "value": "/visa"}}},
                     {"filter": {"fieldName": "hostName", "stringFilter": {"matchType": "CONTAINS", "value": "easytripvisa"}}},
+                    {"filter": {"fieldName": "pagePath", "stringFilter": {"matchType": "EXACT", "value": "/english"}}},
+                    {"filter": {"fieldName": "pagePath", "stringFilter": {"matchType": "EXACT", "value": "/russian"}}},
+                    {"filter": {"fieldName": "pagePath", "stringFilter": {"matchType": "EXACT", "value": "/korean"}}},
+                    {"filter": {"fieldName": "pagePath", "stringFilter": {"matchType": "EXACT", "value": "/arabic"}}},
                 ]
             }
         }
@@ -135,6 +139,10 @@ def _query_ga4_property(property_id: str, sa_info: dict, site_kind: str) -> dict
                 "expressions": [
                     {"notExpression": {"filter": {"fieldName": "pagePath", "stringFilter": {"matchType": "BEGINS_WITH", "value": "/visa"}}}},
                     {"notExpression": {"filter": {"fieldName": "hostName", "stringFilter": {"matchType": "CONTAINS", "value": "easytripvisa"}}}},
+                    {"notExpression": {"filter": {"fieldName": "pagePath", "stringFilter": {"matchType": "EXACT", "value": "/english"}}}},
+                    {"notExpression": {"filter": {"fieldName": "pagePath", "stringFilter": {"matchType": "EXACT", "value": "/russian"}}}},
+                    {"notExpression": {"filter": {"fieldName": "pagePath", "stringFilter": {"matchType": "EXACT", "value": "/korean"}}}},
+                    {"notExpression": {"filter": {"fieldName": "pagePath", "stringFilter": {"matchType": "EXACT", "value": "/arabic"}}}},
                 ]
             }
         }
