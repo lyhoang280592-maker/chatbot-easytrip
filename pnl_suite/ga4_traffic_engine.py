@@ -120,6 +120,24 @@ def _query_ga4_property(property_id: str, sa_info: dict, site_kind: str) -> dict
         "metrics": [{"name": "sessions"}],
         "limit": 250,
     }
+    if site_kind == "visa":
+        body["dimensionFilter"] = {
+            "orGroup": {
+                "expressions": [
+                    {"filter": {"fieldName": "pagePath", "stringFilter": {"matchType": "BEGINS_WITH", "value": "/visa"}}},
+                    {"filter": {"fieldName": "hostName", "stringFilter": {"matchType": "CONTAINS", "value": "easytripvisa"}}},
+                ]
+            }
+        }
+    else:
+        body["dimensionFilter"] = {
+            "andGroup": {
+                "expressions": [
+                    {"notExpression": {"filter": {"fieldName": "pagePath", "stringFilter": {"matchType": "BEGINS_WITH", "value": "/visa"}}}},
+                    {"notExpression": {"filter": {"fieldName": "hostName", "stringFilter": {"matchType": "CONTAINS", "value": "easytripvisa"}}}},
+                ]
+            }
+        }
     req = urllib.request.Request(
         url,
         data=json.dumps(body).encode("utf-8"),
