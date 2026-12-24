@@ -15,6 +15,8 @@ VN_TZ = timezone(timedelta(hours=7))
 
 
 def _is_hq_admin(request) -> bool:
+    if os.environ.get("REQUIRE_PORTAL_PIN") != "1":
+        return True
     import sys
     pnl_dir = str(pathlib.Path(__file__).resolve().parent)
     if pnl_dir not in sys.path:

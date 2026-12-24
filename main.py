@@ -2276,7 +2276,7 @@ except Exception as _e_pnl:
 
 @app.get("/hq", response_class=HTMLResponse)
 async def hq_control_tower(request: Request):
-    """Cổng Quản Trị Tổng Hợp (1 nguồn duy nhất) dùng chung phiên đăng nhập DASHBOARD_PIN (/pnl)."""
+    """Cổng Quản Trị Tổng Hợp (1 nguồn duy nhất), tách bạch hoàn toàn khỏi /copilot."""
     from pnl_suite.hq_dashboard import _is_hq_admin, render_hq_html
     if not _is_hq_admin(request):
         return RedirectResponse(url="/pnl", status_code=303)

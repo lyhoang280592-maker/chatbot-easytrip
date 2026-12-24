@@ -295,7 +295,7 @@ class ThreadingHTTPServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
 
 class PnLHandler(http.server.BaseHTTPRequestHandler):
     def _is_authed(self):
-        if not os.environ.get("RENDER") and not os.environ.get("REQUIRE_PIN"):
+        if os.environ.get("REQUIRE_PORTAL_PIN") != "1":
             return True
         c = self._cookies()
         return AUTH_COOKIE_NAME in c and _verify_session(c[AUTH_COOKIE_NAME].value, "admin")
@@ -602,7 +602,7 @@ class PnLHandler(http.server.BaseHTTPRequestHandler):
             self.send_response(303)
             self.send_header("Set-Cookie", self._cookie_header("", max_age=0, name=AUTH_COOKIE_NAME))
             self.send_header("Set-Cookie", self._cookie_header("", max_age=0, name=STAFF_COOKIE_NAME))
-            self.send_header("Location", "/")
+            self.send_header("Location", "/hq")
             self.end_headers()
         else:
             self.send_error(404)
@@ -639,7 +639,7 @@ class PnLHandler(http.server.BaseHTTPRequestHandler):
                     _login_clear(ip)
                     self.send_response(303)
                     self.send_header("Set-Cookie", self._cookie_header(_sign_session("admin")))
-                    self.send_header("Location", "/")
+                    self.send_header("Location", "/hq")
                     self.end_headers()
                 else:
                     _login_record_failure(ip)
