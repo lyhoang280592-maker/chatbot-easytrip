@@ -147,7 +147,14 @@ def render_hq_html(db_path: str) -> str:
 <html lang="vi">
 <head>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+<meta name="theme-color" content="#0f172a"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="BSV HQ"/>
+<link rel="manifest" href="/hq-manifest.json"/>
+<link rel="apple-touch-icon" href="/pwa-icon-192.png"/>
 <title>EasyTrip &amp; Babysitter HQ — Cổng Quản Trị Tổng Hợp</title>
 <style>
   body{{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f4f6fb;color:#0f172a;margin:0;padding:24px}}

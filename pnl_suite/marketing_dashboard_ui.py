@@ -22,7 +22,12 @@ def render_marketing_dashboard_html(is_admin=False):
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="/hq-manifest.json">
+<link rel="apple-touch-icon" href="/pwa-icon-192.png">
 <title>EasyTrip Marketing · Radar Thị trường &amp; Chiến lược</title>
 <style>
   :root {{

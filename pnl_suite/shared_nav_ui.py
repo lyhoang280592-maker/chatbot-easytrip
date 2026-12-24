@@ -84,4 +84,28 @@ def render_app_nav_bar(active_path, is_admin=False):
   </div>
   <a class="et-nav-step" href="{next_tab[0]}" title="Trang tiếp: {next_tab[2]}">Tiếp ▶</a>
 </nav>
+<button id="etPwaInstallBtn" type="button" style="display:none;position:fixed;right:12px;bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:9998;padding:9px 14px;border-radius:999px;border:1px solid rgba(56,189,248,.6);background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;font-size:12.5px;font-weight:700;box-shadow:0 8px 22px rgba(2,132,199,.45);cursor:pointer">📲 Cài App HQ</button>
+<script>
+(function(){{
+  if ('serviceWorker' in navigator) {{
+    navigator.serviceWorker.register('/sw.js', {{ scope: '/' }}).catch(function(){{}});
+  }}
+  var dp = null;
+  var btn = document.getElementById('etPwaInstallBtn');
+  window.addEventListener('beforeinstallprompt', function(e) {{
+    e.preventDefault();
+    dp = e;
+    if (btn) btn.style.display = 'inline-flex';
+  }});
+  if (btn) {{
+    btn.addEventListener('click', async function() {{
+      if (!dp) return;
+      dp.prompt();
+      try {{ await dp.userChoice; }} catch(e) {{}}
+      dp = null;
+      btn.style.display = 'none';
+    }});
+  }}
+}})();
+</script>
 """

@@ -165,36 +165,59 @@ def _make_icon_png(size=180):
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(raw, 6)) + chunk(b"IEND", b"")
 
 
-ICON_VER = "bsv2026b"
+ICON_VER = "bsv2026c"
 LOGO_FILE = pathlib.Path(__file__).resolve().parent / "assets" / "babysitter-logo.png"
 ROUND_LOGO_FILE = pathlib.Path(__file__).resolve().parent / "assets" / "babysitter-icon.png"
+PWA_192_FILE = pathlib.Path(__file__).resolve().parent / "assets" / "pwa-icon-192.png"
+PWA_512_FILE = pathlib.Path(__file__).resolve().parent / "assets" / "pwa-icon-512.png"
 ICON_PNG_BYTES = LOGO_FILE.read_bytes() if LOGO_FILE.exists() else _make_icon_png(180)
 ROUND_ICON_PNG_BYTES = ROUND_LOGO_FILE.read_bytes() if ROUND_LOGO_FILE.exists() else ICON_PNG_BYTES
+PWA_192_BYTES = PWA_192_FILE.read_bytes() if PWA_192_FILE.exists() else ROUND_ICON_PNG_BYTES
+PWA_512_BYTES = PWA_512_FILE.read_bytes() if PWA_512_FILE.exists() else ROUND_ICON_PNG_BYTES
+PWA_ICONS = [
+    {"src": f"/pwa-icon-192.png?v={ICON_VER}", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": f"/pwa-icon-512.png?v={ICON_VER}", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": f"/pwa-icon-512.png?v={ICON_VER}", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+]
+HQ_MANIFEST_JSON_BYTES = json.dumps({
+    "id": "/hq",
+    "name": "Babysitter & EasyTrip HQ",
+    "short_name": "BSV HQ",
+    "start_url": "/hq",
+    "scope": "/",
+    "display": "standalone",
+    "orientation": "portrait-primary",
+    "background_color": "#070b14",
+    "theme_color": "#0f172a",
+    "icons": PWA_ICONS,
+}, ensure_ascii=False).encode("utf-8")
+ROOT_SW_JS_BYTES = b"""const CACHE_NAME = 'bsv-hq-v1';
+self.addEventListener('install', (e) => { self.skipWaiting(); });
+self.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()); });
+self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET') return;
+  e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+});
+"""
 MANIFEST_JSON_BYTES = json.dumps({
     "name": "Babysitter & EasyTrip Finance",
     "short_name": "Finance",
     "start_url": "/pnl",
+    "scope": "/",
     "display": "standalone",
     "background_color": "#070b14",
     "theme_color": "#070b14",
-    "icons": [
-        {"src": f"/apple-touch-icon.png?v={ICON_VER}", "sizes": "180x180", "type": "image/png", "purpose": "any"},
-        {"src": f"/apple-touch-icon.png?v={ICON_VER}", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
-        {"src": f"/apple-touch-icon.png?v={ICON_VER}", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"},
-    ],
+    "icons": PWA_ICONS,
 }, ensure_ascii=False).encode("utf-8")
 STAFF_MANIFEST_JSON_BYTES = json.dumps({
     "name": "Finance",
     "short_name": "Finance",
     "start_url": "/thu-chi",
+    "scope": "/",
     "display": "standalone",
     "background_color": "#070b14",
     "theme_color": "#070b14",
-    "icons": [
-        {"src": f"/apple-touch-icon.png?v={ICON_VER}", "sizes": "180x180", "type": "image/png", "purpose": "any"},
-        {"src": f"/apple-touch-icon.png?v={ICON_VER}", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
-        {"src": f"/apple-touch-icon.png?v={ICON_VER}", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"},
-    ],
+    "icons": PWA_ICONS,
 }, ensure_ascii=False).encode("utf-8")
 
 
@@ -327,6 +350,18 @@ class PnLHandler(http.server.BaseHTTPRequestHandler):
         path = parsed.path
         if path == "/healthz":
             self._send_json({"ok": True, "version": "2026-12-05-v2"})
+            return
+        if path == "/hq-manifest.json":
+            self._send_bytes(HQ_MANIFEST_JSON_BYTES, "application/manifest+json; charset=utf-8", extra_headers={"Cache-Control": "no-cache"})
+            return
+        if path == "/sw.js":
+            self._send_bytes(ROOT_SW_JS_BYTES, "application/javascript; charset=utf-8", extra_headers={"Cache-Control": "no-cache", "Service-Worker-Allowed": "/"})
+            return
+        if path == "/pwa-icon-192.png":
+            self._send_bytes(PWA_192_BYTES, "image/png", extra_headers={"Cache-Control": "no-cache"})
+            return
+        if path == "/pwa-icon-512.png":
+            self._send_bytes(PWA_512_BYTES, "image/png", extra_headers={"Cache-Control": "no-cache"})
             return
         if path == "/manifest.json":
             self._send_bytes(MANIFEST_JSON_BYTES, "application/manifest+json; charset=utf-8", extra_headers={"Cache-Control": "no-cache"})
