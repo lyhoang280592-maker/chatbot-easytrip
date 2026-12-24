@@ -9,6 +9,8 @@ import pathlib
 import sqlite3
 from datetime import datetime, timedelta, timezone
 
+import shared_nav_ui as nav_ui
+
 VN_TZ = timezone(timedelta(hours=7))
 
 
@@ -167,9 +169,18 @@ def render_hq_html(db_path: str) -> str:
   table{{width:100%;border-collapse:collapse;font-size:13px}}
   th,td{{padding:10px;border-bottom:1px solid #e2e8f0;text-align:left}}
   th{{color:#475569;font-size:12px;text-transform:uppercase}}
-  .hq-logo-full{{height:46px;width:auto;max-width:220px;object-fit:contain;background:#fff;padding:4px 10px;border-radius:10px;border:1px solid #cbd5e1}}
+  .hq-logo-full{{height:46px;width:auto;max-width:220px;object-fit:contain;background:#0f172a;padding:6px 12px;border-radius:10px;border:1px solid #334155}}
   .hq-logo-round{{display:none;width:44px;height:44px;border-radius:50%;object-fit:contain;background:#fff;padding:3px;border:1px solid #cbd5e1}}
+  .table-wrap{{overflow-x:auto;-webkit-overflow-scrolling:touch}}
   @media (max-width:639px){{.hq-logo-full{{display:none}}.hq-logo-round{{display:block}}}}
+  @media (max-width:768px){{
+    body{{padding:12px 12px 88px}}
+    h1{{font-size:18px}}
+    .grid{{grid-template-columns:1fr !important}}
+    .card[style*="span 2"]{{grid-column:span 1 !important}}
+    .nav{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}}
+    .nav .btn{{text-align:center;padding:10px 8px;font-size:12.5px;min-height:42px;display:flex;align-items:center;justify-content:center}}
+  }}
 </style>
 </head>
 <body>
@@ -209,10 +220,12 @@ def render_hq_html(db_path: str) -> str:
         <button class="btn primary" type="button" onclick="retryOutbox()">🔄 Đẩy lại Lark ngay</button>
         <button class="btn" type="button" onclick="runReconcile()">🔍 Quét &amp; Đối soát</button>
       </div>
+      <div class="table-wrap">
       <table>
         <thead><tr><th>ID</th><th>Nguồn</th><th>Lần thử</th><th>Thời gian</th><th>Lỗi gần nhất</th></tr></thead>
         <tbody>{outbox_rows_html}</tbody>
       </table>
+      </div>
       <div id="retry-msg" class="sub" style="margin-top:8px"></div>
       <div id="reconcile-box" class="sub" style="margin-top:8px"></div>
     </div>
@@ -266,5 +279,6 @@ async function runReconcile() {{
   }}
 }}
 </script>
+{nav_ui.render_app_nav_bar('/hq', is_admin=True)}
 </body>
 </html>"""

@@ -14,6 +14,7 @@ def render_app_nav_bar(active_path, is_admin=False):
         ("/ops", "📋", "Ops"),
         ("/marketing", "📣", "MKT"),
         ("/thu-chi", "🧾", "Thu-Chi"),
+        ("/copilot/index.html", "💬", "Copilot"),
     ])
 
     idx = 0

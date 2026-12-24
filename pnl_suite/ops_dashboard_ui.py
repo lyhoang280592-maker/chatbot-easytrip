@@ -96,6 +96,15 @@ def render_ops_dashboard_html(is_admin=False):
     border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px;
     font-size: 13px; min-width: 210px; outline: none; background: #0b1220; color: var(--text);
   }}
+  @media (max-width: 640px) {{
+    .wrap {{ padding: 12px 12px 88px; }}
+    .title-box h1 {{ font-size: 17px; }}
+    .actions {{ width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }}
+    .actions .btn, .actions .nav-link {{ text-align: center; min-height: 40px; padding: 8px 6px; font-size: 12px; }}
+    .filters {{ width: 100%; }}
+    .search {{ width: 100%; min-width: 0; font-size: 16px; }}
+    th, td {{ padding: 8px 9px; font-size: 12.5px; }}
+  }}
   .search:focus {{ border-color: var(--blue); }}
   .chk {{ font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 5px; cursor: pointer; }}
 
