@@ -1188,6 +1188,31 @@ async def verify_code(request: Request):
     return {"success": False, "message": "Mã truy cập không chính xác!"}
 
 
+@app.post("/api/public/track-visit")
+async def public_track_visit(request: Request):
+    """Nhận telemetry truy cập web (/ và /visa/) để tổng hợp biểu đồ nguồn & thiết bị."""
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    try:
+        from pnl_suite.ga4_traffic_engine import record_visit
+        res = record_visit(
+            site=str(body.get("site") or ""),
+            host=str(body.get("host") or ""),
+            path=str(body.get("path") or ""),
+            referrer=str(body.get("referrer") or ""),
+            utm_source=str(body.get("utm_source") or ""),
+            utm_medium=str(body.get("utm_medium") or ""),
+            user_agent=request.headers.get("user-agent", ""),
+            device_hint=str(body.get("device") or ""),
+            lang=str(body.get("lang") or ""),
+        )
+        return res
+    except Exception as e:
+        return {"ok": False, "error": str(e)}
+
+
 @app.post("/api/public/visa-lead")
 async def public_visa_lead(payload: PublicVisaLeadRequest, request: Request):
     """Nhận lead đặt dịch vụ từ babysittervietnam.com/visa/, lưu Consent Audit Trail & ghi vào Lark Base."""

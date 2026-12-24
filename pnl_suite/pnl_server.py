@@ -27,6 +27,7 @@ import marketing_intel_engine as mkt_intel
 import marketing_dashboard_ui as mkt_ui
 import marketing_content_studio as mkt_studio
 import ai_brand_audit as ai_audit
+import ga4_traffic_engine as ga4_engine
 import shared_nav_ui as nav_ui
 
 PORT = int(os.environ.get("PORT", "8787"))
@@ -480,6 +481,13 @@ class PnLHandler(http.server.BaseHTTPRequestHandler):
                 self._send_json({"ok": False, "error": "Unauthorized"}, code=401)
                 return
             self._send_json(ai_audit.get_latest_ai_brand_audit(auto_run_if_missing=True))
+            return
+
+        if path == "/api/marketing-intel/traffic-charts":
+            if not self._is_staff_authed():
+                self._send_json({"ok": False, "error": "Unauthorized"}, code=401)
+                return
+            self._send_json(ga4_engine.get_traffic_charts_summary())
             return
 
         if path == "/api/marketing-studio":

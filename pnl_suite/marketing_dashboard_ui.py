@@ -216,6 +216,7 @@ def render_marketing_dashboard_html(is_admin=False):
       <div class="tabs">
         <button class="tab active" data-tab="studio" onclick="switchTab('studio')">✍️ AI Viết bài &amp; Tạo ảnh (<span id="cStudio">0</span>)</button>
         <button class="tab" data-tab="ai_brand" onclick="switchTab('ai_brand')">🤖 AI &amp; GEO Thương hiệu (<span id="cAiBrand">-</span>)</button>
+        <button class="tab" data-tab="traffic" onclick="switchTab('traffic')">🥧 Biểu đồ Traffic (GA4)</button>
         <button class="tab" data-tab="strategy" onclick="switchTab('strategy')">🎯 Đề xuất Quản lý &amp; Đối thủ</button>
         <button class="tab" data-tab="posts" onclick="switchTab('posts')">📰 Tin thị trường (<span id="cPosts">0</span>)</button>
         <button class="tab" data-tab="chat" onclick="switchTab('chat')">💬 Tín hiệu Khách đa kênh</button>
@@ -251,6 +252,7 @@ const IS_ADMIN = {admin_flag};
 let DATA = null;
 let STUDIO = null;
 let AI_BRAND = null;
+let TRAFFIC_DATA = null;
 let BRAND_ASSETS = [];
 let COMP_VISUALS = [];
 let PICKER_POST_ID = null;
@@ -505,10 +507,69 @@ function renderAiBrand() {{
   return html;
 }}
 
+function _donutSvg(items) {{
+  const palette = ['#38bdf8','#4ade80','#f472b6','#fbbf24','#a78bfa','#fb7185','#94a3b8'];
+  const total = items.reduce((s, x) => s + (x.count || 0), 0);
+  if (!total) return '<div style="width:150px;height:150px;border-radius:50%;border:14px solid #1e293b;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px">Chưa có dữ liệu</div>';
+  const r = 56, c = 2 * Math.PI * r;
+  let off = 0;
+  let segs = '';
+  items.forEach((it, idx) => {{
+    const pct = (it.count || 0) / total;
+    const len = pct * c;
+    const col = palette[idx % palette.length];
+    segs += `<circle cx="75" cy="75" r="${{r}}" fill="none" stroke="${{col}}" stroke-width="22" stroke-dasharray="${{len.toFixed(2)}} ${{c.toFixed(2)}}" stroke-dashoffset="${{(-off).toFixed(2)}}" transform="rotate(-90 75 75)"/>`;
+    off += len;
+  }});
+  return `<svg width="150" height="150" viewBox="0 0 150 150" style="flex-shrink:0">${{segs}}<text x="75" y="72" text-anchor="middle" fill="#f8fafc" font-size="18" font-weight="800">${{total}}</text><text x="75" y="90" text-anchor="middle" fill="#94a3b8" font-size="10">lượt</text></svg>`;
+}}
+
+function _renderSitePieCard(title, siteData) {{
+  const d = siteData || {{ total: 0, sources: [], devices: [], data_mode: 'first_party_sqlite' }};
+  const palette = ['#38bdf8','#4ade80','#f472b6','#fbbf24','#a78bfa','#fb7185','#94a3b8'];
+  const total = d.total || 0;
+  const modeTag = d.data_mode === 'ga4_api'
+    ? '<span class="badge b-green">GA4 Data API (30 ngày)</span>'
+    : '<span class="badge b-amber">Live First-Party (Chờ gắn G4A / Service Account)</span>';
+  let leg = '';
+  (d.sources || []).forEach((it, idx) => {{
+    const pct = total ? Math.round((it.count || 0) * 100 / total) : 0;
+    const col = palette[idx % palette.length];
+    leg += `<div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;margin:4px 0"><span style="display:flex;align-items:center;gap:6px"><i style="width:10px;height:10px;border-radius:50%;background:${{col}};display:inline-block"></i>${{esc(it.label)}}</span><b>${{it.count}} (${{pct}}%)</b></div>`;
+  }});
+  const devBadges = (d.devices || []).map(x => `<span class="badge b-blue">${{esc(x.label)}}: ${{x.count}}</span>`).join(' ') || '<span class="badge b-gray">Chưa có thiết bị</span>';
+  return `<div class="card-item">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:10px">
+      <h3 style="margin:0">${{esc(title)}}</h3>${{modeTag}}
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center">
+      ${{_donutSvg(d.sources || [])}}
+      <div style="flex:1;min-width:190px">${{leg || '<div style="color:var(--muted);font-size:12.5px">Chưa ghi nhận lượt truy cập nào.</div>'}}</div>
+    </div>
+    <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border)">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:4px">THIẾT BỊ TRUY CẬP:</div>
+      ${{devBadges}}
+    </div>
+  </div>`;
+}}
+
+function renderTrafficCharts() {{
+  if (!TRAFFIC_DATA) return '<div class="empty">Đang tải dữ liệu biểu đồ Traffic…</div>';
+  const note = TRAFFIC_DATA.ga4_configured
+    ? 'Đang lấy số liệu chính thức 30 ngày gần nhất từ Google Analytics 4 Data API.'
+    : 'Chưa cấu hình GA4_PROPERTY_ID & GA4_SERVICE_ACCOUNT_JSON trên Render — đang hiển thị dữ liệu thực đo trực tiếp từ web (/ và /visa/).';
+  return `<div class="sec-title">🥧 Biểu đồ Traffic Nguồn &amp; Thiết bị · ${{esc(note)}}</div>
+    <div class="cards">
+      ${{_renderSitePieCard('1 · EasyTrip Visa (easytripvisa.com & /visa/)', TRAFFIC_DATA.visa)}}
+      ${{_renderSitePieCard('2 · Bảo mẫu (Babysitter Vietnam)', TRAFFIC_DATA.babysitter)}}
+    </div>`;
+}}
+
 function render() {{
   const box = document.getElementById('content');
   if (TAB === 'studio') {{ box.innerHTML = renderStudio(); return; }}
   if (TAB === 'ai_brand') {{ box.innerHTML = renderAiBrand(); return; }}
+  if (TAB === 'traffic') {{ box.innerHTML = renderTrafficCharts(); return; }}
   if (!DATA) return;
   if (TAB === 'strategy') box.innerHTML = renderStrategy();
   else if (TAB === 'posts') box.innerHTML = renderPosts();
@@ -828,9 +889,20 @@ async function scanAiBrandNow() {{
     showToast('✅ Đã cập nhật báo cáo nhận diện thương hiệu AI!');
   }} else showToast('⚠️ Lỗi quét AI Brand');
 }}
+async function loadTrafficCharts() {{
+  try {{
+    const r = await fetch('/api/marketing-intel/traffic-charts');
+    const j = await r.json();
+    if (j && j.ok) {{
+      TRAFFIC_DATA = j;
+      if (TAB === 'traffic') render();
+    }}
+  }} catch (e) {{}}
+}}
 loadData();
 loadStudio();
 loadAiBrand();
+loadTrafficCharts();
 </script>
 {nav_ui.render_app_nav_bar('/marketing', is_admin=is_admin)}
 </body>
