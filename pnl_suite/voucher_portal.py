@@ -472,8 +472,33 @@ def get_quick_customers(force_refresh=False):
         return _CUST_CACHE["items"] or []
 
 
+_REAL_APP_TOKEN_CACHE = {}
+
+
+def _resolve_bitable_app_token(token, app_or_wiki_token):
+    """Giải mã Wiki token (VD: JIUZwOYh...) sang Bitable app_token thực (QIdAbCje...) để upload_all không bị lỗi 1061044."""
+    key = str(app_or_wiki_token or "").strip()
+    if not key:
+        return key
+    if key in _REAL_APP_TOKEN_CACHE:
+        return _REAL_APP_TOKEN_CACHE[key]
+    try:
+        u = f"https://open.larksuite.com/open-apis/bitable/v1/apps/{key}"
+        req = urllib.request.Request(u, headers={"Authorization": f"Bearer {token}"})
+        with urllib.request.urlopen(req, timeout=12) as r:
+            res = json.loads(r.read().decode("utf-8"))
+        real_tok = ((res.get("data") or {}).get("app") or {}).get("app_token")
+        if real_tok:
+            _REAL_APP_TOKEN_CACHE[key] = real_tok
+            return real_tok
+    except Exception:
+        pass
+    return key
+
+
 def _upload_lark_bitable_media(token, app_token, filename, raw_bytes):
     """Upload file/ảnh lên Lark Drive để gắn vào cột Attachment (Type 17) của Bitable."""
+    real_app_token = _resolve_bitable_app_token(token, app_token)
     boundary = "----EasyTripBoundary" + uuid.uuid4().hex[:12]
     parts = []
 
@@ -482,7 +507,7 @@ def _upload_lark_bitable_media(token, app_token, filename, raw_bytes):
 
     add_field("file_name", filename)
     add_field("parent_type", "bitable_image")
-    add_field("parent_node", app_token)
+    add_field("parent_node", real_app_token)
     add_field("size", str(len(raw_bytes)))
     parts.append(
         f"--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{filename}\"\r\n"
@@ -833,7 +858,12 @@ def _try_attach_bus_payment_by_dates(v, saved_disk_files):
             return f"Đã gắn ảnh tiền xe vào '{target_col}' cho {len(attached_rec_ids)} khách có Ghế (Seat) ngày {', '.join(bus_dates)}"
         return f"Lưu kho nội bộ (Lark chưa cập nhật được '{target_col}')"
     except urllib.error.HTTPError as e:
-        return f"Lưu kho nội bộ (Lark HTTP {e.code} — khớp {len(bus_dates)} ngày xe {', '.join(bus_dates)}; cần quyền Edit Base Data & cột 'Xác nhận thanh toán Bus')"
+        err_body = ""
+        try:
+            err_body = e.read().decode("utf-8", errors="replace")[:140]
+        except Exception:
+            pass
+        return f"Lưu kho nội bộ (Lark HTTP {e.code}: {err_body})"
     except Exception as e:
         return f"Lưu kho nội bộ ({str(e)[:75]})"
 
@@ -1684,7 +1714,7 @@ def render_staff_portal_html(is_admin=False):
   </div>
 
   <div class="card">
-    <h2>📋 Chứng Từ Vừa Gửi Gần Đây (<span id="v-cnt">0</span>)</h2>
+    <h2><span>📋 Chứng Từ Vừa Gửi Gần Đây (<span id="v-cnt">0</span>)</span></h2>
     <div id="v-list"></div>
   </div>
 </div>
