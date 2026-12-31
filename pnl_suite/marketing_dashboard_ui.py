@@ -237,12 +237,14 @@ def render_marketing_dashboard_html(is_admin=False):
     <div class="toolbar">
       <div class="tabs">
         <button class="tab active" data-tab="studio" onclick="switchTab('studio')"><span id="tabLblStudio">✍️ AI Viết bài &amp; Tạo ảnh</span> (<span id="cStudio">0</span>)</button>
+        <button class="tab" data-tab="copilot" onclick="switchTab('copilot')"><span id="tabLblCopilot">🎯 Săn Khách &amp; Bình Luận</span> (<span id="cCopilot">0</span>)</button>
         <button class="tab" data-tab="ai_brand" onclick="switchTab('ai_brand')"><span id="tabLblAiBrand">🤖 AI &amp; GEO Thương hiệu</span> (<span id="cAiBrand">-</span>)</button>
         <button class="tab" data-tab="traffic" onclick="switchTab('traffic')"><span id="tabLblTraffic">🥧 Biểu đồ Traffic (GA4)</span></button>
         <button class="tab" data-tab="strategy" onclick="switchTab('strategy')"><span id="tabLblStrategy">🎯 Đề xuất Quản lý &amp; Đối thủ</span></button>
         <button class="tab" data-tab="posts" onclick="switchTab('posts')"><span id="tabLblPosts">📰 Tin thị trường</span> (<span id="cPosts">0</span>)</button>
         <button class="tab" data-tab="chat" onclick="switchTab('chat')"><span id="tabLblChat">💬 Tín hiệu Khách đa kênh</span></button>
         <button class="tab" data-tab="tasks" onclick="switchTab('tasks')"><span id="tabLblTasks">✅ Việc nhóm Marketing</span> (<span id="cTasks">0</span>)</button>
+        <button class="tab" data-tab="health" onclick="switchTab('health')"><span id="tabLblHealth">🛡️ Tự Kiểm Tra &amp; Vá Lỗi</span> (<span id="cHealth">-</span>)</button>
       </div>
       <div id="mktFilter" style="display:none">
         <select id="selMarket" class="btn" onchange="render()">
@@ -277,6 +279,9 @@ let DATA = null;
 let STUDIO = null;
 let AI_BRAND = null;
 let TRAFFIC_DATA = null;
+let COPILOT_ITEMS = [];
+let HEALTH_DATA = null;
+let COPILOT_FILTER = 'ALL';
 let BRAND_ASSETS = [];
 let COMP_VISUALS = [];
 let PICKER_POST_ID = null;
@@ -305,6 +310,12 @@ const MKT_I18N = {{
     tabPosts: '📰 Tin thị trường',
     tabChat: '💬 Tín hiệu Khách đa kênh',
     tabTasks: '✅ Việc nhóm Marketing',
+    tabCopilot: '🎯 Săn Khách & Bình Luận',
+    tabHealth: '🛡️ Tự Kiểm Tra & Vá Lỗi',
+    emptyPosts: 'Không có bài viết nào phù hợp với bộ lọc thị trường hiện tại.',
+    engineAi: 'Phân tích bởi Gemini AI',
+    engineRule: 'Phân tích tự động (Rule Engine)',
+    updatedPrefix: 'Cập nhật:',
     loading: 'Đang tải dữ liệu…',
     retry: '🔄 Tải lại',
     loadErr: 'Không thể tải dữ liệu. Vui lòng thử lại.',
@@ -378,6 +389,12 @@ const MKT_I18N = {{
     tabPosts: '📰 시장 뉴스',
     tabChat: '💬 고객 다채널 시그널',
     tabTasks: '✅ 마케팅 업무 체크리스트',
+    tabCopilot: '🎯 리드 헌팅 & 댓글 코파일럿',
+    tabHealth: '🛡️ 자동 점검 & 자가 복구',
+    emptyPosts: '현재 시장 필터에 해당하는 게시글이 없습니다.',
+    engineAi: 'Gemini AI 분석',
+    engineRule: '자동 규칙 엔진 분석',
+    updatedPrefix: '업데이트:',
     loading: '데이터를 불러오는 중…',
     retry: '🔄 다시 불러오기',
     loadErr: '데이터를 불러오지 못했습니다. 다시 시도해 주세요.',
@@ -451,6 +468,12 @@ const MKT_I18N = {{
     tabPosts: '📰 أخبار السوق',
     tabChat: '💬 إشارات العملاء متعددة القنوات',
     tabTasks: '✅ مهام فريق التسويق',
+    tabCopilot: '🎯 اقتناص العملاء والتعليقات',
+    tabHealth: '🛡️ الفحص والإصلاح التلقائي',
+    emptyPosts: 'لا توجد منشورات مطابقة لفلتر السوق الحالي.',
+    engineAi: 'تحليل Gemini AI',
+    engineRule: 'تحليل تلقائي (Rule Engine)',
+    updatedPrefix: 'آخر تحديث:',
     loading: 'جارٍ تحميل البيانات…',
     retry: '🔄 إعادة المحاولة',
     loadErr: 'تعذر تحميل البيانات. يرجى المحاولة مرة أخرى.',
@@ -526,8 +549,8 @@ function setMktLang(l) {{
     ['lblKTopic','lblKTopic'], ['kChatHint','kChatHint'], ['lblKRecs','lblKRecs'],
     ['lblKTasks','lblKTasks'], ['hintKTasks','hintKTasks'], ['lblAiBanner','lblAiBanner'],
     ['btnAiDetail','btnAiDetail'], ['btnAiScan','btnAiScan'],
-    ['tabLblStudio','tabStudio'], ['tabLblAiBrand','tabAiBrand'], ['tabLblTraffic','tabTraffic'],
-    ['tabLblStrategy','tabStrategy'], ['tabLblPosts','tabPosts'], ['tabLblChat','tabChat'], ['tabLblTasks','tabTasks']
+    ['tabLblStudio','tabStudio'], ['tabLblCopilot','tabCopilot'], ['tabLblAiBrand','tabAiBrand'], ['tabLblTraffic','tabTraffic'],
+    ['tabLblStrategy','tabStrategy'], ['tabLblPosts','tabPosts'], ['tabLblChat','tabChat'], ['tabLblTasks','tabTasks'], ['tabLblHealth','tabHealth']
   ];
   for (const [id, k] of ids) {{
     const el = document.getElementById(id);
@@ -600,13 +623,17 @@ function renderStrategy() {{
 function renderPosts() {{
   const sel = document.getElementById('selMarket').value;
   const rows = (DATA.market_posts || []).filter(p => sel === 'ALL' || p.market === sel);
-  if (!rows.length) return `<div class="empty">${{esc(tMkt('loadErr'))}}</div>`;
-  let html = `<table><thead><tr><th>${{esc(tMkt('thMarket'))}}</th><th>${{esc(tMkt('thSrc'))}}</th><th>${{esc(tMkt('thContent'))}}</th><th>${{esc(tMkt('thTime'))}}</th></tr></thead><tbody>`;
+  if (!rows.length) return `<div class="empty">${{esc(tMkt('emptyPosts'))}}</div>`;
+  let html = `<table><thead><tr><th>${{esc(tMkt('thMarket'))}}</th><th>${{esc(tMkt('thSrc'))}}</th><th>${{esc(tMkt('thContent'))}}</th><th>Intent</th><th>${{esc(tMkt('thTime'))}}</th></tr></thead><tbody>`;
   for (const p of rows) {{
+    const sc = Number(p.intent_score || 0);
+    const scCls = sc >= 85 ? 'b-red' : (sc >= 70 ? 'b-amber' : 'b-gray');
     html += `<tr>
       <td><span class="badge b-blue">${{esc(p.market)}}</span></td>
       <td><b>${{esc(p.source)}}</b><br><span style="font-size:11px;color:var(--muted)">${{esc(p.channel_type)}}</span></td>
-      <td>${{p.url ? `<a class="link" target="_blank" href="${{esc(p.url)}}">${{esc(p.title)}} ↗</a>` : esc(p.title)}}</td>
+      <td>${{p.url ? `<a class="link" target="_blank" href="${{esc(p.url)}}">${{esc(p.title)}} ↗</a>` : esc(p.title)}}
+        ${{p.recommended_service ? `<div style="font-size:11px;color:#38bdf8;margin-top:3px">🎯 ${{esc(p.recommended_service)}}</div>` : ''}}</td>
+      <td><span class="badge ${{scCls}}">${{sc}}/100</span></td>
       <td style="color:var(--muted);white-space:nowrap">${{esc(p.published_at || '-')}}</td>
     </tr>`;
   }}
@@ -628,6 +655,22 @@ function renderChat() {{
   html += `</div><div class="card-item"><h3>${{esc(tMkt('chatLangDist'))}}</h3>`;
   for (const l of (cs.languages || [])) {{
     html += `<p>• <b>${{esc(l.lang)}}</b>: <span class="badge b-blue">${{l.customers}}</span></p>`;
+  }}
+  html += '</div>';
+
+  const objs = cs.objections || [];
+  const peaks = cs.peak_hours || [];
+  const ci = cs.conversion_insights || {{}};
+  html += `<div class="card-item"><h3>🚧 Rào cản chốt đơn &amp; Giờ vàng</h3>`;
+  if (!objs.length) html += `<p style="color:var(--muted)">Chưa phát hiện rào cản nổi bật</p>`;
+  for (const o of objs) {{
+    html += `<p>• <b>${{esc(o.label)}}</b>: <span class="badge b-red">${{o.count}}</span></p>`;
+  }}
+  if (peaks.length) {{
+    html += `<p style="margin-top:8px">⏰ <b>Giờ cao điểm:</b> ${{peaks.map(x => `<span class="badge b-amber">${{esc(x.hour)}} (${{x.count}})</span>`).join(' ')}}</p>`;
+  }}
+  if (ci.recommended_studio_angle) {{
+    html += `<p style="color:var(--green);margin-top:6px">💡 ${{esc(ci.recommended_studio_angle)}}</p>`;
   }}
   html += '</div></div>';
 
@@ -866,9 +909,102 @@ function renderTrafficCharts() {{
     </div>`;
 }}
 
+function renderCopilot() {{
+  const items = (COPILOT_ITEMS || []).filter(x => COPILOT_FILTER === 'ALL' || (x.status || 'NEW') === COPILOT_FILTER);
+  const bmHref = `javascript:(function(){{var t=window.getSelection().toString().trim()||document.title;var u=location.href;window.open('${{location.origin}}/marketing?capture='+encodeURIComponent(JSON.stringify({{title:t.slice(0,160),text:t,url:u,source:'Facebook Group'}})),'_blank');}})();`;
+  let html = `<div class="sec-title" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+    <span>🎯 Săn Khách Cộng Đồng &amp; Đề Xuất Bình Luận Chuyển Đổi Cao (UTM Tracking)</span>
+    <a class="btn" href="${{esc(bmHref)}}" title="Kéo nút này lên thanh Bookmark Chrome" onclick="event.preventDefault();showToast('Kéo nút này lên thanh Bookmark Chrome để lưu bài Facebook Group 1 chạm!');">📌 Bookmarklet 1-Click FB Group</a>
+  </div>
+  <div style="padding:14px;border-bottom:1px solid var(--border);background:rgba(15,23,42,0.5);">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-bottom:8px;">
+      <input id="capSource" class="wl-input" placeholder="Tên nhóm FB / Nguồn (vd: Nha Trang Expats)" value="Facebook Group">
+      <input id="capUrl" class="wl-input" placeholder="Link bài viết gốc (https://facebook.com/groups/...)">
+      <select id="capMarket" class="btn">
+        <option value="AUTO">Tự nhận diện ngôn ngữ</option>
+        <option value="EN">English (EN)</option>
+        <option value="RU">Русский (RU)</option>
+        <option value="KO">한국어 (KO)</option>
+        <option value="AR">العربية (AR)</option>
+        <option value="ZH">中文 (ZH)</option>
+        <option value="VI">Tiếng Việt (VI)</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <textarea id="capText" rows="2" style="flex:1;min-width:240px;background:#070b14;color:#f1f5f9;border:1px solid var(--border);border-radius:8px;padding:8px;font-size:13px;font-family:inherit;" placeholder="Dán nhanh nội dung bài hỏi hoặc bình luận khách cần tư vấn trên Facebook/Reddit/Telegram…"></textarea>
+      <button class="btn btn-primary" id="btnCapturePost" onclick="submitCapturePost(this)">✨ Chấm điểm &amp; Gợi ý bình luận</button>
+    </div>
+  </div>
+  <div style="padding:10px 14px;display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--border);">
+    <button class="btn ${{COPILOT_FILTER==='ALL'?'btn-primary':''}}" style="padding:4px 10px;font-size:12px;" onclick="COPILOT_FILTER='ALL';render()">Tất cả (${{(COPILOT_ITEMS||[]).length}})</button>
+    <button class="btn ${{COPILOT_FILTER==='NEW'?'btn-primary':''}}" style="padding:4px 10px;font-size:12px;" onclick="COPILOT_FILTER='NEW';render()">🔥 Chờ bình luận</button>
+    <button class="btn ${{COPILOT_FILTER==='COMMENTED'?'btn-primary':''}}" style="padding:4px 10px;font-size:12px;" onclick="COPILOT_FILTER='COMMENTED';render()">💬 Đã bình luận</button>
+    <button class="btn ${{COPILOT_FILTER==='CONVERTED'?'btn-primary':''}}" style="padding:4px 10px;font-size:12px;" onclick="COPILOT_FILTER='CONVERTED';render()">💰 Đã chốt đơn</button>
+  </div>`;
+
+  if (!items.length) return html + `<div class="empty">${{esc(tMkt('emptyPosts'))}}</div>`;
+  html += `<div class="cards" style="grid-template-columns:1fr;">`;
+  for (const it of items) {{
+    const sc = Number(it.intent_score || 0);
+    const scCls = sc >= 85 ? 'b-red' : (sc >= 70 ? 'b-amber' : 'b-blue');
+    const stCls = it.status === 'CONVERTED' ? 'b-green' : (it.status === 'COMMENTED' ? 'b-purple' : 'b-amber');
+    const sugs = it.suggested_comments || [];
+    html += `<div class="card-item">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+        <div>
+          <span class="badge ${{scCls}}">🔥 Intent ${{sc}}/100</span>
+          <span class="badge b-blue">${{esc(it.market)}}</span>
+          <span class="badge b-gray">${{esc(it.source)}}</span>
+          <span class="badge ${{stCls}}">${{esc(it.status)}}</span>
+        </div>
+        <div style="font-size:11.5px;color:var(--muted)">🎯 ${{esc(it.recommended_service)}} · ${{esc(it.captured_at || '')}}</div>
+      </div>
+      <h3 style="margin-bottom:4px;">${{it.url ? `<a class="link" target="_blank" href="${{esc(it.url)}}">${{esc(it.title)}} ↗</a>` : esc(it.title)}}</h3>
+      ${{it.snippet ? `<p style="color:var(--muted);margin-bottom:8px;">${{esc(it.snippet)}}</p>` : ''}}
+      <div style="display:flex;flex-direction:column;gap:6px;margin:8px 0;">
+        ${{sugs.map((sg, idx) => `<div style="background:#070b14;border:1px solid var(--border);border-radius:8px;padding:8px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+          <div style="font-size:12.5px;line-height:1.45;flex:1;"><b>Mẫu ${{idx+1}}:</b> ${{esc(sg)}}</div>
+          <button class="btn" style="padding:5px 9px;font-size:11.5px;white-space:nowrap;" onclick="copyCommentAndOpen('${{esc(it.id)}}', ${{idx}}, '${{esc(it.url || '')}}')">📋 Copy &amp; Mở</button>
+        </div>`).join('')}}
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+        <button class="btn" style="padding:5px 9px;font-size:11.5px;" onclick="setCommentStatus('${{esc(it.id)}}','COMMENTED')">💬 Đã bình luận</button>
+        <button class="btn btn-primary" style="padding:5px 9px;font-size:11.5px;" onclick="setCommentStatus('${{esc(it.id)}}','CONVERTED')">💰 Đã chốt đơn</button>
+        <button class="btn" style="padding:5px 9px;font-size:11.5px;" onclick="setCommentStatus('${{esc(it.id)}}','IGNORED')">🙈 Bỏ qua</button>
+      </div>
+    </div>`;
+  }}
+  html += `</div>`;
+  return html;
+}}
+
+function renderHealth() {{
+  if (!HEALTH_DATA) return `<div class="empty">${{esc(tMkt('loading'))}}</div>`;
+  const h = HEALTH_DATA;
+  const stBadge = h.overall_status === 'HEALTHY' ? 'b-green' : (h.overall_status === 'DEGRADED' ? 'b-amber' : 'b-red');
+  let html = `<div class="sec-title" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+    <span>🛡️ Tự Kiểm Tra Hệ Thống &amp; Vá Lỗi Tự Động · <span class="badge ${{stBadge}}">${{esc(h.overall_status)}}</span> <span style="font-size:12px;color:var(--muted)">(${{esc(h.checked_at)}})</span></span>
+    <button class="btn btn-primary" onclick="runSelfHealNow(this)">🔧 Quét lỗi &amp; Tự vá ngay</button>
+  </div>`;
+  if ((h.fixed_actions || []).length) {{
+    html += `<div style="margin:12px 14px;padding:10px 12px;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.35);border-radius:8px;font-size:13px;">
+      <b>✅ Đã tự động vá ${{h.fixed_actions.length}} mục:</b><br>${{h.fixed_actions.map(x => '• ' + esc(x)).join('<br>')}}
+    </div>`;
+  }}
+  html += `<table><thead><tr><th>Hạng mục</th><th>Trạng thái</th><th>Chi tiết</th></tr></thead><tbody>`;
+  for (const c of (h.checks || [])) {{
+    const cls = (c.status === 'PASS' || c.status === 'FIXED') ? 'b-green' : (c.status === 'WARN' ? 'b-amber' : 'b-red');
+    html += `<tr><td><b>${{esc(c.name)}}</b></td><td><span class="badge ${{cls}}">${{esc(c.status)}}</span></td><td style="color:var(--muted)">${{esc(c.detail)}}</td></tr>`;
+  }}
+  html += `</tbody></table>`;
+  return html;
+}}
+
 function render() {{
   const box = document.getElementById('content');
   if (TAB === 'studio') {{ box.innerHTML = renderStudio(); return; }}
+  if (TAB === 'copilot') {{ box.innerHTML = renderCopilot(); return; }}
+  if (TAB === 'health') {{ box.innerHTML = renderHealth(); return; }}
   if (TAB === 'ai_brand') {{ box.innerHTML = renderAiBrand(); return; }}
   if (TAB === 'traffic') {{ box.innerHTML = renderTrafficCharts(); return; }}
   if (!DATA) return;
@@ -1098,15 +1234,116 @@ function copyPostBody(id) {{
 function applyData(rep) {{
   DATA = rep;
   const s = rep.summary || {{}};
-  document.getElementById('metaLine').textContent = `Cập nhật: ${{rep.generated_at}} (Ca ${{rep.slot}}) · Lịch tự động: 14:00 & 22:00 hàng ngày`;
+  document.getElementById('metaLine').textContent = `${{tMkt('updatedPrefix')}} ${{rep.generated_at}} (${{rep.slot}}) · 14:00 & 22:00`;
   document.getElementById('kPosts').textContent = s.market_posts_count || 0;
   document.getElementById('kTopic').textContent = s.top_customer_topic || '-';
   document.getElementById('kRecs').textContent = s.recommendations_count || 0;
-  document.getElementById('kEngine').textContent = s.analysis_engine === 'gemini_ai' ? 'Phân tích bởi Gemini AI' : 'Phân tích tự động (Rule Engine)';
+  document.getElementById('kEngine').textContent = s.analysis_engine === 'gemini_ai' ? tMkt('engineAi') : tMkt('engineRule');
   document.getElementById('kTasks').textContent = `${{s.pending_tasks_count || 0}} / ${{s.total_tasks_count || 0}}`;
   document.getElementById('cPosts').textContent = s.market_posts_count || 0;
   document.getElementById('cTasks').textContent = s.pending_tasks_count || 0;
   render();
+}}
+
+async function safeJsonFetch(url, opts, timeoutMs = 25000) {{
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {{
+    const r = await fetch(url, Object.assign({{}}, opts || {{}}, {{ signal: ctrl.signal }}));
+    const j = await r.json();
+    return {{ ok: r.ok && j && j.ok !== false, status: r.status, data: j }};
+  }} finally {{
+    clearTimeout(timer);
+  }}
+}}
+
+async function loadCopilot() {{
+  try {{
+    const res = await safeJsonFetch('/api/marketing-intel/comment-copilot');
+    if (res.ok) {{
+      COPILOT_ITEMS = res.data.items || [];
+      const newCnt = COPILOT_ITEMS.filter(x => x.status === 'NEW').length;
+      document.getElementById('cCopilot').textContent = newCnt || COPILOT_ITEMS.length;
+      if (TAB === 'copilot') render();
+    }}
+  }} catch (e) {{}}
+}}
+
+async function submitCapturePost(btn) {{
+  const text = (document.getElementById('capText').value || '').trim();
+  const url = (document.getElementById('capUrl').value || '').trim();
+  const source = (document.getElementById('capSource').value || 'Facebook Group').trim();
+  const market = document.getElementById('capMarket').value || 'AUTO';
+  if (!text) {{ showToast('⚠️ Nhập nội dung bài viết/bình luận cần phân tích'); return; }}
+  if (btn) btn.disabled = true;
+  showToast('✨ AI đang chấm điểm Intent & tạo bình luận UTM…');
+  try {{
+    const res = await safeJsonFetch('/api/marketing-intel/capture-post', {{
+      method: 'POST', headers: {{'Content-Type':'application/json'}},
+      body: JSON.stringify({{ text, url, source, market, use_ai: true }})
+    }});
+    if (res.ok) {{
+      document.getElementById('capText').value = '';
+      document.getElementById('capUrl').value = '';
+      showToast(`✅ Đã thêm vào hàng đợi (Intent ${{res.data.item.intent_score}}/100)!`);
+      await loadCopilot();
+    }} else {{
+      showToast('⚠️ ' + (res.data && res.data.error || 'Lỗi phân tích'));
+    }}
+  }} catch (e) {{
+    showToast('⚠️ Lỗi kết nối máy chủ');
+  }} finally {{
+    if (btn) btn.disabled = false;
+  }}
+}}
+
+function copyCommentAndOpen(id, idx, url) {{
+  const it = (COPILOT_ITEMS || []).find(x => x.id === id);
+  const txt = (it && it.suggested_comments && it.suggested_comments[idx]) || '';
+  if (txt) navigator.clipboard.writeText(txt).then(() => showToast('📋 Đã copy bình luận kèm link UTM!'));
+  if (url) window.open(url, '_blank');
+}}
+
+async function setCommentStatus(id, status) {{
+  try {{
+    const res = await safeJsonFetch('/api/marketing-intel/comment-status', {{
+      method: 'POST', headers: {{'Content-Type':'application/json'}},
+      body: JSON.stringify({{ id, status }})
+    }});
+    if (res.ok) {{ showToast('✅ Đã cập nhật trạng thái!'); loadCopilot(); }}
+  }} catch (e) {{ showToast('⚠️ Lỗi cập nhật'); }}
+}}
+
+async function loadHealth() {{
+  try {{
+    const res = await safeJsonFetch('/api/marketing-intel/health');
+    if (res.ok) {{
+      HEALTH_DATA = res.data;
+      document.getElementById('cHealth').textContent = res.data.overall_status || 'OK';
+      if (TAB === 'health') render();
+    }}
+  }} catch (e) {{}}
+}}
+
+async function runSelfHealNow(btn) {{
+  if (btn) btn.disabled = true;
+  showToast('🔧 Đang kiểm tra & tự vá lỗi hệ thống Marketing…');
+  try {{
+    const res = await safeJsonFetch('/api/marketing-intel/self-heal', {{
+      method: 'POST', headers: {{'Content-Type':'application/json'}},
+      body: JSON.stringify({{ reset_sources: true }})
+    }});
+    if (res.ok) {{
+      HEALTH_DATA = res.data;
+      document.getElementById('cHealth').textContent = res.data.overall_status || 'OK';
+      render();
+      showToast(`✅ Hoàn tất: ${{res.data.overall_status}} (đã vá ${{res.data.fixed_count || 0}} mục)`);
+    }}
+  }} catch (e) {{
+    showToast('⚠️ Lỗi chạy Self-Heal');
+  }} finally {{
+    if (btn) btn.disabled = false;
+  }}
 }}
 
 async function loadData() {{
@@ -1125,11 +1362,14 @@ async function loadData() {{
 }}
 
 async function scanNow() {{
-  showToast('Đang quét tin thị trường 4 khu vực & phân tích đối thủ…');
-  const r = await fetch('/api/marketing-intel/scan', {{ method: 'POST', headers: {{'Content-Type':'application/json'}}, body: JSON.stringify({{ slot_label: 'MANUAL' }}) }});
-  const j = await r.json();
-  if (j.ok) {{ applyData(j.report); showToast('✅ Đã cập nhật phân tích thị trường mới nhất!'); }}
-  else showToast('⚠️ ' + (j.error || 'Lỗi quét'));
+  showToast('Đang quét tin thị trường đa nguồn & phân tích đối thủ…');
+  try {{
+    const res = await safeJsonFetch('/api/marketing-intel/scan', {{ method: 'POST', headers: {{'Content-Type':'application/json'}}, body: JSON.stringify({{ slot_label: 'MANUAL' }}) }}, 55000);
+    if (res.ok) {{ applyData(res.data.report); loadCopilot(); showToast('✅ Đã cập nhật phân tích thị trường mới nhất!'); }}
+    else showToast('⚠️ ' + ((res.data && res.data.error) || 'Lỗi quét'));
+  }} catch (e) {{
+    showToast('⚠️ Lỗi kết nối hoặc timeout khi quét');
+  }}
 }}
 
 async function toggleTask(id, checked) {{
@@ -1212,8 +1452,36 @@ async function loadTrafficCharts() {{
 setMktLang(MKT_LANG);
 loadData();
 loadStudio();
+loadCopilot();
+loadHealth();
 loadAiBrand();
 loadTrafficCharts();
+
+// Hỗ trợ nhận bài viết trực tiếp từ Bookmarklet (?capture=...)
+(function checkBookmarkletCapture() {{
+  try {{
+    const cap = new URLSearchParams(window.location.search).get('capture');
+    if (cap) {{
+      const obj = JSON.parse(cap);
+      switchTab('copilot');
+      setTimeout(() => {{
+        const tEl = document.getElementById('capText');
+        const uEl = document.getElementById('capUrl');
+        const sEl = document.getElementById('capSource');
+        if (tEl) tEl.value = obj.text || obj.title || '';
+        if (uEl) uEl.value = obj.url || '';
+        if (sEl) sEl.value = obj.source || 'Facebook Group';
+      }}, 150);
+    }}
+  }} catch (_) {{}}
+}})();
+
+// Real-time auto-refresh mỗi 45 giây khi tab đang mở
+setInterval(() => {{
+  if (document.hidden) return;
+  loadData();
+  loadCopilot();
+}}, 45000);
 </script>
 {nav_ui.render_app_nav_bar('/marketing', is_admin=is_admin)}
 </body>

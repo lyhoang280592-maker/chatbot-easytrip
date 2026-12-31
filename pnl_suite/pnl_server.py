@@ -26,6 +26,7 @@ import crm_sla_monitor as crm_sla_mon
 import marketing_intel_engine as mkt_intel
 import marketing_dashboard_ui as mkt_ui
 import marketing_content_studio as mkt_studio
+import marketing_self_heal as mkt_heal
 import ai_brand_audit as ai_audit
 import ga4_traffic_engine as ga4_engine
 import shared_nav_ui as nav_ui
@@ -490,6 +491,20 @@ class PnLHandler(http.server.BaseHTTPRequestHandler):
             self._send_json(ga4_engine.get_traffic_charts_summary())
             return
 
+        if path == "/api/marketing-intel/comment-copilot":
+            if not self._is_staff_authed():
+                self._send_json({"ok": False, "error": "Unauthorized"}, code=401)
+                return
+            self._send_json({"ok": True, "items": mkt_intel.get_comment_copilot_list()})
+            return
+
+        if path == "/api/marketing-intel/health":
+            if not self._is_staff_authed():
+                self._send_json({"ok": False, "error": "Unauthorized"}, code=401)
+                return
+            self._send_json(mkt_heal.run_self_heal(auto_fix=False))
+            return
+
         if path == "/api/marketing-studio":
             if not self._is_staff_authed():
                 self._send_json({"ok": False, "error": "Unauthorized"}, code=401)
@@ -830,6 +845,48 @@ class PnLHandler(http.server.BaseHTTPRequestHandler):
                     return
                 rep = ai_audit.run_ai_brand_audit(trigger="MANUAL")
                 self._send_json(rep)
+                return
+
+            if path == "/api/marketing-intel/capture-post":
+                if not self._is_staff_authed():
+                    self._send_json({"ok": False, "error": "Unauthorized"}, code=401)
+                    return
+                payload = json.loads(raw) if raw.strip() else {}
+                res = mkt_intel.capture_community_post(
+                    title=payload.get("title", ""),
+                    text=payload.get("text", ""),
+                    url=payload.get("url", ""),
+                    source=payload.get("source", "Facebook Group"),
+                    market=payload.get("market", "AUTO"),
+                    use_ai=bool(payload.get("use_ai", True)),
+                )
+                self._send_json(res, code=200 if res.get("ok") else 400)
+                return
+
+            if path == "/api/marketing-intel/comment-status":
+                if not self._is_staff_authed():
+                    self._send_json({"ok": False, "error": "Unauthorized"}, code=401)
+                    return
+                payload = json.loads(raw) if raw.strip() else {}
+                cid = str(payload.get("id") or "").strip()
+                st = str(payload.get("status") or "COMMENTED").strip()
+                if not cid:
+                    self._send_json({"ok": False, "error": "Thiếu id"}, code=400)
+                    return
+                updated = mkt_intel.update_comment_status(cid, st)
+                self._send_json({"ok": bool(updated), "item": updated})
+                return
+
+            if path == "/api/marketing-intel/self-heal":
+                if not self._is_staff_authed():
+                    self._send_json({"ok": False, "error": "Unauthorized"}, code=401)
+                    return
+                payload = json.loads(raw) if raw.strip() else {}
+                res = mkt_heal.run_self_heal(
+                    auto_fix=True,
+                    reset_circuit_breakers=bool(payload.get("reset_sources", True)),
+                )
+                self._send_json(res)
                 return
 
             if path == "/api/marketing-intel/task":

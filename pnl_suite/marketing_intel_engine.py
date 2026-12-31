@@ -12,7 +12,9 @@ Chạy tự động 2 lần/ngày vào lúc 14:00 và 22:00 (GMT+7) để:
    và gửi nhắc việc ngắn gọn qua Telegram lúc 14:00 & 22:00.
 """
 
+import concurrent.futures
 import datetime
+import hashlib
 import html
 import json
 import os
@@ -38,6 +40,8 @@ MKT_SNAPSHOT_FILE = OUT_DIR / "marketing_intel_snapshot.json"
 MKT_WATCHLIST_FILE = OUT_DIR / "marketing_watchlist.json"
 MKT_TASKS_FILE = OUT_DIR / "marketing_tasks.json"
 MKT_ALERT_STATE_FILE = OUT_DIR / "marketing_alert_state.json"
+MKT_COMMENTS_FILE = OUT_DIR / "marketing_comment_copilot.json"
+MKT_HEALTH_FILE = OUT_DIR / "marketing_health.json"
 
 VN_TZ = datetime.timezone(datetime.timedelta(hours=7))
 
@@ -95,6 +99,39 @@ DEFAULT_WATCHLIST = {
             "gl": "RU",
             "ceid": "RU:ru",
         },
+        {
+            "id": "zh_visarun",
+            "market": "ZH",
+            "label": "Trung Quốc (ZH) — 越南电子签 & 续签 & 保姆",
+            "query": '"越南电子签" OR "越南签证" OR "越南木牌" OR "芽庄保姆"',
+            "hl": "zh-CN",
+            "gl": "CN",
+            "ceid": "CN:zh-Hans",
+        },
+        {
+            "id": "ar_visarun",
+            "market": "AR",
+            "label": "Ả Rập & GCC (AR) — فيتنام فيزا & جليسة أطفال",
+            "query": '"تأشيرة فيتنام" OR "فيزا فيتنام" OR "فيتنام سياحة"',
+            "hl": "ar",
+            "gl": "AE",
+            "ceid": "AE:ar",
+        },
+        {
+            "id": "fb_groups_public",
+            "market": "EN",
+            "label": "Facebook Groups Công khai (Visa Run & Babysitter)",
+            "query": 'site:facebook.com/groups ("Vietnam visa run" OR "Moc Bai" OR "Nha Trang babysitter" OR "Da Nang visa" OR "Fast Track Vietnam")',
+            "hl": "en-US",
+            "gl": "VN",
+            "ceid": "VN:en",
+        },
+    ],
+    # Subreddit cộng đồng Expat/Du lịch Việt Nam (JSON public feed)
+    "reddit_subreddits": [
+        {"sub": "VietNam", "query": "visa OR evisa OR overstay OR babysitter OR fast track OR moc bai", "market": "EN"},
+        {"sub": "solotravel", "query": "Vietnam visa OR evisa OR fast track", "market": "EN"},
+        {"sub": "digitalnomad", "query": "Vietnam visa run OR Da Nang OR Nha Trang", "market": "EN"},
     ],
     # Kênh Telegram công khai đối thủ (chỉ đọc qua web preview t.me/s/<username>, KHÔNG join nhóm)
     "telegram_public_channels": [
@@ -112,12 +149,20 @@ DEFAULT_WATCHLIST = {
 }
 
 CUSTOMER_TOPIC_RULES = [
-    ("price_compare", "Giá & So sánh gói", ("giá", "price", "cost", "сколько", "цена", "얼마", "가격", "bao nhiêu", "discount", "giảm giá")),
-    ("urgent_evisa", "E-Visa khẩn (1h–4h)", ("urgent", "khẩn", "gấp", "4h", "1h", "same day", "срочно", "긴급", "fast")),
-    ("border_route", "Tuyến cửa khẩu (Bờ Y / Mộc Bài / Lao Bảo)", ("bờ y", "bo y", "mộc bài", "moc bai", "lao bảo", "lao bao", "cambodia", "laos", "камбодж", "лаос")),
-    ("overstay_policy", "Hạn Visa / Overstay / Hộ chiếu", ("overstay", "hết hạn", "expire", "passport", "hộ chiếu", "паспорт", "만료", "45d", "90d")),
-    ("bus_seat_family", "Xe buýt / Ghế / Trẻ em", ("ghế", "seat", "bus", "xe", "место", "автобус", "trẻ em", "baby", "kid", "child")),
-    ("fast_track", "VIP Airport Fast Track", ("fast track", "fasttrack", "airport", "sân bay", "аэропорт", "공항")),
+    ("price_compare", "Giá & So sánh gói", ("giá", "price", "cost", "сколько", "цена", "얼마", "가격", "bao nhiêu", "discount", "giảm giá", "多少钱", "费用", "سعر", "كم")),
+    ("urgent_evisa", "E-Visa khẩn (1h–4h)", ("urgent", "khẩn", "gấp", "4h", "1h", "same day", "срочно", "긴급", "fast", "加急", "عاجل")),
+    ("border_route", "Tuyến cửa khẩu (Bờ Y / Mộc Bài / Lao Bảo)", ("bờ y", "bo y", "mộc bài", "moc bai", "lao bảo", "lao bao", "cambodia", "laos", "камбодж", "лаос", "木牌", "老挝", "كمبوديا")),
+    ("overstay_policy", "Hạn Visa / Overstay / Hộ chiếu", ("overstay", "hết hạn", "expire", "passport", "hộ chiếu", "паспорт", "만료", "45d", "90d", "逾期", "انتهاء")),
+    ("bus_seat_family", "Xe buýt / Ghế / Trẻ em", ("ghế", "seat", "bus", "xe", "место", "автобус", "trẻ em", "baby", "kid", "child", "大巴", "儿童", "باص")),
+    ("fast_track", "VIP Airport Fast Track", ("fast track", "fasttrack", "airport", "sân bay", "аэропорт", "공항", "快速通道", "مطار")),
+    ("babysitter_nanny", "Bảo mẫu / Trông trẻ (Babysitter)", ("babysitter", "nanny", "bảo mẫu", "trông trẻ", "няня", "베이비시터", "돌봄", "保姆", "جليسة")),
+]
+
+OBJECTION_RULES = [
+    ("price_hesitation", "Ngại giá / So sánh giá", ("đắt", "expensive", "too much", "cheaper", "discount", "дорого", "скидка", "비싸", "할인", "太贵", "غالي")),
+    ("trust_concern", "Lo ngại uy tín / Sợ lừa đảo", ("scam", "legit", "trust", "safe", "lừa đảo", "uy tín", "гарант", "безопас", "사기", "믿을", "骗", "ضمان")),
+    ("urgent_time", "Cần gấp / Sợ không kịp chuyến", ("today", "tomorrow", "tonight", "urgent", "hôm nay", "ngày mai", "gấp", "срочно", "сегодня", "오늘", "내일", "今天", "عاجل")),
+    ("doc_missing", "Vướng giấy tờ / Trẻ em / Hộ chiếu", ("no passport", "lost", "child", "baby", "expired", "mất hộ chiếu", "hết hạn", "ребенок", "просроч", "여권", "만료", "护照")),
 ]
 
 
@@ -331,16 +376,185 @@ def _fetch_competitor_website(url, max_items=4):
     return posts
 
 
+def _fetch_reddit_posts(item, max_items=6):
+    """Đọc bài viết mới từ subreddit công khai qua Reddit JSON API."""
+    sub = str(item.get("sub") or "VietNam").strip()
+    q = urllib.parse.quote_plus(str(item.get("query") or "visa OR babysitter"))
+    url = f"https://www.reddit.com/r/{urllib.parse.quote(sub)}/search.json?q={q}&restrict_sr=1&sort=new&t=week&limit={max_items}"
+    req = urllib.request.Request(url, headers={"User-Agent": "EasyTrip-MarketRadar/2.0 (by /u/easytrip_monitor)"})
+    posts = []
+    try:
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            data = json.loads(resp.read().decode("utf-8", errors="replace"))
+        for child in (data.get("data") or {}).get("children", [])[:max_items]:
+            d = child.get("data") or {}
+            title = (d.get("title") or "").strip()
+            selftext = (d.get("selftext") or "").strip()
+            permalink = d.get("permalink") or ""
+            created_utc = d.get("created_utc")
+            ts = ""
+            if created_utc:
+                ts = datetime.datetime.fromtimestamp(float(created_utc), tz=VN_TZ).strftime("%Y-%m-%d %H:%M")
+            if title:
+                posts.append({
+                    "market": item.get("market", "EN"),
+                    "channel_type": "Reddit Community",
+                    "source": f"r/{sub}",
+                    "title": html.unescape(title)[:150],
+                    "snippet": html.unescape(selftext)[:280],
+                    "url": f"https://www.reddit.com{permalink}" if permalink else f"https://www.reddit.com/r/{sub}",
+                    "published_at": ts,
+                })
+    except Exception as e:
+        posts.append({
+            "market": item.get("market", "EN"),
+            "channel_type": "Error",
+            "source": f"r/{sub}",
+            "title": f"Lỗi đọc Reddit r/{sub}: {str(e)[:80]}",
+            "snippet": "",
+            "url": "",
+            "published_at": _now_vn().strftime("%Y-%m-%d %H:%M"),
+            "is_error": True,
+        })
+    return posts
+
+
+def score_post_intent(post):
+    """Chấm điểm ý định mua hàng (0-100) & gắn link UTM theo dịch vụ phù hợp."""
+    text = f"{post.get('title', '')} {post.get('snippet', '')}".lower()
+    score = 35
+    category = "NEWS"
+    service_slug = "visa"
+    service_label = "EasyTrip Visa & Visa Run"
+
+    if any(k in text for k in ("overstay", "expired", "quá hạn", "просроч", "만료", "逾期")):
+        score = 95
+        category = "OVERSTAY_URGENT"
+        service_slug = "visa/?service=legal_overstay_support"
+        service_label = "Hỗ trợ Overstay Khẩn cấp"
+    elif any(k in text for k in ("fast track", "fasttrack", "airport", "immigration queue", "sân bay", "аэропорт", "공항", "快速通道")):
+        score = 88
+        category = "FAST_TRACK"
+        service_slug = "visa/?service=fasttrack_vip"
+        service_label = "VIP Airport Fast Track"
+    elif any(k in text for k in ("babysitter", "nanny", "childcare", "bảo mẫu", "trông trẻ", "няня", "베이비시터", "保姆", "جليسة")):
+        score = 86
+        category = "BABYSITTER"
+        service_slug = ""
+        service_label = "Babysitter Vietnam"
+    elif any(k in text for k in ("visa run", "moc bai", "mộc bài", "bo y", "bờ y", "lao bao", "huu nghi", "визаран", "비자런", "木牌")):
+        score = 84
+        category = "VISA_RUN"
+        service_slug = "visa/"
+        service_label = "Visa Run Xe Buýt / Limousine"
+    elif any(k in text for k in ("e-visa", "evisa", "urgent", "1h", "4h", "е-виза", "이비자", "전자비자", "电子签", "فيزا")):
+        score = 78
+        category = "EVISA"
+        service_slug = "visa/"
+        service_label = "E-Visa Việt Nam Khẩn"
+    elif any(k in text for k in ("?", "how", "where", "recommend", "need", "help", "giúp", "tư vấn", "посоветуйте", "подскажите", "추천")):
+        score = 68
+
+    mkt = str(post.get("market") or "EN").lower()
+    lang_prefix = f"{mkt}/" if mkt in ("vi", "ru", "ko", "ar", "zh") else ""
+    if service_slug == "":
+        base = f"https://www.babysittervietnam.com/{lang_prefix}"
+    elif service_slug.startswith("visa/?"):
+        qs = service_slug.split("?", 1)[1]
+        base = f"https://www.babysittervietnam.com/visa/{lang_prefix}?{qs}"
+    else:
+        base = f"https://www.babysittervietnam.com/visa/{lang_prefix}"
+    sep = "&" if "?" in base else "?"
+    src_slug = re.sub(r"[^a-z0-9]+", "_", str(post.get("source") or "community").lower()).strip("_")[:24] or "community"
+    utm_link = f"{base}{sep}utm_source={src_slug}&utm_medium=comment_copilot&utm_campaign={category.lower()}"
+
+    enriched = dict(post)
+    enriched["intent_score"] = score
+    enriched["intent_category"] = category
+    enriched["recommended_service"] = service_label
+    enriched["utm_link"] = utm_link
+    enriched["post_hash"] = hashlib.sha1(f"{post.get('url', '')}|{post.get('title', '')[:80]}".encode("utf-8", errors="ignore")).hexdigest()[:12]
+    return enriched
+
+
+def _update_source_health(source_results):
+    health = _load_json(MKT_HEALTH_FILE, {"sources": {}, "last_scan_at": ""})
+    sources = health.setdefault("sources", {})
+    now_s = _now_vn().strftime("%Y-%m-%d %H:%M:%S")
+    for src_name, ok, err_msg, count in source_results:
+        prev = sources.get(src_name, {"fail_streak": 0})
+        if ok:
+            sources[src_name] = {"ok": True, "fail_streak": 0, "last_ok": now_s, "last_count": count, "last_error": ""}
+        else:
+            sources[src_name] = {
+                "ok": False,
+                "fail_streak": int(prev.get("fail_streak", 0)) + 1,
+                "last_ok": prev.get("last_ok", ""),
+                "last_count": 0,
+                "last_error": str(err_msg or "error")[:120],
+                "last_fail": now_s,
+            }
+    health["last_scan_at"] = now_s
+    _save_json(MKT_HEALTH_FILE, health)
+
+
 def collect_market_updates(watchlist=None, max_per_source=5):
+    """Quét song song đa nguồn (RSS, Facebook public mentions, Reddit, Telegram, Web) với ThreadPoolExecutor."""
     wl = watchlist or get_watchlist()
-    items = []
+    health_snap = _load_json(MKT_HEALTH_FILE, {"sources": {}}).get("sources", {})
+
+    tasks = []
     for q in wl.get("rss_queries", []):
-        items.extend(_fetch_google_news_rss(q, max_items=max_per_source))
+        tasks.append(("rss", q.get("id") or q.get("label") or "rss", q))
+    for rd in wl.get("reddit_subreddits", []):
+        tasks.append(("reddit", f"r/{rd.get('sub', 'VietNam')}", rd))
     for ch in wl.get("telegram_public_channels", []):
-        items.extend(_fetch_public_telegram_channel(ch, max_items=max_per_source))
+        tasks.append(("tg", f"@{ch}", ch))
     for site in wl.get("competitor_websites", []):
-        items.extend(_fetch_competitor_website(site, max_items=min(4, max_per_source)))
-    return [i for i in items if not i.get("is_error")]
+        tasks.append(("web", str(site), site))
+
+    def _run_one(kind, src_name, arg):
+        # Circuit breaker: bỏ qua tạm nếu nguồn lỗi liên tiếp >= 5 lần (tự hồi khi reset health)
+        if int((health_snap.get(src_name) or {}).get("fail_streak", 0)) >= 5:
+            return src_name, False, "Circuit breaker (5+ lỗi liên tiếp)", []
+        try:
+            if kind == "rss":
+                res = _fetch_google_news_rss(arg, max_items=max_per_source)
+            elif kind == "reddit":
+                res = _fetch_reddit_posts(arg, max_items=max_per_source)
+            elif kind == "tg":
+                res = _fetch_public_telegram_channel(arg, max_items=max_per_source)
+            else:
+                res = _fetch_competitor_website(arg, max_items=min(4, max_per_source))
+            errs = [x for x in res if x.get("is_error")]
+            clean = [x for x in res if not x.get("is_error")]
+            if errs and not clean:
+                return src_name, False, errs[0].get("title", "error"), []
+            return src_name, True, "", clean
+        except Exception as e:
+            return src_name, False, str(e), []
+
+    raw_items = []
+    source_results = []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+        futs = [pool.submit(_run_one, k, s, a) for k, s, a in tasks]
+        for fut in concurrent.futures.as_completed(futs):
+            src_name, ok, err_msg, clean = fut.result()
+            source_results.append((src_name, ok, err_msg, len(clean)))
+            raw_items.extend(clean)
+
+    _update_source_health(source_results)
+
+    # Khử trùng lặp theo hash URL + tiêu đề, sau đó chấm điểm Intent giảm dần
+    seen_hashes = set()
+    scored = []
+    for item in raw_items:
+        enr = score_post_intent(item)
+        if enr["post_hash"] not in seen_hashes:
+            seen_hashes.add(enr["post_hash"])
+            scored.append(enr)
+    scored.sort(key=lambda x: (-int(x.get("intent_score", 0)), x.get("published_at", "")))
+    return scored
 
 
 # ==============================================================================
@@ -389,6 +603,9 @@ def analyze_customer_chat_signals(db_path=None, max_recent=400):
 
     topic_counts = Counter()
     topic_labels = {code: label for code, label, _ in CUSTOMER_TOPIC_RULES}
+    obj_counts = Counter()
+    obj_labels = {code: label for code, label, _ in OBJECTION_RULES}
+    hour_counts = Counter()
     user_msgs = 0
     staff_msgs = 0
     recent_questions = []
@@ -408,7 +625,13 @@ def analyze_customer_chat_signals(db_path=None, max_recent=400):
                 if any(k in txt_l for k in kws):
                     topic_counts[code] += 1
                     matched_topics.append(topic_labels[code])
-            if len(recent_questions) < 12 and len(txt) >= 8:
+            for ocode, _, okws in OBJECTION_RULES:
+                if any(k in txt_l for k in okws):
+                    obj_counts[ocode] += 1
+            m_hr = re.search(r"(?:\s|T)(\d{2}):\d{2}", str(created_at or ""))
+            if m_hr:
+                hour_counts[f"{m_hr.group(1)}:00"] += 1
+            if len(recent_questions) < 15 and len(txt) >= 8:
                 recent_questions.append({
                     "platform": crm_sla._norm_platform(platform),
                     "created_at": str(created_at or "")[:16],
@@ -422,13 +645,30 @@ def analyze_customer_chat_signals(db_path=None, max_recent=400):
         {"code": code, "label": topic_labels[code], "count": cnt}
         for code, cnt in topic_counts.most_common()
     ]
+    objections = [
+        {"code": code, "label": obj_labels[code], "count": cnt}
+        for code, cnt in obj_counts.most_common()
+    ]
+    peak_hours = [{"hour": h, "count": cnt} for h, cnt in hour_counts.most_common(4)]
     languages = [{"lang": lg.upper(), "customers": cnt} for lg, cnt in lang_rows]
+
+    top_t = topics[0]["label"] if topics else "Chưa rõ"
+    top_o = objections[0]["label"] if objections else "Chưa ghi nhận rào cản lớn"
+    conversion_insights = {
+        "top_demand": top_t,
+        "top_objection": top_o,
+        "peak_hours": peak_hours,
+        "recommended_studio_angle": f"Tập trung giải quyết '{top_o}' và đẩy mạnh ưu đãi cho chủ đề '{top_t}' vào khung giờ vàng.",
+    }
 
     return {
         "available": True,
         "sla_summary": sla_report.get("summary", {}),
         "by_platform": sla_report.get("by_platform", []),
         "topics": topics,
+        "objections": objections,
+        "peak_hours": peak_hours,
+        "conversion_insights": conversion_insights,
         "languages": languages,
         "recent_customer_questions": recent_questions,
         "two_way_stats": {"user_msgs": user_msgs, "staff_msgs": staff_msgs},
@@ -655,6 +895,8 @@ def run_marketing_intelligence(use_ai=True, slot_label="MANUAL"):
     if not strategy:
         strategy = _build_rule_based_strategy(posts, chat_signals)
     strategy["marketing_tasks"] = _merge_task_statuses(strategy.get("marketing_tasks", []))
+    copilot_items = sync_comment_copilot_from_posts(posts)
+    hot_leads_count = sum(1 for c in copilot_items if int(c.get("intent_score", 0)) >= 80)
 
     todo_count = sum(1 for t in strategy["marketing_tasks"] if t.get("status") != "DONE")
     report = {
@@ -664,6 +906,7 @@ def run_marketing_intelligence(use_ai=True, slot_label="MANUAL"):
         "schedule_slots": list(MARKETING_SCHEDULE_SLOTS),
         "summary": {
             "market_posts_count": len(posts),
+            "hot_leads_count": hot_leads_count,
             "top_customer_topic": (chat_signals["topics"][0]["label"] if chat_signals.get("topics") else "Chưa có dữ liệu"),
             "recommendations_count": len(strategy.get("management_recommendations", [])),
             "pending_tasks_count": todo_count,
@@ -674,9 +917,263 @@ def run_marketing_intelligence(use_ai=True, slot_label="MANUAL"):
         "market_posts": posts,
         "chat_signals": chat_signals,
         "strategy": strategy,
+        "source_health": _load_json(MKT_HEALTH_FILE, {"sources": {}}).get("sources", {}),
     }
     _save_json(MKT_SNAPSHOT_FILE, report)
     return report
+
+
+# ==============================================================================
+# 5. COMMENT COPILOT & 1-CLICK COMMUNITY CAPTURE (FB GROUPS / REDDIT / TG)
+# ==============================================================================
+
+def _build_fallback_comments(post):
+    """Sinh 3 mẫu bình luận tự nhiên theo ngôn ngữ & dịch vụ (không spam, giải đáp trước + CTA UTM)."""
+    mkt = str(post.get("market") or "EN").upper()
+    cat = str(post.get("intent_category") or "VISA_RUN")
+    utm = str(post.get("utm_link") or "https://www.babysittervietnam.com/visa/")
+
+    if mkt == "RU":
+        if cat == "BABYSITTER":
+            return [
+                f"Если нужна проверенная няня в Нячанге или Дананге (есть русскоговорящая поддержка, без экранов для детей), посмотрите варианты здесь: {utm}",
+                f"Мы пользовались Babysitter Vietnam — всё прозрачно по часам и официально. Можно рассчитать стоимость тут: {utm}",
+            ]
+        return [
+            f"По визарану (Бо И / Мок Бай / Лао Бао) сейчас удобнее всего ехать слип-басом или ВИП-трансфером с готовой eVisa Камбоджи. Подробное расписание и цены: {utm}",
+            f"Если нужно срочно продлить визу или сделать e-Visa за 1–4 часа без скрытых доплат, посмотрите актуальные условия на {utm}",
+        ]
+    if mkt == "KO":
+        if cat == "BABYSITTER":
+            return [
+                f"베트남 여행 중 검증된 베이비시터가 필요하시면 Babysitter Vietnam을 확인해 보세요 (투명한 시간당 요금, 스크린 프리 케어): {utm}",
+                f"아이 돌봄 서비스 예약 및 카카오톡 상담은 여기서 바로 확인 가능합니다: {utm}",
+            ]
+        return [
+            f"베트남 비자런이나 긴급 전자비자(1~4시간), 공항 패스트트랙이 필요하시면 투명한 정찰제 안내를 여기서 확인해 보세요: {utm}",
+            f"일정과 출입국 규정이 자주 바뀌니 출발 전 최신 조건을 먼저 확인하시는 걸 추천드립니다: {utm}",
+        ]
+    if mkt == "AR":
+        return [
+            f"إذا كنت تبحث عن خدمة فيزا سريعة أو استقبال VIP في المطار أو جليسة أطفال موثوقة في فيتنام، يمكنك الاطلاع على التفاصيل والأسعار الواضحة هنا: {utm}",
+            f"للمساعدة الفورية في إجراءات التأشيرة أو الفاست تراك في فيتنام بدون رسوم مخفية: {utm}",
+        ]
+    if mkt == "ZH":
+        return [
+            f"如果需要加急办理越南电子签（1-4小时）或木牌/老挝边境签证巴士，可以在这里查看透明报价和班次：{utm}",
+            f"机场VIP快速通道或越南持证保姆服务也可以在这里直接预约中文/英文客服：{utm}",
+        ]
+    if mkt == "VI":
+        return [
+            f"Nếu bạn đang cần hỗ trợ E-Visa khẩn (1h–4h), Visa Run cửa khẩu hoặc xử lý quá hạn đúng quy định NĐ 282/2025, có thể xem bảng giá minh bạch tại: {utm}",
+            f"Bên mình có sẵn xe tuyến Mộc Bài / Bờ Y / Lao Bảo / Hữu Nghị và dịch vụ Bảo mẫu Babysitter Vietnam, bạn tham khảo chi tiết ở đây nhé: {utm}",
+        ]
+    # Default EN
+    if cat == "BABYSITTER":
+        return [
+            f"If you're looking for a vetted, screen-free babysitter in Vietnam (transparent hourly rates, English-speaking support), you can check availability & calculate rates here: {utm}",
+            f"Happy to share a reliable local option — Babysitter Vietnam handles hotel/villa childcare with clear pricing and instant booking: {utm}",
+        ]
+    if cat == "OVERSTAY_URGENT":
+        return [
+            f"Overstay rules under Decree 282/2025 are strict — best to prepare your entry/residence records right away before going to Immigration. You can submit an urgent check here: {utm}",
+            f"If you need fast legal guidance for a Vietnam visa overstay or urgent exit clearance, check the checklist here: {utm}",
+        ]
+    if cat == "FAST_TRACK":
+        return [
+            f"Airport immigration queues can be long during peak hours — VIP Fast Track gets you through in minutes with meet-and-greet at the gate. Details & transparent pricing: {utm}",
+            f"You can book Vietnam Airport Fast Track (SGN / HAN / DAD / CXR) directly online with zero hidden fees here: {utm}",
+        ]
+    return [
+        f"For a smooth border run (Moc Bai / Bo Y / Lao Bao / Huu Nghi) or urgent 1h–4h Vietnam e-Visa, you can check exact schedules and transparent all-in pricing here: {utm}",
+        f"Just make sure your passport has 6+ months validity and check whether Cambodia/Laos eVisa is included in your bus package — full guide & booking: {utm}",
+    ]
+
+
+def generate_comment_suggestions(post, use_ai=False):
+    """Tạo gợi ý bình luận (dùng Gemini khi capture thủ công hoặc bài cực nóng, fallback nhanh cho batch)."""
+    fallback = _build_fallback_comments(post)
+    if not use_ai:
+        return fallback
+    api_key = os.environ.get("GEMINI_API_KEY", qa.GEMINI_API_KEY).strip()
+    if not api_key:
+        return fallback
+    utm = str(post.get("utm_link") or "https://www.babysittervietnam.com/visa/")
+    mkt = str(post.get("market") or "EN").upper()
+    prompt = (
+        f"Bạn là chuyên gia tư vấn cộng đồng của EasyTrip & Babysitter Vietnam. "
+        f"Hãy viết 2 mẫu bình luận ngắn (mỗi mẫu 2-3 câu, tự nhiên, hữu ích, KHÔNG giống spam quảng cáo) bằng ngôn ngữ {mkt} "
+        f"để trả lời bài viết sau và khéo léo gắn link {utm} ở cuối.\n"
+        f"Tiêu đề: {post.get('title', '')}\nNội dung: {post.get('snippet', '')}\n"
+        'Trả về DUY NHẤT JSON: {"comments": ["mẫu 1", "mẫu 2"]}'
+    )
+    payload = {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {"temperature": 0.4, "responseMimeType": "application/json"},
+    }
+    try:
+        model_name = os.environ.get("GEMINI_MODEL", "").strip() or "gemini-2.5-flash"
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
+        req = urllib.request.Request(url, data=json.dumps(payload, ensure_ascii=False).encode("utf-8"), headers={"Content-Type": "application/json"}, method="POST")
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            res = json.loads(resp.read().decode("utf-8"))
+        txt = res["candidates"][0]["content"]["parts"][0]["text"].strip()
+        txt = re.sub(r"^```(?:json)?\s*|\s*```$", "", txt, flags=re.DOTALL)
+        parsed = json.loads(txt)
+        comments = [str(c).strip() for c in (parsed.get("comments") or []) if str(c).strip()]
+        if comments:
+            return comments[:3]
+    except Exception:
+        pass
+    return fallback
+
+
+def get_comment_copilot_list():
+    items = _load_json(MKT_COMMENTS_FILE, [])
+    return items if isinstance(items, list) else []
+
+
+def sync_comment_copilot_from_posts(posts):
+    """Đồng bộ top bài viết có Intent >= 65 vào hàng đợi Comment Copilot (giữ nguyên trạng thái đã xử lý)."""
+    existing = get_comment_copilot_list()
+    by_hash = {x.get("post_hash"): x for x in existing if x.get("post_hash")}
+    now_s = _now_vn().strftime("%Y-%m-%d %H:%M:%S")
+
+    for p in posts:
+        if int(p.get("intent_score", 0)) < 65:
+            continue
+        ph = p.get("post_hash")
+        if not ph:
+            continue
+        if ph in by_hash:
+            continue
+        by_hash[ph] = {
+            "id": f"cmt_{ph}",
+            "post_hash": ph,
+            "market": p.get("market", "EN"),
+            "source": p.get("source", ""),
+            "channel_type": p.get("channel_type", "Community"),
+            "title": p.get("title", ""),
+            "snippet": p.get("snippet", ""),
+            "url": p.get("url", ""),
+            "published_at": p.get("published_at", now_s),
+            "intent_score": p.get("intent_score", 70),
+            "intent_category": p.get("intent_category", "VISA_RUN"),
+            "recommended_service": p.get("recommended_service", ""),
+            "utm_link": p.get("utm_link", ""),
+            "suggested_comments": generate_comment_suggestions(p, use_ai=False),
+            "status": "NEW",
+            "captured_at": now_s,
+            "updated_at": now_s,
+        }
+
+    merged = list(by_hash.values())
+    merged.sort(key=lambda x: (0 if x.get("status") == "NEW" else 1, -int(x.get("intent_score", 0)), x.get("captured_at", "")), reverse=False)
+    merged = merged[:80]
+    _save_json(MKT_COMMENTS_FILE, merged)
+    return merged
+
+
+def capture_community_post(title="", text="", url="", source="Facebook Group", market="EN", use_ai=True):
+    """Tiếp nhận bài viết/bình luận từ Chrome Bookmarklet hoặc nhân viên dán thủ công để AI chấm điểm & gợi ý bình luận."""
+    clean_title = str(title or "").strip()[:180]
+    clean_text = str(text or "").strip()[:1200]
+    clean_url = str(url or "").strip()[:500]
+    if not clean_title and clean_text:
+        clean_title = clean_text[:120]
+    if not clean_title:
+        return {"ok": False, "error": "Thiếu nội dung bài viết"}
+
+    # Tự nhận diện ngôn ngữ nếu không truyền rõ
+    sample = f"{clean_title} {clean_text}"
+    if not market or market == "AUTO":
+        if re.search(r"[А-Яа-яЁё]", sample):
+            market = "RU"
+        elif re.search(r"[가-힣]", sample):
+            market = "KO"
+        elif re.search(r"[\u0600-\u06FF]", sample):
+            market = "AR"
+        elif re.search(r"[\u4e00-\u9fff]", sample):
+            market = "ZH"
+        elif re.search(r"[àáạảãâầấậẩẫăằắặẳẵđ]", sample.lower()):
+            market = "VI"
+        else:
+            market = "EN"
+
+    now_s = _now_vn().strftime("%Y-%m-%d %H:%M:%S")
+    raw_post = {
+        "market": market.upper(),
+        "channel_type": "FB Group / Capture",
+        "source": str(source or "Facebook Group").strip()[:60],
+        "title": clean_title,
+        "snippet": clean_text[:300],
+        "url": clean_url,
+        "published_at": now_s,
+    }
+    scored = score_post_intent(raw_post)
+    suggestions = generate_comment_suggestions(scored, use_ai=use_ai)
+
+    item = {
+        "id": f"cmt_{scored['post_hash']}",
+        "post_hash": scored["post_hash"],
+        "market": scored["market"],
+        "source": scored["source"],
+        "channel_type": scored["channel_type"],
+        "title": scored["title"],
+        "snippet": scored["snippet"],
+        "url": scored["url"],
+        "published_at": now_s,
+        "intent_score": scored["intent_score"],
+        "intent_category": scored["intent_category"],
+        "recommended_service": scored["recommended_service"],
+        "utm_link": scored["utm_link"],
+        "suggested_comments": suggestions,
+        "status": "NEW",
+        "captured_at": now_s,
+        "updated_at": now_s,
+    }
+
+    existing = get_comment_copilot_list()
+    existing = [x for x in existing if x.get("post_hash") != item["post_hash"]]
+    existing.insert(0, item)
+    _save_json(MKT_COMMENTS_FILE, existing[:80])
+
+    # Bắn cảnh báo nóng qua Telegram nếu Intent >= 85
+    if int(item["intent_score"]) >= 85:
+        try:
+            tg_msg = (
+                f"🔥 HOT LEAD CỘNG ĐỒNG ({item['intent_score']}/100 · {item['market']})\n"
+                f"📌 Nguồn: {item['source']}\n"
+                f"💬 {item['title']}\n"
+                f"🎯 Gợi ý dịch vụ: {item['recommended_service']}\n"
+                f"🔗 Bài gốc: {item['url'] or 'Chưa có link'}\n"
+                f"👉 Vào {qa.PUBLIC_BASE_URL}/marketing để copy bình luận UTM!"
+            )
+            mkt_chat_id = os.environ.get("MARKETING_TELEGRAM_CHAT_ID", MARKETING_TELEGRAM_CHAT_ID).strip()
+            mkt_topic_id = os.environ.get("MARKETING_TELEGRAM_TOPIC_ID", MARKETING_TELEGRAM_TOPIC_ID).strip()
+            qa.send_telegram_message(tg_msg[:3900], chat_id=mkt_chat_id, topic_id=mkt_topic_id)
+        except Exception:
+            pass
+
+    return {"ok": True, "item": item}
+
+
+def update_comment_status(comment_id, status="COMMENTED"):
+    norm = str(status or "COMMENTED").upper()
+    if norm not in ("NEW", "COMMENTED", "REPLIED", "CONVERTED", "IGNORED"):
+        norm = "COMMENTED"
+    items = get_comment_copilot_list()
+    updated = None
+    now_s = _now_vn().strftime("%Y-%m-%d %H:%M:%S")
+    for it in items:
+        if it.get("id") == comment_id:
+            it["status"] = norm
+            it["updated_at"] = now_s
+            updated = it
+            break
+    if updated:
+        _save_json(MKT_COMMENTS_FILE, items)
+    return updated
 
 
 def get_latest_marketing_report(auto_generate=True):

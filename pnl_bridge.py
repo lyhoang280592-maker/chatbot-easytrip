@@ -32,6 +32,8 @@ def _ensure_pnl_server() -> int:
         import generate_pnl_report as engine  # type: ignore
         import pnl_server  # type: ignore
         import voucher_portal  # type: ignore
+        import marketing_intel_engine as mkt_intel  # type: ignore
+        import marketing_content_studio as mkt_studio  # type: ignore
 
         raw_db = os.getenv("DATABASE_PATH", "").strip()
         if raw_db and os.path.isabs(raw_db):
@@ -41,7 +43,15 @@ def _ensure_pnl_server() -> int:
             (disk_out / "uploads").mkdir(parents=True, exist_ok=True)
             seed_dir = _PNL_DIR / "output"
             if seed_dir.exists():
-                for fname in ("PnL_Dashboard.html", "pnl_snapshot.json"):
+                for fname in (
+                    "PnL_Dashboard.html",
+                    "pnl_snapshot.json",
+                    "marketing_intel_snapshot.json",
+                    "marketing_watchlist.json",
+                    "marketing_tasks.json",
+                    "marketing_alert_state.json",
+                    "marketing_posts_studio.json",
+                ):
                     src_f = seed_dir / fname
                     dst_f = disk_out / fname
                     if src_f.exists() and (not dst_f.exists() or (fname == "PnL_Dashboard.html" and "FINANCE — EASY TRIP" in dst_f.read_text(encoding="utf-8", errors="ignore"))):
@@ -51,6 +61,16 @@ def _ensure_pnl_server() -> int:
             voucher_portal.OUT_DIR = disk_out
             voucher_portal.UPLOAD_DIR = disk_out / "uploads"
             voucher_portal.VOUCHERS_FILE = disk_out / "vouchers_log.json"
+            mkt_intel.OUT_DIR = disk_out
+            mkt_intel.MKT_SNAPSHOT_FILE = disk_out / "marketing_intel_snapshot.json"
+            mkt_intel.MKT_WATCHLIST_FILE = disk_out / "marketing_watchlist.json"
+            mkt_intel.MKT_TASKS_FILE = disk_out / "marketing_tasks.json"
+            mkt_intel.MKT_ALERT_STATE_FILE = disk_out / "marketing_alert_state.json"
+            mkt_intel.MKT_COMMENTS_FILE = disk_out / "marketing_comment_copilot.json"
+            mkt_intel.MKT_HEALTH_FILE = disk_out / "marketing_health.json"
+            mkt_studio.OUT_DIR = disk_out
+            mkt_studio.UPLOAD_DIR = disk_out / "uploads"
+            mkt_studio.STUDIO_FILE = disk_out / "marketing_posts_studio.json"
 
         srv = ThreadingHTTPServer(("127.0.0.1", 0), pnl_server.PnLHandler)
         _SERVER = srv
