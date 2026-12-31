@@ -10,9 +10,9 @@ import shared_nav_ui as nav_ui
 def render_marketing_dashboard_html(is_admin=False):
     admin_flag = "true" if is_admin else "false"
     admin_btns = (
-        '<button class="btn" onclick="scanNow()">🔄 Quét thị trường ngay</button>'
-        '<button class="btn" onclick="previewTg()">👁️ Xem tin Telegram</button>'
-        '<button class="btn btn-primary" onclick="sendTgNow()">📨 Nhắc việc Telegram</button>'
+        '<button class="btn" id="btnScanNow" onclick="scanNow()">🔄 Quét thị trường ngay</button>'
+        '<button class="btn" id="btnPreviewTg" onclick="previewTg()">👁️ Xem tin Telegram</button>'
+        '<button class="btn btn-primary" id="btnSendTg" onclick="sendTgNow()">📨 Nhắc việc Telegram</button>'
         if is_admin
         else ""
     )
@@ -193,8 +193,8 @@ def render_marketing_dashboard_html(is_admin=False):
         <button type="button" class="lang-btn" data-mkt-lang="ar" onclick="setMktLang('ar')">🇸🇦 العربية</button>
       </div>
       {home_link}
-      <a class="nav-link" href="/ops">Ops</a>
-      <a class="nav-link" href="/thu-chi">Thu / Chi</a>
+      <a class="nav-link" id="navOps" href="/ops">Ops</a>
+      <a class="nav-link" id="navThuChi" href="/thu-chi">Thu / Chi</a>
       {admin_btns}
     </div>
   </div>
@@ -265,8 +265,8 @@ def render_marketing_dashboard_html(is_admin=False):
 <div class="modal-bg" id="tgModal" onclick="if(event.target===this) closeModal()">
   <div class="modal">
     <div class="modal-hd">
-      <span>👁️ Xem trước tin nhắn nhắc việc Marketing (14:00 / 22:00)</span>
-      <button class="btn" onclick="closeModal()">Đóng</button>
+      <span id="tgModalTitle">👁️ Xem trước tin nhắn nhắc việc Marketing (14:00 / 22:00)</span>
+      <button class="btn" id="btnTgClose" onclick="closeModal()">Đóng</button>
     </div>
     <div class="modal-bd"><pre id="tgBody">Đang tạo…</pre></div>
   </div>
@@ -372,6 +372,28 @@ const MKT_I18N = {{
     thSrc: 'Nguồn', thContent: 'Nội dung cập nhật mới nhất', thTime: 'Thời gian', thHead: 'Tiêu đề', thImp: 'Tác động',
     thChan: 'Kênh', thQ: 'Nội dung khách hỏi', thNeed: 'Nhóm nhu cầu',
     thDate: 'Ngày', thScore: 'Điểm AI/GEO', thTrig: 'Nguồn chạy',
+    navOps: 'Vận hành', navThuChi: 'Thu / Chi', btnScanNow: '🔄 Quét thị trường ngay', btnPreviewTg: '👁️ Xem tin Telegram', btnSendTg: '📨 Nhắc việc Telegram',
+    tgModalTitle: '👁️ Xem trước tin nhắn nhắc việc Marketing (14:00 / 22:00)', btnClose: 'Đóng',
+    optAllMkt: 'Tất cả 6 thị trường', optEN: 'Quốc tế (EN)', optKO: 'Hàn Quốc (KO)', optAR: 'Ả Rập & UAE (AR)', optRU: 'Nga & CIS (RU)', optZH: 'Trung Quốc (ZH)', optVI: 'Chính sách VN (VI)',
+    cmpTitle: '💬 AI Soạn Tin Nhắn / Thông Báo Khách Hàng (Chuẩn MXH + Link Web Chính Thức)',
+    cmpOptAuto: '🌐 Tự nhận diện ngôn ngữ', cmpOptVI: '🇻🇳 Tiếng Việt (VI)', cmpOptEN: '🇬🇧 English (EN)', cmpOptRU: '🇷🇺 Русский (RU)', cmpOptKO: '🇰🇷 한국어 (KO)', cmpOptAR: '🇸🇦 العربية (AR)', cmpOptZH: '🇨🇳 中文 (ZH)',
+    cmpChFB: '📘 Facebook / Fanpage', cmpChTG: '✈️ Telegram / Nhóm', cmpChChat: '💬 Zalo / WhatsApp / KakaoTalk', cmpChWeb: '📣 Thông báo Web / Email',
+    cmpSvcAuto: '🎯 Tự chọn dịch vụ & link', cmpSvcVisa: '🛂 EasyTrip Visa & Visa Run (/visa/)', cmpSvcBSV: '👶 Babysitter Vietnam (/)', cmpSvcOverstay: '🚨 Overstay Khẩn cấp', cmpSvcFT: '⚡ VIP Airport Fast Track',
+    cmpPh: 'Nhập yêu cầu cho AI (vd: Thông báo lịch xe Visa Run Mộc Bài cuối tuần này, hoặc lời chúc gửi khách)…',
+    btnCompose: '✨ AI Soạn Ngay', cmpResLbl: '✅ Kết quả AI', btnOpenLink: '🔗 Mở link web', btnCopyRes: '📋 Copy gửi khách',
+    copTitle: '🎯 Bộ Tự Quét Săn Khách Cộng Đồng (FB Groups · Reddit · Telegram · Tự chạy mỗi 30 phút)',
+    btnAutoHunt: '🔍 Lưu Bộ Lọc & Tự Quét Ngay', btnBookmarklet: '📌 Bookmarklet FB Kín',
+    copKwsLbl: '🔑 Từ khóa tự quét (cách nhau dấu phẩy):', copFbsLbl: '👥 Tên / Link Nhóm Facebook công khai:', copTgsLbl: '✈️ Kênh Telegram công khai:',
+    copManualSum: '+ Dán thủ công 1 bài viết từ nhóm Facebook kín (nếu nhóm không cho Google index)',
+    copSourcePh: 'Tên nhóm FB / Nguồn', copUrlPh: 'Link bài viết gốc (tùy chọn)', copTextPh: 'Dán nội dung bài hỏi cần AI gợi ý bình luận…', btnCapPost: '✨ Chấm điểm & Gợi ý bình luận',
+    copAll: 'Tất cả', copNew: '🔥 Chờ bình luận', copCommented: '💬 Đã bình luận', copConverted: '💰 Đã chốt đơn',
+    copSample: 'Mẫu', btnCopyOpen: '📋 Copy & Mở', btnMarkCommented: '💬 Đã bình luận', btnMarkConverted: '💰 Đã chốt đơn', btnMarkIgnore: '🙈 Bỏ qua',
+    chatObjTitle: '🚧 Rào cản chốt đơn & Giờ vàng', chatNoObj: 'Chưa phát hiện rào cản nổi bật', chatPeakLbl: '⏰ Giờ cao điểm:',
+    chatAllChans: 'Tất cả kênh (TG/FB/Zalo/WA/Kakao)', chatAllTopics: 'Tất cả chủ đề', chatSearchPh: 'Tìm từ khóa chat…',
+    healTitle: '🛡️ Tự Kiểm Tra Hệ Thống & Vá Lỗi Tự Động', btnRunHeal: '🔧 Quét lỗi & Tự vá ngay', healFixedHdr: '✅ Đã tự động vá:',
+    thItem: 'Hạng mục', thStatus: 'Trạng thái', thDetail: 'Chi tiết',
+    trSite1: '1 · EasyTrip Visa (easytripvisa.com & /visa/)', trSite2: '2 · Babysitter Vietnam',
+    topicMap: {{}}, objMap: {{}},
     tok: {{ HIGH: 'CAO', MEDIUM: 'TRUNG BÌNH', LOW: 'THẤP', DONE: 'HOÀN THÀNH', TODO: 'CHỜ LÀM', PASS: 'ĐẠT', FAIL: 'CẦN SỬA' }}
   }},
   ko: {{
@@ -451,6 +473,29 @@ const MKT_I18N = {{
     thSrc: '출처', thContent: '최신 업데이트 내용', thTime: '시간', thHead: '제목', thImp: '영향',
     thChan: '채널', thQ: '고객 질문 내용', thNeed: '관심 주제',
     thDate: '날짜', thScore: 'AI/GEO 점수', thTrig: '실행 방식',
+    navOps: '운영 관리', navThuChi: '수입·지출', btnScanNow: '🔄 지금 시장 스캔', btnPreviewTg: '👁️ 텔레그램 미리보기', btnSendTg: '📨 텔레그램 알림 발송',
+    tgModalTitle: '👁️ 마케팅 팀 텔레그램 알림 미리보기 (14:00 / 22:00)', btnClose: '닫기',
+    optAllMkt: '전체 6개 시장', optEN: '글로벌 (EN)', optKO: '대한민국 (KO)', optAR: '아랍·UAE (AR)', optRU: '러시아·CIS (RU)', optZH: '중국 (ZH)', optVI: '베트남 정책 (VI)',
+    cmpTitle: '💬 AI 고객 메시지·공지 작성기 (SNS 표준 구조 + 공식 웹사이트 링크 자동 포함)',
+    cmpOptAuto: '🌐 언어 자동 감지', cmpOptVI: '🇻🇳 베트남어 (VI)', cmpOptEN: '🇬🇧 영어 (EN)', cmpOptRU: '🇷🇺 러시아어 (RU)', cmpOptKO: '🇰🇷 한국어 (KO)', cmpOptAR: '🇸🇦 아랍어 (AR)', cmpOptZH: '🇨🇳 중국어 (ZH)',
+    cmpChFB: '📘 페이스북 / 팬페이지', cmpChTG: '✈️ 텔레그램 / 채널', cmpChChat: '💬 카카오톡 / 왓츠앱 / 잘로', cmpChWeb: '📣 웹사이트 공지 / 이메일',
+    cmpSvcAuto: '🎯 서비스·링크 자동 선택', cmpSvcVisa: '🛂 EasyTrip 비자 & 비자런 (/visa/)', cmpSvcBSV: '👶 Babysitter Vietnam (/)', cmpSvcOverstay: '🚨 오버스테이 긴급 지원', cmpSvcFT: '⚡ VIP 공항 패스트트랙',
+    cmpPh: 'AI에게 작성할 내용을 입력하세요 (예: 이번 주말 목바이 비자런 버스 일정 안내, 또는 고객 감사 인사)…',
+    btnCompose: '✨ AI 즉시 작성', cmpResLbl: '✅ AI 작성 결과', btnOpenLink: '🔗 웹 링크 열기', btnCopyRes: '📋 복사해서 발송',
+    copTitle: '🎯 커뮤니티 자동 리드 헌팅 (페이스북 그룹 · 레딧 · 텔레그램 · 30분마다 자동 스캔)',
+    btnAutoHunt: '🔍 필터 저장 & 지금 자동 스캔', btnBookmarklet: '📌 비공개 페이스북 북마클릿',
+    copKwsLbl: '🔑 자동 스캔 키워드 (쉼표로 구분):', copFbsLbl: '👥 공개 페이스북 그룹명 / 링크:', copTgsLbl: '✈️ 공개 텔레그램 채널:',
+    copManualSum: '+ 비공개 페이스북 그룹 게시글 수동 붙여넣기 (검색엔진 미노출 그룹용)',
+    copSourcePh: '페이스북 그룹명 / 출처', copUrlPh: '원본 게시글 링크 (선택사항)', copTextPh: 'AI 댓글 추천을 받을 질문 내용을 붙여넣으세요…', btnCapPost: '✨ 의도 점수 분석 & 댓글 생성',
+    copAll: '전체', copNew: '🔥 댓글 대기', copCommented: '💬 댓글 완료', copConverted: '💰 계약 전환',
+    copSample: '추천', btnCopyOpen: '📋 복사 & 열기', btnMarkCommented: '💬 댓글 완료', btnMarkConverted: '💰 계약 전환', btnMarkIgnore: '🙈 무시',
+    chatObjTitle: '🚧 결제 이탈 요인 & 골든 타임', chatNoObj: '특이 이탈 요인이 아직 없습니다', chatPeakLbl: '⏰ 문의 집중 시간대:',
+    chatAllChans: '전체 채널 (텔레그램/FB/잘로/왓츠앱/카카오)', chatAllTopics: '전체 주제', chatSearchPh: '대화 키워드 검색…',
+    healTitle: '🛡️ 시스템 자동 진단 & 자가 복구', btnRunHeal: '🔧 오류 점검 & 자동 복구', healFixedHdr: '✅ 자동 복구 완료 항목:',
+    thItem: '점검 항목', thStatus: '상태', thDetail: '상세 내용',
+    trSite1: '1 · EasyTrip 비자 (easytripvisa.com & /visa/)', trSite2: '2 · Babysitter Vietnam (베이비시터)',
+    topicMap: {{ price_compare: '가격 및 패키지 비교', urgent_evisa: '긴급 전자비자 (1~4시간)', border_route: '국경 노선 (보이/목바이/라오바오)', overstay_policy: '비자 만료 / 오버스테이 / 여권', bus_seat_family: '버스 / 좌석 / 아동 동반', fast_track: 'VIP 공항 패스트트랙', babysitter_nanny: '베이비시터 / 아이 돌봄' }},
+    objMap: {{ price_hesitation: '가격 부담 / 타사 비교', trust_concern: '신뢰도 / 사기 우려', urgent_time: '긴급 일정 / 출발 임박', doc_missing: '서류 미비 / 여권·아동 문제' }},
     tok: {{ HIGH: '높음', MEDIUM: '보통', LOW: '낮음', DONE: '완료', TODO: '대기', PASS: '통과', FAIL: '수정 필요' }}
   }},
   ar: {{
@@ -530,6 +575,29 @@ const MKT_I18N = {{
     thSrc: 'المصدر', thContent: 'أحدث المستجدات', thTime: 'الوقت', thHead: 'العنوان', thImp: 'الأثر',
     thChan: 'القناة', thQ: 'استفسار العميل', thNeed: 'التصنيف',
     thDate: 'التاريخ', thScore: 'نقاط AI/GEO', thTrig: 'مصدر التشغيل',
+    navOps: 'العمليات', navThuChi: 'الإيرادات والمصروفات', btnScanNow: '🔄 فحص السوق الآن', btnPreviewTg: '👁️ معاينة تيليجرام', btnSendTg: '📨 إرسال تنبيه تيليجرام',
+    tgModalTitle: '👁️ معاينة رسالة مهام فريق التسويق (14:00 / 22:00)', btnClose: 'إغلاق',
+    optAllMkt: 'جميع الأسواق الستة', optEN: 'الدولي (EN)', optKO: 'كوريا الجنوبية (KO)', optAR: 'الدول العربية والإمارات (AR)', optRU: 'روسيا (RU)', optZH: 'الصين (ZH)', optVI: 'سياسات فيتنام (VI)',
+    cmpTitle: '💬 كاتب الرسائل والإعلانات بالذكاء الاصطناعي (تنسيق احترافي + رابط الموقع الرسمي)',
+    cmpOptAuto: '🌐 كشف اللغة تلقائياً', cmpOptVI: '🇻🇳 الفيتنامية (VI)', cmpOptEN: '🇬🇧 الإنجليزية (EN)', cmpOptRU: '🇷🇺 الروسية (RU)', cmpOptKO: '🇰🇷 الكورية (KO)', cmpOptAR: '🇸🇦 العربية (AR)', cmpOptZH: '🇨🇳 الصينية (ZH)',
+    cmpChFB: '📘 فيسبوك / صفحة المعجبين', cmpChTG: '✈️ تيليجرام / قناة', cmpChChat: '💬 واتساب / زالو / كاكاوتوك', cmpChWeb: '📣 إشعار الموقع / البريد',
+    cmpSvcAuto: '🎯 اختيار الخدمة والرابط تلقائياً', cmpSvcVisa: '🛂 تأشيرة فيتنام وفيزا رن (/visa/)', cmpSvcBSV: '👶 جليسة الأطفال Babysitter Vietnam (/)', cmpSvcOverstay: '🚨 دعم تجاوز مدة الإقامة العاجل', cmpSvcFT: '⚡ خدمة المطار السريعة VIP',
+    cmpPh: 'اكتب طلبك للذكاء الاصطناعي (مثال: إعلان تهنئة أو جدول رحلات فيزا رن هذا الأسبوع مع خصم)…',
+    btnCompose: '✨ إنشاء بالذكاء الاصطناعي', cmpResLbl: '✅ النتيجة الجاهزة', btnOpenLink: '🔗 فتح رابط الموقع', btnCopyRes: '📋 نسخ للإرسال',
+    copTitle: '🎯 الماسح التلقائي لاقتناص العملاء (مجموعات فيسبوك · ريديت · تيليجرام · كل 30 دقيقة)',
+    btnAutoHunt: '🔍 حفظ الفلاتر والفحص الآن', btnBookmarklet: '📌 أداة المجموعات المغلقة',
+    copKwsLbl: '🔑 كلمات البحث التلقائي (مفصولة بفاصلة):', copFbsLbl: '👥 أسماء / روابط مجموعات فيسبوك العامة:', copTgsLbl: '✈️ قنوات تيليجرام العامة:',
+    copManualSum: '+ لصق منشور يدوياً من مجموعة فيسبوك مغلقة',
+    copSourcePh: 'اسم المجموعة / المصدر', copUrlPh: 'رابط المنشور الأصلي (اختياري)', copTextPh: 'الصق نص سؤال العميل ليقترح الذكاء الاصطناعي أفضل رد…', btnCapPost: '✨ تحليل النية واقتراح الرد',
+    copAll: 'الكل', copNew: '🔥 بانتظار الرد', copCommented: '💬 تم التعليق', copConverted: '💰 تم الحجز',
+    copSample: 'نموذج', btnCopyOpen: '📋 نسخ وفتح', btnMarkCommented: '💬 تم التعليق', btnMarkConverted: '💰 تم الحجز', btnMarkIgnore: '🙈 تجاهل',
+    chatObjTitle: '🚧 عوائق إتمام الحجز وأوقات الذروة', chatNoObj: 'لا توجد عوائق بارزة حالياً', chatPeakLbl: '⏰ ساعات الذروة:',
+    chatAllChans: 'جميع القنوات (تيليجرام/فيسبوك/زالو/واتساب/كاكاو)', chatAllTopics: 'جميع المواضيع', chatSearchPh: 'ابحث في رسائل العملاء…',
+    healTitle: '🛡️ الفحص الذاتي والإصلاح التلقائي للنظام', btnRunHeal: '🔧 فحص وإصلاح الآن', healFixedHdr: '✅ تم الإصلاح تلقائياً:',
+    thItem: 'البند', thStatus: 'الحالة', thDetail: 'التفاصيل',
+    trSite1: '1 · خدمات التأشيرة EasyTrip Visa (/visa/)', trSite2: '2 · خدمة جليسة الأطفال Babysitter Vietnam',
+    topicMap: {{ price_compare: 'مقارنة الأسعار والباقات', urgent_evisa: 'تأشيرة إلكترونية عاجلة (1-4 ساعات)', border_route: 'رحلات الحدود (بو واي / موك باي / لاو باو)', overstay_policy: 'صلاحية التأشيرة وتجاوز المدة', bus_seat_family: 'الحافلات والمقاعد والأطفال', fast_track: 'استقبال المطار VIP Fast Track', babysitter_nanny: 'رعاية الأطفال وجليسة أطفال' }},
+    objMap: {{ price_hesitation: 'التردد بسبب السعر', trust_concern: 'مخاوف الموثوقية والضمان', urgent_time: 'الاستعجال وضيق الوقت', doc_missing: 'نقص الوثائق أو الجواز' }},
     tok: {{ HIGH: 'عالي', MEDIUM: 'متوسط', LOW: 'منخفض', DONE: 'مكتمل', TODO: 'قيد الانتظار', PASS: 'مستوفى', FAIL: 'يحتاج إصلاح' }}
   }}
 }};
@@ -540,6 +608,14 @@ function tMkt(key) {{
 function tTok(tok) {{
   const map = (MKT_I18N[MKT_LANG] && MKT_I18N[MKT_LANG].tok) || MKT_I18N.vi.tok;
   return map[tok] || tok;
+}}
+function tTopic(code, fallback) {{
+  const m = (MKT_I18N[MKT_LANG] && MKT_I18N[MKT_LANG].topicMap) || {{}};
+  return m[code] || fallback || code;
+}}
+function tObj(code, fallback) {{
+  const m = (MKT_I18N[MKT_LANG] && MKT_I18N[MKT_LANG].objMap) || {{}};
+  return m[code] || fallback || code;
 }}
 function setMktLang(l) {{
   if (!MKT_I18N[l]) l = 'vi';
@@ -553,12 +629,24 @@ function setMktLang(l) {{
     ['lblKTopic','lblKTopic'], ['kChatHint','kChatHint'], ['lblKRecs','lblKRecs'],
     ['lblKTasks','lblKTasks'], ['hintKTasks','hintKTasks'], ['lblAiBanner','lblAiBanner'],
     ['btnAiDetail','btnAiDetail'], ['btnAiScan','btnAiScan'],
+    ['navOps','navOps'], ['navThuChi','navThuChi'], ['btnScanNow','btnScanNow'],
+    ['btnPreviewTg','btnPreviewTg'], ['btnSendTg','btnSendTg'], ['tgModalTitle','tgModalTitle'], ['btnTgClose','btnClose'],
     ['tabLblStudio','tabStudio'], ['tabLblCopilot','tabCopilot'], ['tabLblAiBrand','tabAiBrand'], ['tabLblTraffic','tabTraffic'],
     ['tabLblStrategy','tabStrategy'], ['tabLblPosts','tabPosts'], ['tabLblChat','tabChat'], ['tabLblTasks','tabTasks'], ['tabLblHealth','tabHealth']
   ];
   for (const [id, k] of ids) {{
     const el = document.getElementById(id);
     if (el) el.textContent = tMkt(k);
+  }}
+  const selM = document.getElementById('selMarket');
+  if (selM && selM.options.length >= 7) {{
+    const mKeys = ['optAllMkt','optEN','optKO','optAR','optRU','optZH','optVI'];
+    for (let i = 0; i < 7; i++) selM.options[i].textContent = tMkt(mKeys[i]);
+  }}
+  if (DATA && DATA.chat_signals) {{
+    const tps = DATA.chat_signals.topics || [];
+    const kT = document.getElementById('kTopic');
+    if (kT && tps.length) kT.textContent = tTopic(tps[0].code, tps[0].label);
   }}
   render();
 }}
@@ -654,7 +742,7 @@ function renderChat() {{
   const topics = cs.topics || [];
   if (!topics.length) html += `<p style="color:var(--muted)">${{esc(tMkt('chatNoDb'))}}</p>`;
   for (const t of topics) {{
-    html += `<p>• <b>${{esc(t.label)}}</b>: <span class="badge b-purple">${{t.count}} ${{esc(tMkt('lblVisits'))}}</span></p>`;
+    html += `<p>• <b>${{esc(tTopic(t.code, t.label))}}</b>: <span class="badge b-purple">${{t.count}} ${{esc(tMkt('lblVisits'))}}</span></p>`;
   }}
   html += `</div><div class="card-item"><h3>${{esc(tMkt('chatLangDist'))}}</h3>`;
   for (const l of (cs.languages || [])) {{
@@ -665,22 +753,22 @@ function renderChat() {{
   const objs = cs.objections || [];
   const peaks = cs.peak_hours || [];
   const ci = cs.conversion_insights || {{}};
-  html += `<div class="card-item"><h3>🚧 Rào cản chốt đơn &amp; Giờ vàng</h3>`;
-  if (!objs.length) html += `<p style="color:var(--muted)">Chưa phát hiện rào cản nổi bật</p>`;
+  html += `<div class="card-item"><h3>${{esc(tMkt('chatObjTitle'))}}</h3>`;
+  if (!objs.length) html += `<p style="color:var(--muted)">${{esc(tMkt('chatNoObj'))}}</p>`;
   for (const o of objs) {{
-    html += `<p>• <b>${{esc(o.label)}}</b>: <span class="badge b-red">${{o.count}}</span></p>`;
+    html += `<p>• <b>${{esc(tObj(o.code, o.label))}}</b>: <span class="badge b-red">${{o.count}}</span></p>`;
   }}
   if (peaks.length) {{
-    html += `<p style="margin-top:8px">⏰ <b>Giờ cao điểm:</b> ${{peaks.map(x => `<span class="badge b-amber">${{esc(x.hour)}} (${{x.count}})</span>`).join(' ')}}</p>`;
+    html += `<p style="margin-top:8px"><b>${{esc(tMkt('chatPeakLbl'))}}</b> ${{peaks.map(x => `<span class="badge b-amber">${{esc(x.hour)}} (${{x.count}})</span>`).join(' ')}}</p>`;
   }}
-  if (ci.recommended_studio_angle) {{
+  if (ci.recommended_studio_angle && MKT_LANG === 'vi') {{
     html += `<p style="color:var(--green);margin-top:6px">💡 ${{esc(ci.recommended_studio_angle)}}</p>`;
   }}
   html += '</div></div>';
 
   const allQs = cs.recent_customer_questions || [];
   const chans = [...new Set(['Telegram', 'Facebook', 'Zalo', 'WhatsApp', 'KakaoTalk', 'Website', ...allQs.map(q => q.platform).filter(Boolean)])];
-  const topicOpts = (cs.topics || []).map(t => t.label);
+  const topicOpts = (cs.topics || []).map(t => ({{ raw: t.label, disp: tTopic(t.code, t.label) }}));
   const qs = allQs.filter(q => {{
     if (CHAT_CHAN_FILTER !== 'ALL' && q.platform !== CHAT_CHAN_FILTER) return false;
     if (CHAT_TOPIC_FILTER !== 'ALL' && !(q.topics || []).includes(CHAT_TOPIC_FILTER)) return false;
@@ -692,14 +780,14 @@ function renderChat() {{
     <span>${{esc(tMkt('chatRecentQs'))}} (${{qs.length}}/${{allQs.length}})</span>
     <div style="display:flex;gap:6px;flex-wrap:wrap;">
       <select class="btn" onchange="CHAT_CHAN_FILTER=this.value;render()">
-        <option value="ALL" ${{CHAT_CHAN_FILTER==='ALL'?'selected':''}}>Tất cả kênh (TG/FB/Zalo/WA/Kakao)</option>
+        <option value="ALL" ${{CHAT_CHAN_FILTER==='ALL'?'selected':''}}>${{esc(tMkt('chatAllChans'))}}</option>
         ${{chans.map(c => `<option value="${{esc(c)}}" ${{CHAT_CHAN_FILTER===c?'selected':''}}>${{esc(c)}}</option>`).join('')}}
       </select>
       <select class="btn" onchange="CHAT_TOPIC_FILTER=this.value;render()">
-        <option value="ALL" ${{CHAT_TOPIC_FILTER==='ALL'?'selected':''}}>Tất cả chủ đề</option>
-        ${{topicOpts.map(tp => `<option value="${{esc(tp)}}" ${{CHAT_TOPIC_FILTER===tp?'selected':''}}>${{esc(tp)}}</option>`).join('')}}
+        <option value="ALL" ${{CHAT_TOPIC_FILTER==='ALL'?'selected':''}}>${{esc(tMkt('chatAllTopics'))}}</option>
+        ${{topicOpts.map(tp => `<option value="${{esc(tp.raw)}}" ${{CHAT_TOPIC_FILTER===tp.raw?'selected':''}}>${{esc(tp.disp)}}</option>`).join('')}}
       </select>
-      <input class="wl-input" style="min-width:160px;padding:5px 9px;" value="${{esc(CHAT_QUERY)}}" oninput="CHAT_QUERY=this.value;render()" placeholder="Tìm từ khóa chat…">
+      <input class="wl-input" style="min-width:160px;padding:5px 9px;" value="${{esc(CHAT_QUERY)}}" oninput="CHAT_QUERY=this.value;render()" placeholder="${{esc(tMkt('chatSearchPh'))}}">
     </div>
   </div>`;
   if (qs.length) {{
@@ -752,43 +840,43 @@ function renderTasks() {{
 
 function renderStudio() {{
   const csBox = `<div class="sec-title" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:rgba(56,189,248,0.08);">
-    <span>💬 AI Soạn Tin Nhắn / Thông Báo Khách Hàng (Chuẩn MXH + Link Web Chính Thức)</span>
+    <span>${{esc(tMkt('cmpTitle'))}}</span>
   </div>
   <div style="padding:14px;border-bottom:1px solid var(--border);background:rgba(15,23,42,0.55);">
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-bottom:8px;">
       <select id="cmpMarket" class="btn" onchange="COMPOSE_STATE.market=this.value">
-        <option value="AUTO" ${{COMPOSE_STATE.market==='AUTO'?'selected':''}}>🌐 Tự nhận diện ngôn ngữ</option>
-        <option value="VI" ${{COMPOSE_STATE.market==='VI'?'selected':''}}>🇻🇳 Tiếng Việt (VI)</option>
-        <option value="EN" ${{COMPOSE_STATE.market==='EN'?'selected':''}}>🇬🇧 English (EN)</option>
-        <option value="RU" ${{COMPOSE_STATE.market==='RU'?'selected':''}}>🇷🇺 Русский (RU)</option>
-        <option value="KO" ${{COMPOSE_STATE.market==='KO'?'selected':''}}>🇰🇷 한국어 (KO)</option>
-        <option value="AR" ${{COMPOSE_STATE.market==='AR'?'selected':''}}>🇸🇦 العربية (AR)</option>
-        <option value="ZH" ${{COMPOSE_STATE.market==='ZH'?'selected':''}}>🇨🇳 中文 (ZH)</option>
+        <option value="AUTO" ${{COMPOSE_STATE.market==='AUTO'?'selected':''}}>${{esc(tMkt('cmpOptAuto'))}}</option>
+        <option value="VI" ${{COMPOSE_STATE.market==='VI'?'selected':''}}>${{esc(tMkt('cmpOptVI'))}}</option>
+        <option value="EN" ${{COMPOSE_STATE.market==='EN'?'selected':''}}>${{esc(tMkt('cmpOptEN'))}}</option>
+        <option value="RU" ${{COMPOSE_STATE.market==='RU'?'selected':''}}>${{esc(tMkt('cmpOptRU'))}}</option>
+        <option value="KO" ${{COMPOSE_STATE.market==='KO'?'selected':''}}>${{esc(tMkt('cmpOptKO'))}}</option>
+        <option value="AR" ${{COMPOSE_STATE.market==='AR'?'selected':''}}>${{esc(tMkt('cmpOptAR'))}}</option>
+        <option value="ZH" ${{COMPOSE_STATE.market==='ZH'?'selected':''}}>${{esc(tMkt('cmpOptZH'))}}</option>
       </select>
       <select id="cmpChannel" class="btn" onchange="COMPOSE_STATE.channel=this.value">
-        <option value="Facebook / Fanpage" ${{COMPOSE_STATE.channel==='Facebook / Fanpage'?'selected':''}}>📘 Facebook / Fanpage</option>
-        <option value="Telegram / Channel" ${{COMPOSE_STATE.channel==='Telegram / Channel'?'selected':''}}>✈️ Telegram / Nhóm</option>
-        <option value="Zalo / WhatsApp / KakaoTalk" ${{COMPOSE_STATE.channel==='Zalo / WhatsApp / KakaoTalk'?'selected':''}}>💬 Zalo / WhatsApp / KakaoTalk</option>
-        <option value="Email / Thông báo Web" ${{COMPOSE_STATE.channel==='Email / Thông báo Web'?'selected':''}}>📣 Thông báo Web / Email</option>
+        <option value="Facebook / Fanpage" ${{COMPOSE_STATE.channel==='Facebook / Fanpage'?'selected':''}}>${{esc(tMkt('cmpChFB'))}}</option>
+        <option value="Telegram / Channel" ${{COMPOSE_STATE.channel==='Telegram / Channel'?'selected':''}}>${{esc(tMkt('cmpChTG'))}}</option>
+        <option value="Zalo / WhatsApp / KakaoTalk" ${{COMPOSE_STATE.channel==='Zalo / WhatsApp / KakaoTalk'?'selected':''}}>${{esc(tMkt('cmpChChat'))}}</option>
+        <option value="Email / Thông báo Web" ${{COMPOSE_STATE.channel==='Email / Thông báo Web'?'selected':''}}>${{esc(tMkt('cmpChWeb'))}}</option>
       </select>
       <select id="cmpService" class="btn" onchange="COMPOSE_STATE.service=this.value">
-        <option value="AUTO" ${{COMPOSE_STATE.service==='AUTO'?'selected':''}}>🎯 Tự chọn dịch vụ &amp; link</option>
-        <option value="VISA" ${{COMPOSE_STATE.service==='VISA'?'selected':''}}>🛂 EasyTrip Visa &amp; Visa Run (/visa/)</option>
-        <option value="BABYSITTER" ${{COMPOSE_STATE.service==='BABYSITTER'?'selected':''}}>👶 Babysitter Vietnam (/)</option>
-        <option value="OVERSTAY" ${{COMPOSE_STATE.service==='OVERSTAY'?'selected':''}}>🚨 Overstay Khẩn cấp</option>
-        <option value="FAST_TRACK" ${{COMPOSE_STATE.service==='FAST_TRACK'?'selected':''}}>⚡ VIP Airport Fast Track</option>
+        <option value="AUTO" ${{COMPOSE_STATE.service==='AUTO'?'selected':''}}>${{esc(tMkt('cmpSvcAuto'))}}</option>
+        <option value="VISA" ${{COMPOSE_STATE.service==='VISA'?'selected':''}}>${{esc(tMkt('cmpSvcVisa'))}}</option>
+        <option value="BABYSITTER" ${{COMPOSE_STATE.service==='BABYSITTER'?'selected':''}}>${{esc(tMkt('cmpSvcBSV'))}}</option>
+        <option value="OVERSTAY" ${{COMPOSE_STATE.service==='OVERSTAY'?'selected':''}}>${{esc(tMkt('cmpSvcOverstay'))}}</option>
+        <option value="FAST_TRACK" ${{COMPOSE_STATE.service==='FAST_TRACK'?'selected':''}}>${{esc(tMkt('cmpSvcFT'))}}</option>
       </select>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;">
-      <textarea id="composePrompt" rows="2" oninput="COMPOSE_STATE.prompt=this.value" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter')composeAiMessage(document.getElementById('btnComposeAi'))" style="flex:1;min-width:250px;background:#070b14;color:#f1f5f9;border:1px solid var(--border);border-radius:8px;padding:9px;font-size:13px;font-family:inherit;" placeholder="Nhập yêu cầu cho AI (vd: Thông báo lịch xe Visa Run Mộc Bài lễ 30/4 giảm 10% cho khách đặt sớm, hoặc tin nhắn nhắc khách gia hạn E-Visa)…">${{esc(COMPOSE_STATE.prompt)}}</textarea>
-      <button class="btn btn-primary" id="btnComposeAi" onclick="composeAiMessage(this)" style="min-width:140px;font-weight:700;">✨ AI Soạn Ngay</button>
+      <textarea id="composePrompt" rows="2" oninput="COMPOSE_STATE.prompt=this.value" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter')composeAiMessage(document.getElementById('btnComposeAi'))" style="flex:1;min-width:250px;background:#070b14;color:#f1f5f9;border:1px solid var(--border);border-radius:8px;padding:9px;font-size:13px;font-family:inherit;" placeholder="${{esc(tMkt('cmpPh'))}}">${{esc(COMPOSE_STATE.prompt)}}</textarea>
+      <button class="btn btn-primary" id="btnComposeAi" onclick="composeAiMessage(this)" style="min-width:140px;font-weight:700;">${{esc(tMkt('btnCompose'))}}</button>
     </div>
     ${{COMPOSE_STATE.result ? `<div style="margin-top:10px;background:#070b14;border:1px solid rgba(56,189,248,0.4);border-radius:9px;padding:10px;">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
-        <span style="font-size:12px;color:#38bdf8;font-weight:700;">✅ Kết quả AI (${{esc(COMPOSE_STATE.market)}} · ${{esc(COMPOSE_STATE.channel)}} · ${{esc(COMPOSE_STATE.engine)}})</span>
+        <span style="font-size:12px;color:#38bdf8;font-weight:700;">${{esc(tMkt('cmpResLbl'))}} (${{esc(COMPOSE_STATE.market)}} · ${{esc(COMPOSE_STATE.engine)}})</span>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          ${{COMPOSE_STATE.url ? `<a class="btn" style="padding:4px 9px;font-size:11.5px;text-decoration:none;" target="_blank" href="${{esc(COMPOSE_STATE.url)}}">🔗 Mở link web</a>` : ''}}
-          <button class="btn btn-primary" style="padding:4px 10px;font-size:11.5px;" onclick="copyComposedText()">📋 Copy gửi khách</button>
+          ${{COMPOSE_STATE.url ? `<a class="btn" style="padding:4px 9px;font-size:11.5px;text-decoration:none;" target="_blank" href="${{esc(COMPOSE_STATE.url)}}">${{esc(tMkt('btnOpenLink'))}}</a>` : ''}}
+          <button class="btn btn-primary" style="padding:4px 10px;font-size:11.5px;" onclick="copyComposedText()">${{esc(tMkt('btnCopyRes'))}}</button>
         </div>
       </div>
       <textarea id="composeResult" rows="7" oninput="COMPOSE_STATE.result=this.value" style="width:100%;background:#0b1220;color:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:9px;font-size:13px;line-height:1.55;font-family:inherit;">${{esc(COMPOSE_STATE.result)}}</textarea>
@@ -976,8 +1064,8 @@ function renderTrafficCharts() {{
   const note = TRAFFIC_DATA.ga4_configured ? tMkt('trafficGa4Note') : tMkt('trafficSqNote');
   return `<div class="sec-title">${{esc(tMkt('secTraffic'))}} · ${{esc(note)}}</div>
     <div class="cards">
-      ${{_renderSitePieCard('1 · EasyTrip Visa (easytripvisa.com & /visa/)', TRAFFIC_DATA.visa)}}
-      ${{_renderSitePieCard('2 · Babysitter Vietnam', TRAFFIC_DATA.babysitter)}}
+      ${{_renderSitePieCard(tMkt('trSite1'), TRAFFIC_DATA.visa)}}
+      ${{_renderSitePieCard(tMkt('trSite2'), TRAFFIC_DATA.babysitter)}}
     </div>`;
 }}
 
@@ -989,53 +1077,53 @@ function renderCopilot() {{
   const defTgs = (wl.telegram_public_channels || []).join(', ');
   const bmHref = `javascript:(function(){{var t=window.getSelection().toString().trim()||document.title;var u=location.href;window.open('${{location.origin}}/marketing?capture='+encodeURIComponent(JSON.stringify({{title:t.slice(0,160),text:t,url:u,source:'Facebook Group'}})),'_blank');}})();`;
   let html = `<div class="sec-title" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-    <span>🎯 Bộ Tự Quét Săn Khách Cộng Đồng (FB Groups · Reddit · Telegram · Tự chạy mỗi 30 phút)</span>
+    <span>${{esc(tMkt('copTitle'))}}</span>
     <div style="display:flex;gap:6px;flex-wrap:wrap;">
-      <button class="btn btn-primary" id="btnAutoHunt" onclick="autoHuntNow(this)">🔍 Lưu Bộ Lọc &amp; Tự Quét Ngay</button>
-      <a class="btn" href="${{esc(bmHref)}}" title="Kéo nút này lên thanh Bookmark Chrome cho nhóm Facebook kín" onclick="event.preventDefault();showToast('Kéo nút này lên thanh Bookmark Chrome để lưu bài nhóm FB kín 1 chạm!');">📌 Bookmarklet FB Kín</a>
+      <button class="btn btn-primary" id="btnAutoHunt" onclick="autoHuntNow(this)">${{esc(tMkt('btnAutoHunt'))}}</button>
+      <a class="btn" href="${{esc(bmHref)}}" onclick="event.preventDefault();showToast(tMkt('btnBookmarklet'));">${{esc(tMkt('btnBookmarklet'))}}</a>
     </div>
   </div>
   <div style="padding:14px;border-bottom:1px solid var(--border);background:rgba(15,23,42,0.5);">
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-bottom:8px;">
       <div>
-        <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">🔑 Từ khóa tự quét (cách nhau dấu phẩy):</div>
-        <input id="huntKeywords" class="wl-input" style="width:100%;" value="${{esc(defKws)}}" placeholder="vd: Vietnam visa run, babysitter Nha Trang, overstay">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">${{esc(tMkt('copKwsLbl'))}}</div>
+        <input id="huntKeywords" class="wl-input" style="width:100%;" value="${{esc(defKws)}}">
       </div>
       <div>
-        <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">👥 Tên / Link Nhóm Facebook công khai:</div>
-        <input id="huntFbGroups" class="wl-input" style="width:100%;" value="${{esc(defGrps)}}" placeholder="vd: Expats in Nha Trang, Da Nang Expats">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">${{esc(tMkt('copFbsLbl'))}}</div>
+        <input id="huntFbGroups" class="wl-input" style="width:100%;" value="${{esc(defGrps)}}">
       </div>
       <div>
-        <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">✈️ Kênh Telegram công khai:</div>
-        <input id="huntTgChannels" class="wl-input" style="width:100%;" value="${{esc(defTgs)}}" placeholder="vd: visarun_nhattang_laos, sir_visaranus">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">${{esc(tMkt('copTgsLbl'))}}</div>
+        <input id="huntTgChannels" class="wl-input" style="width:100%;" value="${{esc(defTgs)}}">
       </div>
     </div>
     <details style="margin-top:6px;">
-      <summary style="cursor:pointer;font-size:12px;color:#38bdf8;">+ Dán thủ công 1 bài viết từ nhóm Facebook kín (nếu nhóm không cho Google index)</summary>
+      <summary style="cursor:pointer;font-size:12px;color:#38bdf8;">${{esc(tMkt('copManualSum'))}}</summary>
       <div style="margin-top:8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;">
-        <input id="capSource" class="wl-input" placeholder="Tên nhóm FB / Nguồn" value="Facebook Group">
-        <input id="capUrl" class="wl-input" placeholder="Link bài viết gốc (tùy chọn)">
+        <input id="capSource" class="wl-input" placeholder="${{esc(tMkt('copSourcePh'))}}" value="Facebook Group">
+        <input id="capUrl" class="wl-input" placeholder="${{esc(tMkt('copUrlPh'))}}">
         <select id="capMarket" class="btn">
-          <option value="AUTO">Tự nhận diện ngôn ngữ</option>
-          <option value="EN">English (EN)</option>
-          <option value="RU">Русский (RU)</option>
-          <option value="KO">한국어 (KO)</option>
-          <option value="AR">العربية (AR)</option>
-          <option value="ZH">中文 (ZH)</option>
-          <option value="VI">Tiếng Việt (VI)</option>
+          <option value="AUTO">${{esc(tMkt('cmpOptAuto'))}}</option>
+          <option value="EN">${{esc(tMkt('cmpOptEN'))}}</option>
+          <option value="RU">${{esc(tMkt('cmpOptRU'))}}</option>
+          <option value="KO">${{esc(tMkt('cmpOptKO'))}}</option>
+          <option value="AR">${{esc(tMkt('cmpOptAR'))}}</option>
+          <option value="ZH">${{esc(tMkt('cmpOptZH'))}}</option>
+          <option value="VI">${{esc(tMkt('cmpOptVI'))}}</option>
         </select>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
-        <textarea id="capText" rows="2" style="flex:1;min-width:240px;background:#070b14;color:#f1f5f9;border:1px solid var(--border);border-radius:8px;padding:8px;font-size:13px;font-family:inherit;" placeholder="Dán nội dung bài hỏi cần AI gợi ý bình luận…"></textarea>
-        <button class="btn btn-primary" id="btnCapturePost" onclick="submitCapturePost(this)">✨ Chấm điểm &amp; Gợi ý bình luận</button>
+        <textarea id="capText" rows="2" style="flex:1;min-width:240px;background:#070b14;color:#f1f5f9;border:1px solid var(--border);border-radius:8px;padding:8px;font-size:13px;font-family:inherit;" placeholder="${{esc(tMkt('copTextPh'))}}"></textarea>
+        <button class="btn btn-primary" id="btnCapturePost" onclick="submitCapturePost(this)">${{esc(tMkt('btnCapPost'))}}</button>
       </div>
     </details>
   </div>
   <div style="padding:10px 14px;display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--border);">
-    <button class="btn ${{COPILOT_FILTER==='ALL'?'btn-primary':''}}" style="padding:4px 10px;font-size:12px;" onclick="COPILOT_FILTER='ALL';render()">Tất cả (${{(COPILOT_ITEMS||[]).length}})</button>
-    <button class="btn ${{COPILOT_FILTER==='NEW'?'btn-primary':''}}" style="padding:4px 10px;font-size:12px;" onclick="COPILOT_FILTER='NEW';render()">🔥 Chờ bình luận</button>
-    <button class="btn ${{COPILOT_FILTER==='COMMENTED'?'btn-primary':''}}" style="padding:4px 10px;font-size:12px;" onclick="COPILOT_FILTER='COMMENTED';render()">💬 Đã bình luận</button>
-    <button class="btn ${{COPILOT_FILTER==='CONVERTED'?'btn-primary':''}}" style="padding:4px 10px;font-size:12px;" onclick="COPILOT_FILTER='CONVERTED';render()">💰 Đã chốt đơn</button>
+    <button class="btn ${{COPILOT_FILTER==='ALL'?'btn-primary':''}}" style="padding:4px 10px;font-size:12px;" onclick="COPILOT_FILTER='ALL';render()">${{esc(tMkt('copAll'))}} (${{(COPILOT_ITEMS||[]).length}})</button>
+    <button class="btn ${{COPILOT_FILTER==='NEW'?'btn-primary':''}}" style="padding:4px 10px;font-size:12px;" onclick="COPILOT_FILTER='NEW';render()">${{esc(tMkt('copNew'))}}</button>
+    <button class="btn ${{COPILOT_FILTER==='COMMENTED'?'btn-primary':''}}" style="padding:4px 10px;font-size:12px;" onclick="COPILOT_FILTER='COMMENTED';render()">${{esc(tMkt('copCommented'))}}</button>
+    <button class="btn ${{COPILOT_FILTER==='CONVERTED'?'btn-primary':''}}" style="padding:4px 10px;font-size:12px;" onclick="COPILOT_FILTER='CONVERTED';render()">${{esc(tMkt('copConverted'))}}</button>
   </div>`;
 
   if (!items.length) return html + `<div class="empty">${{esc(tMkt('emptyPosts'))}}</div>`;
@@ -1059,14 +1147,14 @@ function renderCopilot() {{
       ${{it.snippet ? `<p style="color:var(--muted);margin-bottom:8px;">${{esc(it.snippet)}}</p>` : ''}}
       <div style="display:flex;flex-direction:column;gap:6px;margin:8px 0;">
         ${{sugs.map((sg, idx) => `<div style="background:#070b14;border:1px solid var(--border);border-radius:8px;padding:8px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
-          <div style="font-size:12.5px;line-height:1.45;flex:1;"><b>Mẫu ${{idx+1}}:</b> ${{esc(sg)}}</div>
-          <button class="btn" style="padding:5px 9px;font-size:11.5px;white-space:nowrap;" onclick="copyCommentAndOpen('${{esc(it.id)}}', ${{idx}}, '${{esc(it.url || '')}}')">📋 Copy &amp; Mở</button>
+          <div style="font-size:12.5px;line-height:1.45;flex:1;"><b>${{esc(tMkt('copSample'))}} ${{idx+1}}:</b> ${{esc(sg)}}</div>
+          <button class="btn" style="padding:5px 9px;font-size:11.5px;white-space:nowrap;" onclick="copyCommentAndOpen('${{esc(it.id)}}', ${{idx}}, '${{esc(it.url || '')}}')">${{esc(tMkt('btnCopyOpen'))}}</button>
         </div>`).join('')}}
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
-        <button class="btn" style="padding:5px 9px;font-size:11.5px;" onclick="setCommentStatus('${{esc(it.id)}}','COMMENTED')">💬 Đã bình luận</button>
-        <button class="btn btn-primary" style="padding:5px 9px;font-size:11.5px;" onclick="setCommentStatus('${{esc(it.id)}}','CONVERTED')">💰 Đã chốt đơn</button>
-        <button class="btn" style="padding:5px 9px;font-size:11.5px;" onclick="setCommentStatus('${{esc(it.id)}}','IGNORED')">🙈 Bỏ qua</button>
+        <button class="btn" style="padding:5px 9px;font-size:11.5px;" onclick="setCommentStatus('${{esc(it.id)}}','COMMENTED')">${{esc(tMkt('btnMarkCommented'))}}</button>
+        <button class="btn btn-primary" style="padding:5px 9px;font-size:11.5px;" onclick="setCommentStatus('${{esc(it.id)}}','CONVERTED')">${{esc(tMkt('btnMarkConverted'))}}</button>
+        <button class="btn" style="padding:5px 9px;font-size:11.5px;" onclick="setCommentStatus('${{esc(it.id)}}','IGNORED')">${{esc(tMkt('btnMarkIgnore'))}}</button>
       </div>
     </div>`;
   }}
@@ -1079,15 +1167,15 @@ function renderHealth() {{
   const h = HEALTH_DATA;
   const stBadge = h.overall_status === 'HEALTHY' ? 'b-green' : (h.overall_status === 'DEGRADED' ? 'b-amber' : 'b-red');
   let html = `<div class="sec-title" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-    <span>🛡️ Tự Kiểm Tra Hệ Thống &amp; Vá Lỗi Tự Động · <span class="badge ${{stBadge}}">${{esc(h.overall_status)}}</span> <span style="font-size:12px;color:var(--muted)">(${{esc(h.checked_at)}})</span></span>
-    <button class="btn btn-primary" onclick="runSelfHealNow(this)">🔧 Quét lỗi &amp; Tự vá ngay</button>
+    <span>${{esc(tMkt('healTitle'))}} · <span class="badge ${{stBadge}}">${{esc(h.overall_status)}}</span> <span style="font-size:12px;color:var(--muted)">(${{esc(h.checked_at)}})</span></span>
+    <button class="btn btn-primary" onclick="runSelfHealNow(this)">${{esc(tMkt('btnRunHeal'))}}</button>
   </div>`;
   if ((h.fixed_actions || []).length) {{
     html += `<div style="margin:12px 14px;padding:10px 12px;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.35);border-radius:8px;font-size:13px;">
-      <b>✅ Đã tự động vá ${{h.fixed_actions.length}} mục:</b><br>${{h.fixed_actions.map(x => '• ' + esc(x)).join('<br>')}}
+      <b>${{esc(tMkt('healFixedHdr'))}} (${{h.fixed_actions.length}})</b><br>${{h.fixed_actions.map(x => '• ' + esc(x)).join('<br>')}}
     </div>`;
   }}
-  html += `<table><thead><tr><th>Hạng mục</th><th>Trạng thái</th><th>Chi tiết</th></tr></thead><tbody>`;
+  html += `<table><thead><tr><th>${{esc(tMkt('thItem'))}}</th><th>${{esc(tMkt('thStatus'))}}</th><th>${{esc(tMkt('thDetail'))}}</th></tr></thead><tbody>`;
   for (const c of (h.checks || [])) {{
     const cls = (c.status === 'PASS' || c.status === 'FIXED') ? 'b-green' : (c.status === 'WARN' ? 'b-amber' : 'b-red');
     html += `<tr><td><b>${{esc(c.name)}}</b></td><td><span class="badge ${{cls}}">${{esc(c.status)}}</span></td><td style="color:var(--muted)">${{esc(c.detail)}}</td></tr>`;
@@ -1332,7 +1420,8 @@ function applyData(rep) {{
   const s = rep.summary || {{}};
   document.getElementById('metaLine').textContent = `${{tMkt('updatedPrefix')}} ${{rep.generated_at}} (${{rep.slot}}) · 14:00 & 22:00`;
   document.getElementById('kPosts').textContent = s.market_posts_count || 0;
-  document.getElementById('kTopic').textContent = s.top_customer_topic || '-';
+  const topT = (rep.chat_signals && rep.chat_signals.topics && rep.chat_signals.topics[0]) || null;
+  document.getElementById('kTopic').textContent = topT ? tTopic(topT.code, topT.label) : (s.top_customer_topic || '-');
   document.getElementById('kRecs').textContent = s.recommendations_count || 0;
   document.getElementById('kEngine').textContent = s.analysis_engine === 'gemini_ai' ? tMkt('engineAi') : tMkt('engineRule');
   document.getElementById('kTasks').textContent = `${{s.pending_tasks_count || 0}} / ${{s.total_tasks_count || 0}}`;
