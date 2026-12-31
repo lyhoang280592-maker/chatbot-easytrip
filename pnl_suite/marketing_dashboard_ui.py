@@ -160,16 +160,38 @@ def render_marketing_dashboard_html(is_admin=False):
     position: fixed; bottom: 18px; right: 18px; background: #0f172a; color: #fff;
     padding: 10px 14px; border-radius: 8px; font-size: 13px; display: none; z-index: 60;
   }}
+  .studio-post-grid {{
+    display: grid; grid-template-columns: 300px 1fr; gap: 16px; align-items: start;
+  }}
+  @media (max-width: 768px) {{
+    .studio-post-grid {{ grid-template-columns: 1fr; }}
+  }}
+  .lang-switch {{
+    display: inline-flex; gap: 4px; background: #0b1220; border: 1px solid var(--border);
+    padding: 3px; border-radius: 10px;
+  }}
+  .lang-btn {{
+    border: none; background: transparent; color: var(--muted); padding: 5px 9px;
+    border-radius: 7px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }}
+  .lang-btn.active {{ background: var(--blue); color: #0f172a; }}
+  [dir="rtl"] th, [dir="rtl"] td {{ text-align: right; }}
+  [dir="rtl"] .badge {{ margin-right: 0; margin-left: 4px; }}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="topbar">
     <div class="title-box">
-      <h1>📣 EasyTrip Marketing · Radar Thị trường &amp; Đối thủ</h1>
+      <h1 id="hdrTitle">📣 EasyTrip Marketing · Radar Thị trường &amp; Đối thủ</h1>
       <div class="sub" id="metaLine">Đang tải dữ liệu chiến lược…</div>
     </div>
     <div class="actions">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" class="lang-btn active" data-mkt-lang="vi" onclick="setMktLang('vi')">🇻🇳 VI</button>
+        <button type="button" class="lang-btn" data-mkt-lang="ko" onclick="setMktLang('ko')">🇰🇷 한국어</button>
+        <button type="button" class="lang-btn" data-mkt-lang="ar" onclick="setMktLang('ar')">🇸🇦 العربية</button>
+      </div>
       {home_link}
       <a class="nav-link" href="/ops">Ops</a>
       <a class="nav-link" href="/thu-chi">Thu / Chi</a>
@@ -179,55 +201,57 @@ def render_marketing_dashboard_html(is_admin=False):
 
   <div class="kpis">
     <div class="kpi blue">
-      <div class="lbl">📰 Tin thị trường mới</div>
+      <div class="lbl" id="lblKPosts">📰 Tin thị trường mới</div>
       <div class="val" id="kPosts">-</div>
-      <div class="hint">Tự quét 2 lần/ngày: 14:00 &amp; 22:00</div>
+      <div class="hint" id="hintKPosts">Tự quét 2 lần/ngày: 14:00 &amp; 22:00</div>
     </div>
     <div class="kpi purple">
-      <div class="lbl">💬 Khách hỏi nhiều nhất</div>
+      <div class="lbl" id="lblKTopic">💬 Khách hỏi nhiều nhất</div>
       <div class="val" id="kTopic" style="font-size:17px;line-height:1.3">-</div>
       <div class="hint" id="kChatHint">Đọc 2 chiều Telegram/FB/Zalo/Web</div>
     </div>
     <div class="kpi amber">
-      <div class="lbl">🎯 Đề xuất Quản lý</div>
+      <div class="lbl" id="lblKRecs">🎯 Đề xuất Quản lý</div>
       <div class="val" id="kRecs">-</div>
       <div class="hint" id="kEngine">Đang phân tích…</div>
     </div>
     <div class="kpi green">
-      <div class="lbl">✅ Việc Marketing cần làm</div>
+      <div class="lbl" id="lblKTasks">✅ Việc Marketing cần làm</div>
       <div class="val" id="kTasks">-</div>
-      <div class="hint">Tick hoàn thành &amp; nhắc qua Telegram</div>
+      <div class="hint" id="hintKTasks">Tick hoàn thành &amp; nhắc qua Telegram</div>
     </div>
   </div>
 
   <div id="aiBrandBanner" class="kpi" style="margin-bottom:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;border-color:rgba(56,189,248,0.35);background:linear-gradient(90deg,rgba(15,23,42,0.96),rgba(14,35,68,0.92))">
     <div>
-      <div class="lbl" style="color:var(--blue)">🤖 BÁO CÁO NHẬN DIỆN THƯƠNG HIỆU AI &amp; BIG DATA (TỰ ĐỘNG 10:00 SÁNG HẰNG NGÀY)</div>
+      <div class="lbl" id="lblAiBanner" style="color:var(--blue)">🤖 BÁO CÁO NHẬN DIỆN THƯƠNG HIỆU AI &amp; BIG DATA (TỰ ĐỘNG 10:00 SÁNG HẰNG NGÀY)</div>
       <div id="aiBrandHeadline" style="font-size:15px;font-weight:700;margin-top:4px">Đang kiểm tra tín hiệu AI (Gemini, ChatGPT, Grok, Google, MXH)…</div>
     </div>
     <div style="display:flex;gap:8px;align-items:center">
-      <button class="btn" onclick="switchTab('ai_brand')">📊 Xem chi tiết</button>
-      <button class="btn btn-primary" onclick="scanAiBrandNow()">🔄 Quét AI ngay</button>
+      <button class="btn" id="btnAiDetail" onclick="switchTab('ai_brand')">📊 Xem chi tiết</button>
+      <button class="btn btn-primary" id="btnAiScan" onclick="scanAiBrandNow()">🔄 Quét AI ngay</button>
     </div>
   </div>
 
   <div class="panel">
     <div class="toolbar">
       <div class="tabs">
-        <button class="tab active" data-tab="studio" onclick="switchTab('studio')">✍️ AI Viết bài &amp; Tạo ảnh (<span id="cStudio">0</span>)</button>
-        <button class="tab" data-tab="ai_brand" onclick="switchTab('ai_brand')">🤖 AI &amp; GEO Thương hiệu (<span id="cAiBrand">-</span>)</button>
-        <button class="tab" data-tab="traffic" onclick="switchTab('traffic')">🥧 Biểu đồ Traffic (GA4)</button>
-        <button class="tab" data-tab="strategy" onclick="switchTab('strategy')">🎯 Đề xuất Quản lý &amp; Đối thủ</button>
-        <button class="tab" data-tab="posts" onclick="switchTab('posts')">📰 Tin thị trường (<span id="cPosts">0</span>)</button>
-        <button class="tab" data-tab="chat" onclick="switchTab('chat')">💬 Tín hiệu Khách đa kênh</button>
-        <button class="tab" data-tab="tasks" onclick="switchTab('tasks')">✅ Việc nhóm Marketing (<span id="cTasks">0</span>)</button>
+        <button class="tab active" data-tab="studio" onclick="switchTab('studio')"><span id="tabLblStudio">✍️ AI Viết bài &amp; Tạo ảnh</span> (<span id="cStudio">0</span>)</button>
+        <button class="tab" data-tab="ai_brand" onclick="switchTab('ai_brand')"><span id="tabLblAiBrand">🤖 AI &amp; GEO Thương hiệu</span> (<span id="cAiBrand">-</span>)</button>
+        <button class="tab" data-tab="traffic" onclick="switchTab('traffic')"><span id="tabLblTraffic">🥧 Biểu đồ Traffic (GA4)</span></button>
+        <button class="tab" data-tab="strategy" onclick="switchTab('strategy')"><span id="tabLblStrategy">🎯 Đề xuất Quản lý &amp; Đối thủ</span></button>
+        <button class="tab" data-tab="posts" onclick="switchTab('posts')"><span id="tabLblPosts">📰 Tin thị trường</span> (<span id="cPosts">0</span>)</button>
+        <button class="tab" data-tab="chat" onclick="switchTab('chat')"><span id="tabLblChat">💬 Tín hiệu Khách đa kênh</span></button>
+        <button class="tab" data-tab="tasks" onclick="switchTab('tasks')"><span id="tabLblTasks">✅ Việc nhóm Marketing</span> (<span id="cTasks">0</span>)</button>
       </div>
       <div id="mktFilter" style="display:none">
         <select id="selMarket" class="btn" onchange="render()">
-          <option value="ALL">Tất cả 4 thị trường</option>
+          <option value="ALL">Tất cả 6 thị trường</option>
           <option value="EN">Quốc tế (EN)</option>
-          <option value="RU">Nga &amp; CIS (RU)</option>
           <option value="KO">Hàn Quốc (KO)</option>
+          <option value="AR">Ả Rập &amp; UAE (AR)</option>
+          <option value="RU">Nga &amp; CIS (RU)</option>
+          <option value="ZH">Trung Quốc (ZH)</option>
           <option value="VI">Chính sách VN (VI)</option>
         </select>
       </div>
@@ -258,6 +282,267 @@ let COMP_VISUALS = [];
 let PICKER_POST_ID = null;
 let REMIX_POST_ID = null;
 let TAB = 'studio';
+let STUDIO_FILTER = 'ALL';
+let MKT_LANG = 'vi';
+
+const MKT_I18N = {{
+  vi: {{
+    hdrTitle: '📣 EasyTrip Marketing · Radar Thị trường & Đối thủ',
+    lblKPosts: '📰 Tin thị trường mới',
+    hintKPosts: 'Tự quét 2 lần/ngày: 14:00 & 22:00',
+    lblKTopic: '💬 Khách hỏi nhiều nhất',
+    kChatHint: 'Đọc 2 chiều Telegram/FB/Zalo/Web',
+    lblKRecs: '🎯 Đề xuất Quản lý',
+    lblKTasks: '✅ Việc Marketing cần làm',
+    hintKTasks: 'Tick hoàn thành & nhắc qua Telegram',
+    lblAiBanner: '🤖 BÁO CÁO NHẬN DIỆN THƯƠNG HIỆU AI & BIG DATA (TỰ ĐỘNG 10:00 SÁNG HẰNG NGÀY)',
+    btnAiDetail: '📊 Xem chi tiết',
+    btnAiScan: '🔄 Quét AI ngay',
+    tabStudio: '✍️ AI Viết bài & Tạo ảnh',
+    tabAiBrand: '🤖 AI & GEO Thương hiệu',
+    tabTraffic: '🥧 Biểu đồ Traffic (GA4)',
+    tabStrategy: '🎯 Đề xuất Quản lý & Đối thủ',
+    tabPosts: '📰 Tin thị trường',
+    tabChat: '💬 Tín hiệu Khách đa kênh',
+    tabTasks: '✅ Việc nhóm Marketing',
+    loading: 'Đang tải dữ liệu…',
+    retry: '🔄 Tải lại',
+    loadErr: 'Không thể tải dữ liệu. Vui lòng thử lại.',
+    stAll: 'Tất cả bài',
+    stDraft: '📝 Nháp chờ duyệt',
+    stApproved: '✅ Đã duyệt',
+    stPublished: '🚀 Đã đăng',
+    secGaps: '🔍 Rà soát thiếu sót đa kênh của EasyTrip',
+    secPosts: '✍️ Bài viết AI đề xuất & Ảnh có Logo EasyTrip',
+    btnGenStudio: '✨ AI Đề xuất bài & Tạo ảnh có Logo mới',
+    btnRemix: '⚡ Biên tập ảnh đối thủ',
+    btnPicker: '🗂️ Kho ảnh EasyTrip',
+    btnSave: '💾 Lưu sửa',
+    btnApprove: '✅ Phê duyệt',
+    btnCopy: '📋 Copy bài để đăng',
+    btnPublished: '🚀 Đánh dấu Đã đăng',
+    btnDownload: '⬇️ Tải ảnh',
+    btnAiRegen: '✨ Tạo lại AI',
+    lblBody: 'Nội dung bài đăng (chỉnh sửa nhẹ tại đây):',
+    lblPrompt: 'Image Prompt (AI tự tạo — có thể sửa rồi bấm Tạo lại ảnh):',
+    lblSummaryMgr: '🇻🇳 Tóm tắt cho Quản lý:',
+    lblGapFix: '🎯 Khắc phục:',
+    secAiTitle: '🤖 Báo cáo Nhận diện Thương hiệu AI & Big Data (Tự động 10:00 sáng GMT+7)',
+    secAiRecs: '💡 Khuyến nghị tối ưu hóa AI & Mạng xã hội',
+    secAiHist: '📅 Lịch sử quét gần đây',
+    secTraffic: '🥧 Biểu đồ Traffic Nguồn, Thiết bị, Quốc gia & Trang đích',
+    trafficGa4Note: 'Đang lấy số liệu chính thức 30 ngày gần nhất từ Google Analytics 4 Data API.',
+    trafficSqNote: 'Đang hiển thị dữ liệu đo trực tiếp từ web (/ và /visa/).',
+    lblDevices: 'THIẾT BỊ TRUY CẬP:',
+    lblCountries: 'QUỐC GIA HÀNG ĐẦU:',
+    lblPages: 'TRANG ĐÍCH / NGÔN NGỮ XEM NHIỀU:',
+    lblVisits: 'lượt',
+    secRecs: '🎯 Giải pháp kinh doanh đề xuất cho Quản lý EasyTrip',
+    secComps: '⚔️ Phân tích chiến lược đối thủ & Phương án phản công',
+    secAlerts: '🔥 Biến động nổi bật vừa ghi nhận',
+    lblAction: 'Hành động:',
+    lblImpact: 'Kỳ vọng:',
+    lblCompDoing: 'Đối thủ đang làm:',
+    lblCounter: 'EasyTrip phản công:',
+    secChatTitle: '💬 Tín hiệu hội thoại 2 chiều gần đây',
+    chatUserMsgs: 'tin khách',
+    chatStaffMsgs: 'tin nhân viên/bot',
+    chatTopTopics: 'Chủ đề khách hỏi nhiều nhất',
+    chatLangDist: 'Phân bổ ngôn ngữ khách hàng (CRM)',
+    chatRecentQs: 'Câu hỏi thực tế gần đây của khách',
+    chatNoDb: 'ℹ️ Chưa có dữ liệu hội thoại 2 chiều hoặc chưa kết nối CRM SQLite.',
+    secTasksTitle: '✅ Checklist công việc nhóm Marketing (Nhắc tự động lúc 14:00 & 22:00)',
+    taskProgress: 'Tiến độ hoàn thành:',
+    thDone: 'Xong', thMarket: 'Thị trường & Kênh', thTask: 'Đầu việc cụ thể', thDue: 'Hạn', thPrio: 'Ưu tiên',
+    thSrc: 'Nguồn', thContent: 'Nội dung cập nhật mới nhất', thTime: 'Thời gian', thHead: 'Tiêu đề', thImp: 'Tác động',
+    thChan: 'Kênh', thQ: 'Nội dung khách hỏi', thNeed: 'Nhóm nhu cầu',
+    thDate: 'Ngày', thScore: 'Điểm AI/GEO', thTrig: 'Nguồn chạy',
+    tok: {{ HIGH: 'CAO', MEDIUM: 'TRUNG BÌNH', LOW: 'THẤP', DONE: 'HOÀN THÀNH', TODO: 'CHỜ LÀM', PASS: 'ĐẠT', FAIL: 'CẦN SỬA' }}
+  }},
+  ko: {{
+    hdrTitle: '📣 EasyTrip 마케팅 코파일럿 · 시장·트래픽·콘텐츠 관제',
+    lblKPosts: '📰 신규 시장 동향',
+    hintKPosts: '매일 2회 자동 스캔: 14:00 & 22:00',
+    lblKTopic: '💬 고객 최다 문의 주제',
+    kChatHint: 'Telegram·FB·Zalo·웹 양방향 수집',
+    lblKRecs: '🎯 관리자 전략 제안',
+    lblKTasks: '✅ 마케팅 팀 할 일',
+    hintKTasks: '완료 체크 & Telegram 자동 알림',
+    lblAiBanner: '🤖 AI & 빅데이터 브랜드 인지도 보고서 (매일 오전 10:00 자동 점검)',
+    btnAiDetail: '📊 상세 보기',
+    btnAiScan: '🔄 지금 AI 스캔',
+    tabStudio: '✍️ AI 콘텐츠 & 이미지 스튜디오',
+    tabAiBrand: '🤖 AI & GEO 브랜드 진단',
+    tabTraffic: '🥧 트래픽 분석 (GA4)',
+    tabStrategy: '🎯 전략 제안 & 경쟁사 분석',
+    tabPosts: '📰 시장 뉴스',
+    tabChat: '💬 고객 다채널 시그널',
+    tabTasks: '✅ 마케팅 업무 체크리스트',
+    loading: '데이터를 불러오는 중…',
+    retry: '🔄 다시 불러오기',
+    loadErr: '데이터를 불러오지 못했습니다. 다시 시도해 주세요.',
+    stAll: '전체 게시물',
+    stDraft: '📝 승인 대기',
+    stApproved: '✅ 승인 완료',
+    stPublished: '🚀 게시 완료',
+    secGaps: '🔍 채널별 보완 필요 항목',
+    secPosts: '✍️ AI 추천 게시물 & EasyTrip 로고 이미지 (수정 → 승인 → 복사 후 업로드)',
+    btnGenStudio: '✨ 새 AI 게시물·로고 이미지 생성',
+    btnRemix: '⚡ 경쟁사 이미지 리믹스',
+    btnPicker: '🗂️ EasyTrip 이미지 보관함',
+    btnSave: '💾 수정 저장',
+    btnApprove: '✅ 승인하기',
+    btnCopy: '📋 본문 복사',
+    btnPublished: '🚀 게시 완료 표시',
+    btnDownload: '⬇️ 이미지 저장',
+    btnAiRegen: '✨ AI 이미지 재생성',
+    lblBody: '게시물 본문 (직접 수정 가능):',
+    lblPrompt: '이미지 프롬프트 (수정 후 재생성 가능):',
+    lblSummaryMgr: '📌 관리자 요약:',
+    lblGapFix: '🎯 해결 포인트:',
+    secAiTitle: '🤖 AI & 빅데이터 브랜드 인지도 보고서 (매일 10:00 GMT+7)',
+    secAiRecs: '💡 AI 검색 및 SNS 최적화 권장 사항',
+    secAiHist: '📅 최근 스캔 이력',
+    secTraffic: '🥧 유입 경로 · 기기 · 국가 · 인기 페이지 분석',
+    trafficGa4Note: 'Google Analytics 4 Data API 최근 30일 공식 데이터 기준입니다.',
+    trafficSqNote: '웹사이트(/ 및 /visa/) 실시간 자체 측정 데이터 기준입니다.',
+    lblDevices: '접속 기기:',
+    lblCountries: '상위 접속 국가:',
+    lblPages: '인기 페이지 / 언어별 경로:',
+    lblVisits: '회',
+    secRecs: '🎯 관리자용 비즈니스 전략 제안',
+    secComps: '⚔️ 경쟁사 동향 분석 & 대응 전략',
+    secAlerts: '🔥 최근 주요 시장 변동 알림',
+    lblAction: '실행 방안:',
+    lblImpact: '기대 효과:',
+    lblCompDoing: '경쟁사 동향:',
+    lblCounter: 'EasyTrip 대응책:',
+    secChatTitle: '💬 최근 양방향 고객 대화 시그널',
+    chatUserMsgs: '고객 메시지',
+    chatStaffMsgs: '직원/봇 응답',
+    chatTopTopics: '고객 최다 질문 주제',
+    chatLangDist: 'CRM 고객 언어 분포',
+    chatRecentQs: '최근 실제 고객 질문',
+    chatNoDb: 'ℹ️ 양방향 대화 데이터가 아직 없거나 CRM SQLite 연결을 확인 중입니다.',
+    secTasksTitle: '✅ 마케팅 팀 업무 체크리스트 (14:00 & 22:00 자동 알림)',
+    taskProgress: '완료 진행률:',
+    thDone: '완료', thMarket: '시장 & 채널', thTask: '세부 업무', thDue: '기한', thPrio: '우선순위',
+    thSrc: '출처', thContent: '최신 업데이트 내용', thTime: '시간', thHead: '제목', thImp: '영향',
+    thChan: '채널', thQ: '고객 질문 내용', thNeed: '관심 주제',
+    thDate: '날짜', thScore: 'AI/GEO 점수', thTrig: '실행 방식',
+    tok: {{ HIGH: '높음', MEDIUM: '보통', LOW: '낮음', DONE: '완료', TODO: '대기', PASS: '통과', FAIL: '수정 필요' }}
+  }},
+  ar: {{
+    hdrTitle: '📣 مساعد التسويق EasyTrip · رادار السوق والمنافسين',
+    lblKPosts: '📰 أخبار السوق الجديدة',
+    hintKPosts: 'فحص تلقائي مرتين يومياً: 14:00 و 22:00',
+    lblKTopic: '💬 أكثر استفسارات العملاء',
+    kChatHint: 'تحليل ثنائي الاتجاه (تيليجرام/فيسبوك/زالو/ويب)',
+    lblKRecs: '🎯 توصيات الإدارة',
+    lblKTasks: '✅ مهام فريق التسويق',
+    hintKTasks: 'تأكيد الإنجاز وتنبيهات تيليجرام',
+    lblAiBanner: '🤖 تقرير ظهور العلامة التجارية في الذكاء الاصطناعي والبيانات الضخمة (يومياً 10:00 صباحاً)',
+    btnAiDetail: '📊 عرض التفاصيل',
+    btnAiScan: '🔄 فحص AI الآن',
+    tabStudio: '✍️ استوديو المحتوى والصور بالذكاء الاصطناعي',
+    tabAiBrand: '🤖 ظهور العلامة في AI و GEO',
+    tabTraffic: '🥧 إحصائيات الزيارات (GA4)',
+    tabStrategy: '🎯 التوصيات والمنافسون',
+    tabPosts: '📰 أخبار السوق',
+    tabChat: '💬 إشارات العملاء متعددة القنوات',
+    tabTasks: '✅ مهام فريق التسويق',
+    loading: 'جارٍ تحميل البيانات…',
+    retry: '🔄 إعادة المحاولة',
+    loadErr: 'تعذر تحميل البيانات. يرجى المحاولة مرة أخرى.',
+    stAll: 'جميع المنشورات',
+    stDraft: '📝 مسودة للمراجعة',
+    stApproved: '✅ معتمد',
+    stPublished: '🚀 منشور',
+    secGaps: '🔍 مراجعة الفجوات التسويقية متعددة القنوات',
+    secPosts: '✍️ منشورات مقترحة بالذكاء الاصطناعي وصور بشعار EasyTrip',
+    btnGenStudio: '✨ توليد منشور وصورة جديدة بشعار الشركة',
+    btnRemix: '⚡ تعديل صورة منافس',
+    btnPicker: '🗂️ مكتبة صور EasyTrip',
+    btnSave: '💾 حفظ التعديل',
+    btnApprove: '✅ اعتماد',
+    btnCopy: '📋 نسخ النص للنشر',
+    btnPublished: '🚀 تحديد كمنشور',
+    btnDownload: '⬇️ تنزيل الصورة',
+    btnAiRegen: '✨ إعادة توليد AI',
+    lblBody: 'نص المنشور (يمكنك التعديل هنا):',
+    lblPrompt: 'وصف الصورة للذكاء الاصطناعي:',
+    lblSummaryMgr: '📌 ملخص للإدارة:',
+    lblGapFix: '🎯 يعالج:',
+    secAiTitle: '🤖 تقرير ظهور العلامة في AI والبيانات الضخمة (10:00 صباحاً GMT+7)',
+    secAiRecs: '💡 توصيات تحسين الظهور في الذكاء الاصطناعي والشبكات',
+    secAiHist: '📅 سجل الفحص الأخير',
+    secTraffic: '🥧 تحليل مصادر الزيارات والأجهزة والدول والصفحات',
+    trafficGa4Note: 'بيانات رسمية لآخر 30 يوماً من Google Analytics 4 Data API.',
+    trafficSqNote: 'بيانات قياس مباشر من الموقع (/ و /visa/).',
+    lblDevices: 'الأجهزة المستخدمة:',
+    lblCountries: 'أبرز الدول:',
+    lblPages: 'أكثر الصفحات واللغات زيارة:',
+    lblVisits: 'زيارة',
+    secRecs: '🎯 حلول وتوصيات تجارية لإدارة EasyTrip',
+    secComps: '⚔️ تحليل تحركات المنافسين وخطة الرد',
+    secAlerts: '🔥 أبرز تحركات السوق المسجلة حديثاً',
+    lblAction: 'الإجراء:',
+    lblImpact: 'الأثر المتوقع:',
+    lblCompDoing: 'ما يفعله المنافس:',
+    lblCounter: 'رد EasyTrip:',
+    secChatTitle: '💬 إشارات المحادثات ثنائية الاتجاه مؤخراً',
+    chatUserMsgs: 'رسائل العملاء',
+    chatStaffMsgs: 'ردود الموظفين/البوت',
+    chatTopTopics: 'أكثر مواضيع استفسار العملاء',
+    chatLangDist: 'توزيع لغات العملاء (CRM)',
+    chatRecentQs: 'أسئلة العملاء الفعلية مؤخراً',
+    chatNoDb: 'ℹ️ لا توجد بيانات محادثات ثنائية حالياً أو قاعدة CRM قيد الاتصال.',
+    secTasksTitle: '✅ قائمة مهام فريق التسويق (تنبيه تلقائي 14:00 و 22:00)',
+    taskProgress: 'نسبة الإنجاز:',
+    thDone: 'تم', thMarket: 'السوق والقناة', thTask: 'المهمة المطلوبة', thDue: 'الموعد', thPrio: 'الأولوية',
+    thSrc: 'المصدر', thContent: 'أحدث المستجدات', thTime: 'الوقت', thHead: 'العنوان', thImp: 'الأثر',
+    thChan: 'القناة', thQ: 'استفسار العميل', thNeed: 'التصنيف',
+    thDate: 'التاريخ', thScore: 'نقاط AI/GEO', thTrig: 'مصدر التشغيل',
+    tok: {{ HIGH: 'عالي', MEDIUM: 'متوسط', LOW: 'منخفض', DONE: 'مكتمل', TODO: 'قيد الانتظار', PASS: 'مستوفى', FAIL: 'يحتاج إصلاح' }}
+  }}
+}};
+
+function tMkt(key) {{
+  return (MKT_I18N[MKT_LANG] && MKT_I18N[MKT_LANG][key]) || MKT_I18N.vi[key] || key;
+}}
+function tTok(tok) {{
+  const map = (MKT_I18N[MKT_LANG] && MKT_I18N[MKT_LANG].tok) || MKT_I18N.vi.tok;
+  return map[tok] || tok;
+}}
+function setMktLang(l) {{
+  if (!MKT_I18N[l]) l = 'vi';
+  MKT_LANG = l;
+  try {{ localStorage.setItem('et_mkt_lang', l); }} catch (_) {{}}
+  document.documentElement.lang = l;
+  document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.mktLang === l));
+  const ids = [
+    ['hdrTitle','hdrTitle'], ['lblKPosts','lblKPosts'], ['hintKPosts','hintKPosts'],
+    ['lblKTopic','lblKTopic'], ['kChatHint','kChatHint'], ['lblKRecs','lblKRecs'],
+    ['lblKTasks','lblKTasks'], ['hintKTasks','hintKTasks'], ['lblAiBanner','lblAiBanner'],
+    ['btnAiDetail','btnAiDetail'], ['btnAiScan','btnAiScan'],
+    ['tabLblStudio','tabStudio'], ['tabLblAiBrand','tabAiBrand'], ['tabLblTraffic','tabTraffic'],
+    ['tabLblStrategy','tabStrategy'], ['tabLblPosts','tabPosts'], ['tabLblChat','tabChat'], ['tabLblTasks','tabTasks']
+  ];
+  for (const [id, k] of ids) {{
+    const el = document.getElementById(id);
+    if (el) el.textContent = tMkt(k);
+  }}
+  render();
+}}
+(function initMktLang() {{
+  try {{
+    const qp = new URLSearchParams(window.location.search).get('lang');
+    const saved = localStorage.getItem('et_mkt_lang');
+    const initL = (qp && MKT_I18N[qp]) ? qp : ((saved && MKT_I18N[saved]) ? saved : 'vi');
+    MKT_LANG = initL;
+  }} catch (_) {{}}
+}})();
 
 function esc(s) {{
   return String(s || '').replace(/[&<>"']/g, c => ({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}}[c]));
@@ -280,30 +565,30 @@ function renderStrategy() {{
   const comps = st.competitor_moves || [];
   const alerts = st.market_alerts || [];
 
-  let html = '<div class="sec-title">🎯 Giải pháp kinh doanh đề xuất cho Quản lý EasyTrip</div><div class="cards">';
+  let html = `<div class="sec-title">${{esc(tMkt('secRecs'))}} (${{recs.length}})</div><div class="cards">`;
   for (const r of recs) {{
     const pCls = r.priority === 'HIGH' ? 'b-red' : 'b-amber';
     html += `<div class="card-item">
-      <span class="badge ${{pCls}}">${{esc(r.priority)}}</span>
+      <span class="badge ${{pCls}}">${{esc(tTok(r.priority))}}</span>
       <h3>${{esc(r.title)}}</h3>
-      <p><b>Hành động:</b> ${{esc(r.action)}}</p>
-      <p style="color:var(--green)"><b>Kỳ vọng:</b> ${{esc(r.expected_impact)}}</p>
+      <p><b>${{esc(tMkt('lblAction'))}}</b> ${{esc(r.action)}}</p>
+      <p style="color:var(--green)"><b>${{esc(tMkt('lblImpact'))}}</b> ${{esc(r.expected_impact)}}</p>
     </div>`;
   }}
   html += '</div>';
 
-  html += '<div class="sec-title">⚔️ Phân tích chiến lược đối thủ &amp; Phương án phản công</div><div class="cards">';
+  html += `<div class="sec-title">${{esc(tMkt('secComps'))}} (${{comps.length}})</div><div class="cards">`;
   for (const c of comps) {{
     html += `<div class="card-item">
       <span class="badge b-blue">${{esc(c.segment)}}</span>
-      <p><b>Đối thủ đang làm:</b> ${{esc(c.observation)}}</p>
-      <p><b>EasyTrip phản công:</b> ${{esc(c.counter_move)}}</p>
+      <p><b>${{esc(tMkt('lblCompDoing'))}}</b> ${{esc(c.observation)}}</p>
+      <p><b>${{esc(tMkt('lblCounter'))}}</b> ${{esc(c.counter_move)}}</p>
     </div>`;
   }}
   html += '</div>';
 
   if (alerts.length) {{
-    html += '<div class="sec-title">🔥 Biến động nổi bật vừa ghi nhận</div><table><thead><tr><th>Thị trường</th><th>Tiêu đề</th><th>Tác động</th></tr></thead><tbody>';
+    html += `<div class="sec-title">${{esc(tMkt('secAlerts'))}}</div><table><thead><tr><th>${{esc(tMkt('thMarket'))}}</th><th>${{esc(tMkt('thHead'))}}</th><th>${{esc(tMkt('thImp'))}}</th></tr></thead><tbody>`;
     for (const a of alerts) {{
       html += `<tr><td><span class="badge b-purple">${{esc(a.market)}}</span></td><td><b>${{esc(a.headline)}}</b></td><td style="color:var(--muted)">${{esc(a.impact)}}</td></tr>`;
     }}
@@ -315,8 +600,8 @@ function renderStrategy() {{
 function renderPosts() {{
   const sel = document.getElementById('selMarket').value;
   const rows = (DATA.market_posts || []).filter(p => sel === 'ALL' || p.market === sel);
-  if (!rows.length) return '<div class="empty">Chưa có bài viết cho thị trường này. Bấm "Quét thị trường ngay" để cập nhật.</div>';
-  let html = '<table><thead><tr><th>Thị trường</th><th>Nguồn</th><th>Nội dung cập nhật mới nhất</th><th>Thời gian</th></tr></thead><tbody>';
+  if (!rows.length) return `<div class="empty">${{esc(tMkt('loadErr'))}}</div>`;
+  let html = `<table><thead><tr><th>${{esc(tMkt('thMarket'))}}</th><th>${{esc(tMkt('thSrc'))}}</th><th>${{esc(tMkt('thContent'))}}</th><th>${{esc(tMkt('thTime'))}}</th></tr></thead><tbody>`;
   for (const p of rows) {{
     html += `<tr>
       <td><span class="badge b-blue">${{esc(p.market)}}</span></td>
@@ -331,23 +616,25 @@ function renderPosts() {{
 
 function renderChat() {{
   const cs = DATA.chat_signals || {{}};
-  if (!cs.available) return '<div class="empty">ℹ️ Chưa kết nối được file CRM SQLite (easytrip_chat.db) trên môi trường hiện tại.</div>';
+  if (!cs.available) return `<div class="empty">${{esc(tMkt('chatNoDb'))}}</div>`;
   const tw = cs.two_way_stats || {{}};
-  let html = `<div class="sec-title">💬 Tín hiệu hội thoại 2 chiều gần đây (${{tw.user_msgs || 0}} tin khách · ${{tw.staff_msgs || 0}} tin nhân viên/bot)</div>`;
-  html += '<div class="cards"><div class="card-item"><h3>Chủ đề khách hỏi nhiều nhất</h3>';
-  for (const t of (cs.topics || [])) {{
-    html += `<p>• <b>${{esc(t.label)}}</b>: <span class="badge b-purple">${{t.count}} lượt</span></p>`;
+  let html = `<div class="sec-title">${{esc(tMkt('secChatTitle'))}} (${{tw.user_msgs || 0}} ${{esc(tMkt('chatUserMsgs'))}} · ${{tw.staff_msgs || 0}} ${{esc(tMkt('chatStaffMsgs'))}})</div>`;
+  html += `<div class="cards"><div class="card-item"><h3>${{esc(tMkt('chatTopTopics'))}}</h3>`;
+  const topics = cs.topics || [];
+  if (!topics.length) html += `<p style="color:var(--muted)">${{esc(tMkt('chatNoDb'))}}</p>`;
+  for (const t of topics) {{
+    html += `<p>• <b>${{esc(t.label)}}</b>: <span class="badge b-purple">${{t.count}} ${{esc(tMkt('lblVisits'))}}</span></p>`;
   }}
-  html += '</div><div class="card-item"><h3>Phân bổ ngôn ngữ khách hàng (CRM)</h3>';
+  html += `</div><div class="card-item"><h3>${{esc(tMkt('chatLangDist'))}}</h3>`;
   for (const l of (cs.languages || [])) {{
-    html += `<p>• Thị trường <b>${{esc(l.lang)}}</b>: <span class="badge b-blue">${{l.customers}} khách</span></p>`;
+    html += `<p>• <b>${{esc(l.lang)}}</b>: <span class="badge b-blue">${{l.customers}}</span></p>`;
   }}
   html += '</div></div>';
 
   const qs = cs.recent_customer_questions || [];
   if (qs.length) {{
-    html += '<div class="sec-title">Câu hỏi thực tế gần đây của khách (đối chiếu nhu cầu thị trường)</div>';
-    html += '<table><thead><tr><th>Kênh</th><th>Thời gian</th><th>Nội dung khách hỏi</th><th>Nhóm nhu cầu</th></tr></thead><tbody>';
+    html += `<div class="sec-title">${{esc(tMkt('chatRecentQs'))}}</div>`;
+    html += `<table><thead><tr><th>${{esc(tMkt('thChan'))}}</th><th>${{esc(tMkt('thTime'))}}</th><th>${{esc(tMkt('thQ'))}}</th><th>${{esc(tMkt('thNeed'))}}</th></tr></thead><tbody>`;
     for (const q of qs) {{
       html += `<tr><td><span class="badge b-gray">${{esc(q.platform)}}</span></td><td style="color:var(--muted);white-space:nowrap">${{esc(q.created_at)}}</td><td>${{esc(q.text)}}</td><td>${{(q.topics || []).map(x => `<span class="badge b-amber">${{esc(x)}}</span>`).join('')}}</td></tr>`;
     }}
@@ -358,11 +645,16 @@ function renderChat() {{
 
 function renderTasks() {{
   const tasks = (DATA.strategy && DATA.strategy.marketing_tasks) || [];
-  let html = '<div class="sec-title">✅ Checklist công việc nhóm Marketing (Nhắc tự động lúc 14:00 &amp; 22:00)</div>';
+  const doneCnt = tasks.filter(t => t.status === 'DONE').length;
+  const pct = tasks.length ? Math.round((doneCnt * 100) / tasks.length) : 0;
+  let html = `<div class="sec-title" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+    <span>${{esc(tMkt('secTasksTitle'))}}</span>
+    <span style="font-size:12px;color:#4ade80;">${{esc(tMkt('taskProgress'))}} ${{doneCnt}} / ${{tasks.length}} (${{pct}}%)</span>
+  </div>`;
   if (!tasks.length) {{
-    html += '<div class="empty">Chưa có đầu việc nào.</div>';
+    html += `<div class="empty">-</div>`;
   }} else {{
-    html += '<table><thead><tr><th>Xong</th><th>Thị trường &amp; Kênh</th><th>Đầu việc cụ thể</th><th>Hạn</th><th>Ưu tiên</th></tr></thead><tbody>';
+    html += `<table><thead><tr><th>${{esc(tMkt('thDone'))}}</th><th>${{esc(tMkt('thMarket'))}}</th><th>${{esc(tMkt('thTask'))}}</th><th>${{esc(tMkt('thDue'))}}</th><th>${{esc(tMkt('thPrio'))}}</th></tr></thead><tbody>`;
     for (const t of tasks) {{
       const isDone = t.status === 'DONE';
       html += `<tr class="${{isDone ? 'done-row' : ''}}">
@@ -370,7 +662,7 @@ function renderTasks() {{
         <td><span class="badge b-blue">${{esc(t.market)}}</span> ${{esc(t.channel)}}</td>
         <td><b>${{esc(t.title)}}</b></td>
         <td style="color:var(--muted);white-space:nowrap">${{esc(t.due || '-')}}</td>
-        <td><span class="badge ${{t.priority==='HIGH'?'b-red':'b-amber'}}">${{esc(t.priority)}}</span></td>
+        <td><span class="badge ${{t.priority==='HIGH'?'b-red':'b-amber'}}">${{esc(tTok(t.priority))}}</span></td>
       </tr>`;
     }}
     html += '</tbody></table>';
@@ -379,93 +671,100 @@ function renderTasks() {{
   if (IS_ADMIN) {{
     const curChs = ((DATA.watchlist && DATA.watchlist.telegram_public_channels) || []).join(', ');
     html += `<div class="wl-box">
-      <b style="font-size:12.5px">📡 Kênh Telegram công khai đối thủ/cộng đồng (cách nhau dấu phẩy):</b>
+      <b style="font-size:12.5px">📡 Telegram Watchlist:</b>
       <input class="wl-input" id="wlChannels" value="${{esc(curChs)}}" placeholder="vd: nhatrang_visarun, vietnam_expat_news">
-      <button class="btn" onclick="saveWatchlist()">Lưu danh sách theo dõi</button>
+      <button class="btn" onclick="saveWatchlist()">💾</button>
     </div>`;
   }}
   return html;
 }}
 
 function renderStudio() {{
-  if (!STUDIO) return '<div class="empty">Đang khởi tạo AI Content Studio &amp; tạo ảnh có Logo EasyTrip…</div>';
+  if (!STUDIO) return `<div class="empty">${{esc(tMkt('loading'))}}</div>`;
   const gaps = STUDIO.gaps || [];
-  const posts = STUDIO.posts || [];
+  const allPosts = STUDIO.posts || [];
+  const posts = allPosts.filter(p => STUDIO_FILTER === 'ALL' || (p.status || 'DRAFT') === STUDIO_FILTER);
 
   let html = `<div class="sec-title" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-    <span>🔍 Rà soát thiếu sót đa kênh của EasyTrip (${{gaps.length}} điểm cần khắc phục)</span>
-    ${{IS_ADMIN ? '<button class="btn btn-primary" style="padding:6px 11px;font-size:12px;" onclick="generateStudioNow()">✨ AI Đề xuất bài &amp; Tạo ảnh có Logo mới</button>' : ''}}
+    <span>${{esc(tMkt('secGaps'))}} (${{gaps.length}})</span>
+    ${{IS_ADMIN ? `<button class="btn btn-primary" style="padding:6px 11px;font-size:12px;" onclick="generateStudioNow()">${{esc(tMkt('btnGenStudio'))}}</button>` : ''}}
   </div>`;
 
   if (gaps.length) {{
     html += '<div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">';
     for (const g of gaps) {{
       html += `<div class="card-item">
-        <span class="badge ${{g.severity==='HIGH'?'b-red':'b-amber'}}">${{esc(g.severity)}}</span>
+        <span class="badge ${{g.severity==='HIGH'?'b-red':'b-amber'}}">${{esc(tTok(g.severity))}}</span>
         <span class="badge b-blue">${{esc(g.channel)}}</span>
-        <p style="margin-top:6px;"><b>Thiếu sót:</b> ${{esc(g.issue)}}</p>
-        <p style="color:var(--green);"><b>Khắc phục:</b> ${{esc(g.fix)}}</p>
+        <p style="margin-top:6px;">${{esc(g.issue)}}</p>
+        <p style="color:var(--green);"><b>${{esc(tMkt('lblGapFix'))}}</b> ${{esc(g.fix)}}</p>
       </div>`;
     }}
     html += '</div>';
   }}
 
-  html += `<div class="sec-title">✍️ Bài viết AI đề xuất &amp; Ảnh có Logo EasyTrip (Quản lý sửa nhẹ → Phê duyệt → Copy &amp; Tải ảnh tự đăng)</div>`;
-  if (!posts.length) return html + '<div class="empty">Chưa có bài viết nào. Bấm nút "AI Đề xuất bài &amp; Tạo ảnh có Logo mới".</div>';
+  html += `<div class="sec-title" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+    <span>${{esc(tMkt('secPosts'))}} (${{posts.length}}/${{allPosts.length}})</span>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <button class="btn ${{STUDIO_FILTER==='ALL'?'btn-primary':''}}" style="padding:4px 9px;font-size:11.5px;" onclick="STUDIO_FILTER='ALL';render()">${{esc(tMkt('stAll'))}}</button>
+      <button class="btn ${{STUDIO_FILTER==='DRAFT'?'btn-primary':''}}" style="padding:4px 9px;font-size:11.5px;" onclick="STUDIO_FILTER='DRAFT';render()">${{esc(tMkt('stDraft'))}}</button>
+      <button class="btn ${{STUDIO_FILTER==='APPROVED'?'btn-primary':''}}" style="padding:4px 9px;font-size:11.5px;" onclick="STUDIO_FILTER='APPROVED';render()">${{esc(tMkt('stApproved'))}}</button>
+      <button class="btn ${{STUDIO_FILTER==='PUBLISHED'?'btn-primary':''}}" style="padding:4px 9px;font-size:11.5px;" onclick="STUDIO_FILTER='PUBLISHED';render()">${{esc(tMkt('stPublished'))}}</button>
+    </div>
+  </div>`;
+  if (!posts.length) return html + `<div class="empty">-</div>`;
 
   html += '<div style="display:flex;flex-direction:column;gap:14px;padding:14px;">';
   for (const p of posts) {{
     const stCls = p.status === 'APPROVED' ? 'b-green' : (p.status === 'PUBLISHED' ? 'b-purple' : 'b-amber');
-    const stLbl = p.status === 'APPROVED' ? '✅ ĐÃ PHÊ DUYỆT' : (p.status === 'PUBLISHED' ? '🚀 ĐÃ ĐĂNG' : '📝 NHÁP CHỜ DUYỆT');
+    const stLbl = p.status === 'APPROVED' ? tMkt('stApproved') : (p.status === 'PUBLISHED' ? tMkt('stPublished') : tMkt('stDraft'));
     const recs = p.recommended_assets || [];
     const selId = p.selected_asset_id || '';
     const isOverlay = p.overlay_text !== false;
     const recThumbs = recs.map(r => {{
       const active = r.id === selId ? 'border:2px solid #38bdf8;box-shadow:0 0 0 2px rgba(56,189,248,0.35);' : 'border:1px solid var(--border);opacity:0.86;';
-      return `<img src="${{esc(r.url)}}" title="${{esc(r.title)}} (bấm để chọn làm ảnh nền)" onclick="regenImage('${{esc(p.id)}}','${{esc(r.id)}}',null)" style="width:44px;height:44px;object-fit:cover;border-radius:7px;cursor:pointer;${{active}}">`;
+      return `<img src="${{esc(r.url)}}" title="${{esc(r.title)}}" onclick="regenImage('${{esc(p.id)}}','${{esc(r.id)}}',null)" style="width:44px;height:44px;object-fit:cover;border-radius:7px;cursor:pointer;${{active}}">`;
     }}).join('');
-    html += `<div class="card-item" style="display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start;">
+    html += `<div class="card-item studio-post-grid">
       <div style="display:flex;flex-direction:column;gap:8px;">
         ${{p.image_url
           ? `<img src="${{esc(p.image_url)}}" alt="Branded Post" style="width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;border:1px solid var(--border);background:#070b14;">`
-          : `<div style="width:100%;aspect-ratio:1/1;border-radius:10px;border:1px dashed var(--border);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12.5px;">Chưa tạo ảnh</div>`
+          : `<div style="width:100%;aspect-ratio:1/1;border-radius:10px;border:1px dashed var(--border);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12.5px;">-</div>`
         }}
         ${{recs.length && IS_ADMIN ? `
           <div style="background:#070b14;border:1px solid var(--border);border-radius:9px;padding:8px;">
-            <div style="font-size:11px;color:#38bdf8;font-weight:700;margin-bottom:6px;">📸 Ảnh đề xuất từ kho EasyTrip (bấm để đổi):</div>
             <div style="display:flex;gap:5px;flex-wrap:wrap;">${{recThumbs}}</div>
           </div>` : ''}}
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          ${{IS_ADMIN ? `<button class="btn" style="flex:1;padding:7px 8px;font-size:12px;background:linear-gradient(135deg,#0f3a6e,#0d5c75);border-color:#38bdf8;color:#fff;font-weight:700;" onclick="openCompetitorRemix('${{esc(p.id)}}')">⚡ Biên tập ảnh đối thủ</button>` : ''}}
+          ${{IS_ADMIN ? `<button class="btn" style="flex:1;padding:7px 8px;font-size:12px;background:linear-gradient(135deg,#0f3a6e,#0d5c75);border-color:#38bdf8;color:#fff;font-weight:700;" onclick="openCompetitorRemix('${{esc(p.id)}}')">${{esc(tMkt('btnRemix'))}}</button>` : ''}}
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          ${{IS_ADMIN ? `<button class="btn" style="flex:1;padding:6px 8px;font-size:11.5px;" onclick="openAssetPicker('${{esc(p.id)}}')">🗂️ Kho ảnh EasyTrip</button>` : ''}}
-          ${{IS_ADMIN ? `<button class="btn" style="flex:1;padding:6px 8px;font-size:11.5px;" onclick="regenImage('${{esc(p.id)}}','${{esc(selId)}}',${{!isOverlay}})">${{isOverlay ? '🏷️ Chỉ ghép Logo' : '✍️ Ghép Logo + Chữ'}}</button>` : ''}}
+          ${{IS_ADMIN ? `<button class="btn" style="flex:1;padding:6px 8px;font-size:11.5px;" onclick="openAssetPicker('${{esc(p.id)}}')">${{esc(tMkt('btnPicker'))}}</button>` : ''}}
+          ${{IS_ADMIN ? `<button class="btn" style="flex:1;padding:6px 8px;font-size:11.5px;" onclick="regenImage('${{esc(p.id)}}','${{esc(selId)}}',${{!isOverlay}})">${{isOverlay ? '🏷️ Logo' : '✍️ Logo+Text'}}</button>` : ''}}
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          ${{IS_ADMIN ? `<button class="btn" style="flex:1;padding:7px 8px;font-size:12px;" onclick="regenImage('${{esc(p.id)}}','',null,true)">✨ Tạo lại AI</button>` : ''}}
-          ${{p.image_url ? `<a class="btn btn-primary" style="flex:1;padding:7px 8px;font-size:12px;text-align:center;text-decoration:none;" href="${{esc(p.image_url)}}" download>⬇️ Tải ảnh</a>` : ''}}
+          ${{IS_ADMIN ? `<button class="btn" style="flex:1;padding:7px 8px;font-size:12px;" onclick="regenImage('${{esc(p.id)}}','',null,true)">${{esc(tMkt('btnAiRegen'))}}</button>` : ''}}
+          ${{p.image_url ? `<a class="btn btn-primary" style="flex:1;padding:7px 8px;font-size:12px;text-align:center;text-decoration:none;" href="${{esc(p.image_url)}}" download>${{esc(tMkt('btnDownload'))}}</a>` : ''}}
         </div>
-        <div style="font-size:11px;color:var(--muted);">Nguồn ảnh: ${{esc(p.image_engine || '-')}} · Đã ghép Logo EasyTrip</div>
         ${{p.remix_note ? `<div style="font-size:11px;color:#38bdf8;background:#070b14;border:1px solid #1e3a5f;border-radius:7px;padding:6px 8px;line-height:1.4;">⚡ <b>Remix:</b> ${{esc(p.remix_note)}}</div>` : ''}}
       </div>
       <div style="display:flex;flex-direction:column;gap:8px;">
         <div>
           <span class="badge b-blue">${{esc(p.market)}}</span>
           <span class="badge b-gray">${{esc(p.channel)}}</span>
-          <span class="badge ${{stCls}}">${{stLbl}}</span>
+          <span class="badge ${{stCls}}">${{esc(stLbl)}}</span>
         </div>
-        <div style="font-size:12.5px;color:var(--amber);"><b>🎯 Khắc phục:</b> ${{esc(p.gap_addressed)}}</div>
-        <div style="font-size:12.5px;color:#94a3b8;"><b>🇻🇳 Tóm tắt cho Quản lý:</b> ${{esc(p.vi_summary)}}</div>
-        <label style="font-size:11.5px;color:var(--muted);font-weight:700;">Nội dung bài đăng (chỉnh sửa nhẹ tại đây):</label>
+        <div style="font-size:12.5px;color:var(--amber);"><b>${{esc(tMkt('lblGapFix'))}}</b> ${{esc(p.gap_addressed)}}</div>
+        <div style="font-size:12.5px;color:#94a3b8;"><b>${{esc(tMkt('lblSummaryMgr'))}}</b> ${{esc(p.vi_summary)}}</div>
+        <label style="font-size:11.5px;color:var(--muted);font-weight:700;">${{esc(tMkt('lblBody'))}}</label>
         <textarea id="body_${{esc(p.id)}}" rows="7" style="width:100%;background:#070b14;color:#f1f5f9;border:1px solid var(--border);border-radius:8px;padding:9px;font-size:13px;line-height:1.5;font-family:inherit;">${{esc(p.body)}}</textarea>
-        <label style="font-size:11.5px;color:var(--muted);font-weight:700;">Image Prompt (AI tự tạo — có thể sửa rồi bấm Tạo lại ảnh):</label>
+        <label style="font-size:11.5px;color:var(--muted);font-weight:700;">${{esc(tMkt('lblPrompt'))}}</label>
         <textarea id="prompt_${{esc(p.id)}}" rows="2" style="width:100%;background:#070b14;color:#94a3b8;border:1px solid var(--border);border-radius:8px;padding:7px 9px;font-size:12px;font-family:inherit;">${{esc(p.image_prompt)}}</textarea>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
-          <button class="btn" onclick="savePost('${{esc(p.id)}}', null)">💾 Lưu sửa</button>
-          <button class="btn btn-primary" onclick="savePost('${{esc(p.id)}}', 'APPROVED')">✅ Phê duyệt</button>
-          <button class="btn" onclick="copyPostBody('${{esc(p.id)}}')">📋 Copy bài để đăng</button>
-          <button class="btn" onclick="savePost('${{esc(p.id)}}', 'PUBLISHED')">🚀 Đánh dấu Đã đăng</button>
+          <button class="btn" onclick="savePost('${{esc(p.id)}}', null)">${{esc(tMkt('btnSave'))}}</button>
+          <button class="btn btn-primary" onclick="savePost('${{esc(p.id)}}', 'APPROVED')">${{esc(tMkt('btnApprove'))}}</button>
+          <button class="btn" onclick="copyPostBody('${{esc(p.id)}}')">${{esc(tMkt('btnCopy'))}}</button>
+          <button class="btn" onclick="savePost('${{esc(p.id)}}', 'PUBLISHED')">${{esc(tMkt('btnPublished'))}}</button>
         </div>
       </div>
     </div>`;
@@ -475,30 +774,30 @@ function renderStudio() {{
 }}
 
 function renderAiBrand() {{
-  if (!AI_BRAND) return '<div class="empty">Đang tải báo cáo nhận diện thương hiệu AI…</div>';
+  if (!AI_BRAND) return `<div class="empty">${{esc(tMkt('loading'))}}</div>`;
   const chks = AI_BRAND.checks || [];
   const recs = AI_BRAND.recommendations || [];
   const hist = AI_BRAND.history || [];
-  let html = `<div class="sec-title">🤖 Báo cáo Nhận diện Thương hiệu AI &amp; Big Data (Tự động 10:00 sáng GMT+7) · Điểm: ${{esc(AI_BRAND.score)}}% (${{esc(AI_BRAND.passed)}}/${{esc(AI_BRAND.total)}}) · Cập nhật: ${{esc(AI_BRAND.checked_at || '-')}}</div><div class="cards">`;
+  let html = `<div class="sec-title">${{esc(tMkt('secAiTitle'))}} · ${{esc(AI_BRAND.score)}}% (${{esc(AI_BRAND.passed)}}/${{esc(AI_BRAND.total)}}) · ${{esc(AI_BRAND.checked_at || '-')}}</div><div class="cards">`;
   for (const c of chks) {{
     const cls = c.ok ? 'b-green' : 'b-red';
-    const lbl = c.ok ? 'ĐẠT' : 'CẦN SỬA';
+    const lbl = c.ok ? tTok('PASS') : tTok('FAIL');
     html += `<div class="card-item">
-      <span class="badge ${{cls}}">${{lbl}}</span>
+      <span class="badge ${{cls}}">${{esc(lbl)}}</span>
       <h3>${{esc(c.name)}}</h3>
       <p style="color:var(--muted)">${{esc(c.detail)}}</p>
     </div>`;
   }}
   html += '</div>';
   if (recs.length) {{
-    html += '<div class="sec-title">💡 Khuyến nghị tối ưu hóa AI &amp; Mạng xã hội</div><div class="cards">';
+    html += `<div class="sec-title">${{esc(tMkt('secAiRecs'))}}</div><div class="cards">`;
     for (const r of recs) {{
       html += `<div class="card-item"><p>${{esc(r)}}</p></div>`;
     }}
     html += '</div>';
   }}
   if (hist.length) {{
-    html += '<div class="sec-title">📅 Lịch sử quét gần đây</div><table><thead><tr><th>Ngày</th><th>Thời gian (GMT+7)</th><th>Điểm AI/GEO</th><th>Nguồn chạy</th></tr></thead><tbody>';
+    html += `<div class="sec-title">${{esc(tMkt('secAiHist'))}}</div><table><thead><tr><th>${{esc(tMkt('thDate'))}}</th><th>${{esc(tMkt('thTime'))}}</th><th>${{esc(tMkt('thScore'))}}</th><th>${{esc(tMkt('thTrig'))}}</th></tr></thead><tbody>`;
     for (const h of hist) {{
       html += `<tr><td>${{esc(h.date)}}</td><td>${{esc(h.checked_at)}}</td><td><span class="badge ${{h.score >= 90 ? 'b-green' : 'b-amber'}}">${{esc(h.score)}}% (${{esc(h.passed)}}/${{esc(h.total)}})</span></td><td>${{esc(h.trigger)}}</td></tr>`;
     }}
@@ -510,7 +809,7 @@ function renderAiBrand() {{
 function _donutSvg(items) {{
   const palette = ['#38bdf8','#4ade80','#f472b6','#fbbf24','#a78bfa','#fb7185','#94a3b8'];
   const total = items.reduce((s, x) => s + (x.count || 0), 0);
-  if (!total) return '<div style="width:150px;height:150px;border-radius:50%;border:14px solid #1e293b;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px">Chưa có dữ liệu</div>';
+  if (!total) return '<div style="width:150px;height:150px;border-radius:50%;border:14px solid #1e293b;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px">-</div>';
   const r = 56, c = 2 * Math.PI * r;
   let off = 0;
   let segs = '';
@@ -521,47 +820,49 @@ function _donutSvg(items) {{
     segs += `<circle cx="75" cy="75" r="${{r}}" fill="none" stroke="${{col}}" stroke-width="22" stroke-dasharray="${{len.toFixed(2)}} ${{c.toFixed(2)}}" stroke-dashoffset="${{(-off).toFixed(2)}}" transform="rotate(-90 75 75)"/>`;
     off += len;
   }});
-  return `<svg width="150" height="150" viewBox="0 0 150 150" style="flex-shrink:0">${{segs}}<text x="75" y="72" text-anchor="middle" fill="#f8fafc" font-size="18" font-weight="800">${{total}}</text><text x="75" y="90" text-anchor="middle" fill="#94a3b8" font-size="10">lượt</text></svg>`;
+  return `<svg width="150" height="150" viewBox="0 0 150 150" style="flex-shrink:0">${{segs}}<text x="75" y="72" text-anchor="middle" fill="#f8fafc" font-size="18" font-weight="800">${{total}}</text><text x="75" y="90" text-anchor="middle" fill="#94a3b8" font-size="10">${{esc(tMkt('lblVisits'))}}</text></svg>`;
 }}
 
 function _renderSitePieCard(title, siteData) {{
-  const d = siteData || {{ total: 0, sources: [], devices: [], data_mode: 'first_party_sqlite' }};
+  const d = siteData || {{ total: 0, sources: [], devices: [], top_countries: [], top_pages: [], data_mode: 'first_party_sqlite' }};
   const palette = ['#38bdf8','#4ade80','#f472b6','#fbbf24','#a78bfa','#fb7185','#94a3b8'];
   const total = d.total || 0;
   const modeTag = d.data_mode === 'ga4_api'
-    ? '<span class="badge b-green">GA4 Data API (30 ngày)</span>'
-    : '<span class="badge b-amber">Live First-Party (Chờ gắn G4A / Service Account)</span>';
+    ? '<span class="badge b-green">GA4 Data API (30d)</span>'
+    : '<span class="badge b-amber">First-Party Live</span>';
   let leg = '';
   (d.sources || []).forEach((it, idx) => {{
     const pct = total ? Math.round((it.count || 0) * 100 / total) : 0;
     const col = palette[idx % palette.length];
     leg += `<div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;margin:4px 0"><span style="display:flex;align-items:center;gap:6px"><i style="width:10px;height:10px;border-radius:50%;background:${{col}};display:inline-block"></i>${{esc(it.label)}}</span><b>${{it.count}} (${{pct}}%)</b></div>`;
   }});
-  const devBadges = (d.devices || []).map(x => `<span class="badge b-blue">${{esc(x.label)}}: ${{x.count}}</span>`).join(' ') || '<span class="badge b-gray">Chưa có thiết bị</span>';
+  const devBadges = (d.devices || []).map(x => `<span class="badge b-blue">${{esc(x.label)}}: ${{x.count}}</span>`).join(' ') || '<span class="badge b-gray">-</span>';
+  const countryBadges = (d.top_countries || []).map(x => `<span class="badge b-purple">${{esc(x.label)}}: ${{x.count}}</span>`).join(' ');
+  const pageBadges = (d.top_pages || []).map(x => `<span class="badge b-gray" style="margin-bottom:4px">${{esc(x.label)}}: ${{x.count}}</span>`).join(' ');
   return `<div class="card-item">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:10px">
       <h3 style="margin:0">${{esc(title)}}</h3>${{modeTag}}
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center">
       ${{_donutSvg(d.sources || [])}}
-      <div style="flex:1;min-width:190px">${{leg || '<div style="color:var(--muted);font-size:12.5px">Chưa ghi nhận lượt truy cập nào.</div>'}}</div>
+      <div style="flex:1;min-width:190px">${{leg || '<div style="color:var(--muted);font-size:12.5px">-</div>'}}</div>
     </div>
     <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border)">
-      <div style="font-size:11px;color:var(--muted);margin-bottom:4px">THIẾT BỊ TRUY CẬP:</div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:4px">${{esc(tMkt('lblDevices'))}}</div>
       ${{devBadges}}
     </div>
+    ${{countryBadges ? `<div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--border)"><div style="font-size:11px;color:var(--muted);margin-bottom:4px">${{esc(tMkt('lblCountries'))}}</div>${{countryBadges}}</div>` : ''}}
+    ${{pageBadges ? `<div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--border)"><div style="font-size:11px;color:var(--muted);margin-bottom:4px">${{esc(tMkt('lblPages'))}}</div>${{pageBadges}}</div>` : ''}}
   </div>`;
 }}
 
 function renderTrafficCharts() {{
-  if (!TRAFFIC_DATA) return '<div class="empty">Đang tải dữ liệu biểu đồ Traffic…</div>';
-  const note = TRAFFIC_DATA.ga4_configured
-    ? 'Đang lấy số liệu chính thức 30 ngày gần nhất từ Google Analytics 4 Data API.'
-    : 'Chưa cấu hình GA4_PROPERTY_ID & GA4_SERVICE_ACCOUNT_JSON trên Render — đang hiển thị dữ liệu thực đo trực tiếp từ web (/ và /visa/).';
-  return `<div class="sec-title">🥧 Biểu đồ Traffic Nguồn &amp; Thiết bị · ${{esc(note)}}</div>
+  if (!TRAFFIC_DATA) return `<div class="empty">${{esc(tMkt('loading'))}}</div>`;
+  const note = TRAFFIC_DATA.ga4_configured ? tMkt('trafficGa4Note') : tMkt('trafficSqNote');
+  return `<div class="sec-title">${{esc(tMkt('secTraffic'))}} · ${{esc(note)}}</div>
     <div class="cards">
       ${{_renderSitePieCard('1 · EasyTrip Visa (easytripvisa.com & /visa/)', TRAFFIC_DATA.visa)}}
-      ${{_renderSitePieCard('2 · Bảo mẫu (Babysitter Vietnam)', TRAFFIC_DATA.babysitter)}}
+      ${{_renderSitePieCard('2 · Babysitter Vietnam', TRAFFIC_DATA.babysitter)}}
     </div>`;
 }}
 
@@ -809,9 +1110,18 @@ function applyData(rep) {{
 }}
 
 async function loadData() {{
-  const r = await fetch('/api/marketing-intel');
-  const j = await r.json();
-  if (j.ok) applyData(j.report);
+  try {{
+    const r = await fetch('/api/marketing-intel');
+    const j = await r.json();
+    if (j && j.ok) applyData(j.report);
+    else if (TAB !== 'studio' && TAB !== 'ai_brand' && TAB !== 'traffic') {{
+      document.getElementById('content').innerHTML = `<div class="empty">${{esc(tMkt('loadErr'))}} <button class="btn" onclick="loadData()">${{esc(tMkt('retry'))}}</button></div>`;
+    }}
+  }} catch (e) {{
+    if (TAB !== 'studio' && TAB !== 'ai_brand' && TAB !== 'traffic') {{
+      document.getElementById('content').innerHTML = `<div class="empty">${{esc(tMkt('loadErr'))}} <button class="btn" onclick="loadData()">${{esc(tMkt('retry'))}}</button></div>`;
+    }}
+  }}
 }}
 
 async function scanNow() {{
@@ -899,6 +1209,7 @@ async function loadTrafficCharts() {{
     }}
   }} catch (e) {{}}
 }}
+setMktLang(MKT_LANG);
 loadData();
 loadStudio();
 loadAiBrand();

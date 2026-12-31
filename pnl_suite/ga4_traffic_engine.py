@@ -173,11 +173,41 @@ def _query_ga4_property(property_id: str, sa_info: dict, site_kind: str) -> dict
         devices[dev_c] = devices.get(dev_c, 0) + cnt
         total += cnt
 
+    top_countries = []
+    top_pages = []
+    try:
+        for dim_name, target_list, lim in (("country", top_countries, 6), ("pagePath", top_pages, 6)):
+            b2 = {
+                "dateRanges": [{"startDate": "30daysAgo", "endDate": "today"}],
+                "dimensions": [{"name": dim_name}],
+                "metrics": [{"name": "sessions"}],
+                "dimensionFilter": body["dimensionFilter"],
+                "orderBys": [{"metric": {"metricName": "sessions"}, "desc": True}],
+                "limit": lim,
+            }
+            req2 = urllib.request.Request(
+                url,
+                data=json.dumps(b2).encode("utf-8"),
+                headers={"Authorization": f"Bearer {creds.token}", "Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(req2, timeout=10) as r2:
+                res2 = json.loads(r2.read().decode("utf-8"))
+            for rw in res2.get("rows") or []:
+                lbl = ((rw.get("dimensionValues") or [{}])[0].get("value") or "").strip() or "(unknown)"
+                val = int((rw.get("metricValues") or [{}])[0].get("value") or 0)
+                if val > 0:
+                    target_list.append({"label": lbl, "count": val})
+    except Exception:
+        pass
+
     return {
         "data_mode": "ga4_api",
         "total": total,
         "sources": [{"label": k, "count": v} for k, v in sorted(sources.items(), key=lambda x: -x[1])],
         "devices": [{"label": k, "count": v} for k, v in sorted(devices.items(), key=lambda x: -x[1])],
+        "top_countries": top_countries,
+        "top_pages": top_pages,
     }
 
 
