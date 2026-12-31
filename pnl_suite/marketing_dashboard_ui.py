@@ -286,6 +286,7 @@ let CHAT_CHAN_FILTER = 'ALL';
 let CHAT_TOPIC_FILTER = 'ALL';
 let CHAT_QUERY = '';
 let COMPOSE_STATE = {{ prompt: '', market: 'AUTO', channel: 'Facebook / Fanpage', service: 'AUTO', result: '', url: '', engine: '' }};
+let DYN_TR = {{}};
 let BRAND_ASSETS = [];
 let COMP_VISUALS = [];
 let PICKER_POST_ID = null;
@@ -609,6 +610,24 @@ function tTok(tok) {{
   const map = (MKT_I18N[MKT_LANG] && MKT_I18N[MKT_LANG].tok) || MKT_I18N.vi.tok;
   return map[tok] || tok;
 }}
+function trDyn(s) {{
+  const k = String(s || '').trim();
+  if (!k || MKT_LANG === 'vi') return s || '';
+  return DYN_TR[k] || s || '';
+}}
+async function loadDynTranslations(lang) {{
+  if (!lang || lang === 'vi') {{ DYN_TR = {{}}; return; }}
+  try {{
+    const res = await safeJsonFetch('/api/marketing-intel/i18n?lang=' + encodeURIComponent(lang), null, 30000);
+    if (res.ok && res.data && res.data.translations) {{
+      DYN_TR = res.data.translations;
+      if (AI_BRAND && AI_BRAND.summary_line) {{
+        document.getElementById('aiBrandHeadline').textContent = trDyn(AI_BRAND.summary_line);
+      }}
+      render();
+    }}
+  }} catch (e) {{}}
+}}
 function tTopic(code, fallback) {{
   const m = (MKT_I18N[MKT_LANG] && MKT_I18N[MKT_LANG].topicMap) || {{}};
   return m[code] || fallback || code;
@@ -649,6 +668,7 @@ function setMktLang(l) {{
     if (kT && tps.length) kT.textContent = tTopic(tps[0].code, tps[0].label);
   }}
   render();
+  if (l !== 'vi') loadDynTranslations(l);
 }}
 (function initMktLang() {{
   try {{
@@ -685,9 +705,9 @@ function renderStrategy() {{
     const pCls = r.priority === 'HIGH' ? 'b-red' : 'b-amber';
     html += `<div class="card-item">
       <span class="badge ${{pCls}}">${{esc(tTok(r.priority))}}</span>
-      <h3>${{esc(r.title)}}</h3>
-      <p><b>${{esc(tMkt('lblAction'))}}</b> ${{esc(r.action)}}</p>
-      <p style="color:var(--green)"><b>${{esc(tMkt('lblImpact'))}}</b> ${{esc(r.expected_impact)}}</p>
+      <h3>${{esc(trDyn(r.title))}}</h3>
+      <p><b>${{esc(tMkt('lblAction'))}}</b> ${{esc(trDyn(r.action))}}</p>
+      <p style="color:var(--green)"><b>${{esc(tMkt('lblImpact'))}}</b> ${{esc(trDyn(r.expected_impact))}}</p>
     </div>`;
   }}
   html += '</div>';
@@ -695,9 +715,9 @@ function renderStrategy() {{
   html += `<div class="sec-title">${{esc(tMkt('secComps'))}} (${{comps.length}})</div><div class="cards">`;
   for (const c of comps) {{
     html += `<div class="card-item">
-      <span class="badge b-blue">${{esc(c.segment)}}</span>
-      <p><b>${{esc(tMkt('lblCompDoing'))}}</b> ${{esc(c.observation)}}</p>
-      <p><b>${{esc(tMkt('lblCounter'))}}</b> ${{esc(c.counter_move)}}</p>
+      <span class="badge b-blue">${{esc(trDyn(c.segment))}}</span>
+      <p><b>${{esc(tMkt('lblCompDoing'))}}</b> ${{esc(trDyn(c.observation))}}</p>
+      <p><b>${{esc(tMkt('lblCounter'))}}</b> ${{esc(trDyn(c.counter_move))}}</p>
     </div>`;
   }}
   html += '</div>';
@@ -705,7 +725,7 @@ function renderStrategy() {{
   if (alerts.length) {{
     html += `<div class="sec-title">${{esc(tMkt('secAlerts'))}}</div><table><thead><tr><th>${{esc(tMkt('thMarket'))}}</th><th>${{esc(tMkt('thHead'))}}</th><th>${{esc(tMkt('thImp'))}}</th></tr></thead><tbody>`;
     for (const a of alerts) {{
-      html += `<tr><td><span class="badge b-purple">${{esc(a.market)}}</span></td><td><b>${{esc(a.headline)}}</b></td><td style="color:var(--muted)">${{esc(a.impact)}}</td></tr>`;
+      html += `<tr><td><span class="badge b-purple">${{esc(a.market)}}</span></td><td><b>${{esc(trDyn(a.headline))}}</b></td><td style="color:var(--muted)">${{esc(trDyn(a.impact))}}</td></tr>`;
     }}
     html += '</tbody></table>';
   }}
@@ -819,7 +839,7 @@ function renderTasks() {{
       html += `<tr class="${{isDone ? 'done-row' : ''}}">
         <td><input type="checkbox" ${{isDone ? 'checked' : ''}} onchange="toggleTask('${{esc(t.id)}}', this.checked)"></td>
         <td><span class="badge b-blue">${{esc(t.market)}}</span> ${{esc(t.channel)}}</td>
-        <td><b>${{esc(t.title)}}</b></td>
+        <td><b>${{esc(trDyn(t.title))}}</b></td>
         <td style="color:var(--muted);white-space:nowrap">${{esc(t.due || '-')}}</td>
         <td><span class="badge ${{t.priority==='HIGH'?'b-red':'b-amber'}}">${{esc(tTok(t.priority))}}</span></td>
       </tr>`;
@@ -898,9 +918,9 @@ function renderStudio() {{
     for (const g of gaps) {{
       html += `<div class="card-item">
         <span class="badge ${{g.severity==='HIGH'?'b-red':'b-amber'}}">${{esc(tTok(g.severity))}}</span>
-        <span class="badge b-blue">${{esc(g.channel)}}</span>
-        <p style="margin-top:6px;">${{esc(g.issue)}}</p>
-        <p style="color:var(--green);"><b>${{esc(tMkt('lblGapFix'))}}</b> ${{esc(g.fix)}}</p>
+        <span class="badge b-blue">${{esc(trDyn(g.channel))}}</span>
+        <p style="margin-top:6px;">${{esc(trDyn(g.issue))}}</p>
+        <p style="color:var(--green);"><b>${{esc(tMkt('lblGapFix'))}}</b> ${{esc(trDyn(g.fix))}}</p>
       </div>`;
     }}
     html += '</div>';
@@ -957,8 +977,8 @@ function renderStudio() {{
           <span class="badge b-gray">${{esc(p.channel)}}</span>
           <span class="badge ${{stCls}}">${{esc(stLbl)}}</span>
         </div>
-        <div style="font-size:12.5px;color:var(--amber);"><b>${{esc(tMkt('lblGapFix'))}}</b> ${{esc(p.gap_addressed)}}</div>
-        <div style="font-size:12.5px;color:#94a3b8;"><b>${{esc(tMkt('lblSummaryMgr'))}}</b> ${{esc(p.vi_summary)}}</div>
+        <div style="font-size:12.5px;color:var(--amber);"><b>${{esc(tMkt('lblGapFix'))}}</b> ${{esc(trDyn(p.gap_addressed))}}</div>
+        <div style="font-size:12.5px;color:#94a3b8;"><b>${{esc(tMkt('lblSummaryMgr'))}}</b> ${{esc(trDyn(p.vi_summary))}}</div>
         <label style="font-size:11.5px;color:var(--muted);font-weight:700;">${{esc(tMkt('lblBody'))}}</label>
         <textarea id="body_${{esc(p.id)}}" rows="7" style="width:100%;background:#070b14;color:#f1f5f9;border:1px solid var(--border);border-radius:8px;padding:9px;font-size:13px;line-height:1.5;font-family:inherit;">${{esc(p.body)}}</textarea>
         <label style="font-size:11.5px;color:var(--muted);font-weight:700;">${{esc(tMkt('lblPrompt'))}}</label>
@@ -1178,7 +1198,7 @@ function renderHealth() {{
   html += `<table><thead><tr><th>${{esc(tMkt('thItem'))}}</th><th>${{esc(tMkt('thStatus'))}}</th><th>${{esc(tMkt('thDetail'))}}</th></tr></thead><tbody>`;
   for (const c of (h.checks || [])) {{
     const cls = (c.status === 'PASS' || c.status === 'FIXED') ? 'b-green' : (c.status === 'WARN' ? 'b-amber' : 'b-red');
-    html += `<tr><td><b>${{esc(c.name)}}</b></td><td><span class="badge ${{cls}}">${{esc(c.status)}}</span></td><td style="color:var(--muted)">${{esc(c.detail)}}</td></tr>`;
+    html += `<tr><td><b>${{esc(trDyn(c.name))}}</b></td><td><span class="badge ${{cls}}">${{esc(c.status)}}</span></td><td style="color:var(--muted)">${{esc(trDyn(c.detail))}}</td></tr>`;
   }}
   html += `</tbody></table>`;
   return html;

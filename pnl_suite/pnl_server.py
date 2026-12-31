@@ -505,6 +505,14 @@ class PnLHandler(http.server.BaseHTTPRequestHandler):
             self._send_json(mkt_heal.run_self_heal(auto_fix=False))
             return
 
+        if path == "/api/marketing-intel/i18n":
+            if not self._is_staff_authed():
+                self._send_json({"ok": False, "error": "Unauthorized"}, code=401)
+                return
+            lang = (qs.get("lang", ["vi"])[0] or "vi").strip().lower()
+            self._send_json(mkt_intel.translate_marketing_ui_data(lang))
+            return
+
         if path == "/api/marketing-studio":
             if not self._is_staff_authed():
                 self._send_json({"ok": False, "error": "Unauthorized"}, code=401)

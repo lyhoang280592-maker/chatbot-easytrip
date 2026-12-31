@@ -1373,6 +1373,91 @@ def compose_marketing_message(prompt_text="", market="AUTO", channel="Facebook /
     }
 
 
+def translate_marketing_ui_data(target_lang="ko"):
+    """Dịch toàn bộ dữ liệu động (Gaps, Strategy, Tasks, Health, AI Brand) sang tiếng Hàn/Ả Rập thuần 100%, có cache theo hash."""
+    lang = str(target_lang or "").strip().lower()
+    if lang not in ("ko", "ar"):
+        return {"ok": True, "lang": lang, "translations": {}}
+
+    cache_file = OUT_DIR / f"mkt_i18n_cache_{lang}.json"
+    cache = _load_json(cache_file, {})
+    if not isinstance(cache, dict):
+        cache = {}
+
+    strings = set()
+    snap = get_latest_marketing_report(auto_generate=False, refresh_chat=False) or {}
+    st = snap.get("strategy") or {}
+    for r in st.get("management_recommendations", []):
+        for k in ("title", "action", "expected_impact"):
+            if r.get(k): strings.add(str(r[k]).strip())
+    for c in st.get("competitor_moves", []):
+        for k in ("segment", "observation", "counter_move"):
+            if c.get(k): strings.add(str(c[k]).strip())
+    for a in st.get("market_alerts", []):
+        for k in ("headline", "impact"):
+            if a.get(k): strings.add(str(a[k]).strip())
+    for t in st.get("marketing_tasks", []):
+        if t.get("title"): strings.add(str(t["title"]).strip())
+    for p in snap.get("market_posts", []):
+        if p.get("recommended_service"): strings.add(str(p["recommended_service"]).strip())
+
+    studio_file = OUT_DIR / "marketing_posts_studio.json"
+    studio = _load_json(studio_file, {})
+    for g in studio.get("gaps", []):
+        for k in ("issue", "fix", "channel"):
+            if g.get(k): strings.add(str(g[k]).strip())
+    for p in studio.get("posts", []):
+        for k in ("gap_addressed", "vi_summary"):
+            if p.get(k): strings.add(str(p[k]).strip())
+
+    ai_file = OUT_DIR / "ai_brand_audit.json"
+    ai_rep = _load_json(ai_file, {})
+    for c in ai_rep.get("checks", []):
+        for k in ("name", "detail"):
+            if c.get(k): strings.add(str(c[k]).strip())
+    for rec in ai_rep.get("recommendations", []):
+        if rec: strings.add(str(rec).strip())
+    if ai_rep.get("summary_line"):
+        strings.add(str(ai_rep["summary_line"]).strip())
+
+    try:
+        import marketing_self_heal as mkt_heal
+        h_rep = mkt_heal.run_self_heal(auto_fix=False)
+        for c in h_rep.get("checks", []):
+            for k in ("name", "detail"):
+                if c.get(k): strings.add(str(c[k]).strip())
+    except Exception:
+        pass
+
+    missing = [s for s in strings if s and s not in cache]
+    if missing:
+        lang_full = "100% pure natural Korean (한국어, no Vietnamese/English words except brand names Babysitter Vietnam/EasyTrip and URLs)" if lang == "ko" else "100% pure natural Arabic (العربية, no Vietnamese/English words except brand names Babysitter Vietnam/EasyTrip and URLs)"
+        for i in range(0, len(missing), 30):
+            batch = missing[i:i + 30]
+            numbered = {str(idx): txt for idx, txt in enumerate(batch)}
+            prompt = (
+                f"Translate every value in this JSON object from Vietnamese into {lang_full}.\n"
+                "Return ONLY a valid JSON object with the exact same numeric string keys.\n"
+                f"{json.dumps(numbered, ensure_ascii=False)}"
+            )
+            raw_out, _ = _call_llm_text(prompt, temperature=0.1, json_mode=True, timeout_sec=25)
+            if raw_out:
+                try:
+                    raw_out = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_out, flags=re.DOTALL)
+                    parsed = json.loads(raw_out)
+                    if isinstance(parsed, dict):
+                        for idx, orig in enumerate(batch):
+                            tr = str(parsed.get(str(idx)) or "").strip()
+                            if tr:
+                                cache[orig] = tr
+                except Exception:
+                    pass
+        _save_json(cache_file, cache)
+
+    result_map = {s: cache[s] for s in strings if s in cache}
+    return {"ok": True, "lang": lang, "translations": result_map}
+
+
 def get_latest_marketing_report(auto_generate=True, refresh_chat=True):
     snap = _load_json(MKT_SNAPSHOT_FILE, None)
     if snap and isinstance(snap, dict):

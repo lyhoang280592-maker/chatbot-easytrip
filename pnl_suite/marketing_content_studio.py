@@ -100,7 +100,7 @@ def _build_default_gaps_and_posts(report):
             "title": "🚍 Визаран из Нячанга (Лаос Бо-И / Камбоджа Мокбай) — Дети до 9 лет БЕСПЛАТНО!",
             "vi_summary": "Bài tiếng Nga quảng bá lịch xe Visa Run Nha Trang (45D hàng ngày 1.4M, Combo 90D Bờ Y 3.4M, Mộc Bài 4.4M), nhấn mạnh trẻ <9 tuổi miễn phí vé xe & giảm 25% khách Babysitter Vietnam.",
             "body": (
-                "🚍 ВИЗАРАН ИЗ НЯЧАНГА С ОФИЦИАЛЬНОЙ КОМПАНИЕЙ EASY TRIP & VISA (ИНН 4202051389)\n\n"
+                "🚍 ВИЗАРАН ИЗ НЯЧАНГА С ОФИЦИАЛЬНОЙ КОМПАНИЕЙ EASY TRIP & VISA (ИНН 4202015912)\n\n"
                 "Планируете продлить пребывание во Вьетнаме без переплат и рисков? Выбирайте комфортный слипбас и прозрачные цены:\n"
                 "• 🇱🇦 45 дней Бо-И (Лаос) — 1.400.000 ₫ (выезд ежедневно в 21:15 / 21:30)\n"
                 "• 🇱🇦 Комбо 90 дней Бо-И (Слипбас + E-Visa 4ч) — 3.400.000 ₫ (Вт / Чт / Вс)\n"
@@ -112,7 +112,7 @@ def _build_default_gaps_and_posts(report):
                 "#ВизаранНячанг #ВизаВьетнам #EasyTripVisa #Нячанг2026"
             ),
             "banner_headline": "ВИЗАРАН НЯЧАНГ · ОТ 1.4M ₫\nДЕТИ ДО 9 ЛЕТ БЕСПЛАТНО!",
-            "banner_sub": "45D Ежедневно · 90D Комбо 3.4M ₫ · Официально (ИНН 4202051389)",
+            "banner_sub": "45D Ежедневно · 90D Комбо 3.4M ₫ · Официально (ИНН 4202015912)",
             "image_prompt": (
                 "Modern luxury red Vietnamese sleeper bus parked cleanly at twilight along a scenic coastal highway in Nha Trang Vietnam, "
                 "warm golden sunset reflections, glowing turquoise accents, ultra-clean travel photography, high contrast, "
@@ -132,7 +132,7 @@ def _build_default_gaps_and_posts(report):
             "vi_summary": "Bài tiếng Anh đánh trúng khách Âu-Mỹ sắp hết hạn visa: E-Visa khẩn 4h (2.6M ₫), Combo 90D Mộc Bài cho mọi quốc tịch, cam kết hoàn tiền 100%.",
             "body": (
                 "⚡ VISA EXPIRING SOON? DON'T RISK AN OVERSTAY FINE IN VIETNAM!\n\n"
-                "Easy Trip & Visa Co., Ltd (Licensed Tax ID: 4202051389 · Operating since 2015) provides fast, transparent border & e-visa solutions:\n"
+                "Easy Trip & Visa Co., Ltd (Licensed Tax ID: 4202015912 · Operating since 2015) provides fast, transparent border & e-visa solutions:\n"
                 "✅ Urgent 90-Day E-Visa in 4 Hours — 2.600.000 ₫\n"
                 "✅ Nha Trang ⇄ Moc Bai 90D Combo (All Nationalities) — 5.000.000 ₫\n"
                 "✅ Da Nang ⇄ Lao Bao Same-Day 90D Combo — 3.800.000 ₫\n"
@@ -162,7 +162,7 @@ def _build_default_gaps_and_posts(report):
             "vi_summary": "Bài tiếng Hàn đánh vào dịch vụ VIP Airport Fast Track (Cam Ranh, Đà Nẵng, Nội Bài, Tân Sơn Nhất) + E-Visa khẩn 4h + giảm 25% khách Babysitter Vietnam.",
             "body": (
                 "⭐ 나트랑·다낭·하노이·호치민 공항 입국, 1시간 넘게 줄 서지 마세요!\n\n"
-                "정식 등록 법인 Easy Trip & Visa (사업자번호 4202051389)가 빠르고 안전한 입국과 비자 연장을 책임집니다:\n"
+                "정식 등록 법인 Easy Trip & Visa (사업자번호 4202015912)가 빠르고 안전한 입국과 비자 연장을 책임집니다:\n"
                 "• ⚡ 긴급 90일 E-비자 (4시간 발급): 2.600.000 ₫\n"
                 "• 👑 공항 VIP 패스트트랙 (하노이/호치민 1.2M ₫ · 다낭/깜란/푸꾸옥 1.855M ₫)\n"
                 "• 🚌 나트랑 ⇄ 라오스 보이(Bo Y) 비자런 (45일 1.4M ₫ / 90일 콤보 4.0M ₫)\n"
@@ -188,11 +188,11 @@ def _build_default_gaps_and_posts(report):
             "market": "VI",
             "channel": "Facebook / Zalo OA / Đối tác B2B",
             "gap_addressed": "Đẩy mạnh bán chéo hệ sinh thái EasyTrip × Babysitter Vietnam (-25%) & khách đại lý",
-            "title": "🛡️ Easy Trip & Visa (MST 4202051389) — Hệ sinh thái Visa Run, E-Visa & Chăm sóc gia đình quốc tế",
+            "title": "🛡️ Easy Trip & Visa (MST 4202015912) — Hệ sinh thái Visa Run, E-Visa & Chăm sóc gia đình quốc tế",
             "vi_summary": "Bài tiếng Việt giới thiệu pháp lý minh bạch, văn phòng 21 Phan Vinh và đặc quyền giảm 25% khi dùng song hành Easy Trip & Visa × Babysitter Vietnam.",
             "body": (
                 "🛡️ ĐỒNG HÀNH CÙNG DU KHÁCH & CHUYÊN GIA QUỐC TẾ TẠI VIỆT NAM TỪ 2015\n\n"
-                "Công ty TNHH Easy Trip & Visa (MST: 4202051389 · VP 21 Phan Vinh, Nha Trang) cung cấp trọn gói dịch vụ minh bạch 100%:\n"
+                "Công ty TNHH Easy Trip & Visa (MST: 4202015912 · VP 21 Phan Vinh, Nha Trang) cung cấp trọn gói dịch vụ minh bạch 100%:\n"
                 "• 🚌 Xe giường nằm VIP Visa Run: Nha Trang (Bờ Y / Mộc Bài) · Đà Nẵng (Lao Bảo) · Hà Nội (Hữu Nghị)\n"
                 "• ⚡ E-Visa khẩn 1h – 4h & Sửa lỗi E-Visa khẩn cấp\n"
                 "• ⭐ VIP Airport Fast Track tại SGN, HAN, DAD, CXR, PQC\n"
@@ -201,7 +201,7 @@ def _build_default_gaps_and_posts(report):
                 "📞 Hotline / Zalo / WhatsApp 24/7: +84 85 320 1277\n"
                 "#EasyTripVisa #VisaRunNhaTrang #EVisaKhan #BabysitterVietnam"
             ),
-            "banner_headline": "EASY TRIP & VISA · MST 4202051389\nVISA RUN · E-VISA KHẨN 1H–4H",
+            "banner_headline": "EASY TRIP & VISA · MST 4202015912\nVISA RUN · E-VISA KHẨN 1H–4H",
             "banner_sub": "Trẻ < 9 tuổi miễn phí vé xe · Giảm 25% khách Babysitter Vietnam",
             "image_prompt": (
                 "Premium corporate travel banner background featuring a coastal Vietnam sunrise over Nha Trang bay with subtle modern geometric dark-blue overlay, "
@@ -234,7 +234,7 @@ def _generate_posts_with_gemini(report):
     }
 
     prompt = (
-        "Bạn là Giám đốc Marketing (CMO) & Creative Director của Easy Trip & Visa Co., Ltd (MST 4202051389, Nha Trang, Việt Nam). "
+        "Bạn là Giám đốc Marketing (CMO) & Creative Director của Easy Trip & Visa Co., Ltd (MST 4202015912, Nha Trang, Việt Nam). "
         "Dịch vụ chính: Xe buýt Visa Run (Nha Trang - Bờ Y 1.4M/3.4M RU/4.0M EN; Mộc Bài 4.4M RU/5.0M EN; Đà Nẵng Lao Bảo 950k/3.8M; Hà Nội Hữu Nghị 1.2M/3.4M), "
         "E-Visa khẩn 1h-4h (4h: 2.0M RU / 2.6M EN-KR / 4.1M AR), VIP Airport Fast Track (1.2M-1.855M), trẻ <9t miễn phí vé xe, giảm 25% cho khách Babysitter Vietnam. "
         "KHÔNG đề cập vé máy bay, taxi hay thuê xe máy.\n"
@@ -389,7 +389,7 @@ def recommend_brand_assets_for_post(post, limit=6):
     )
     is_evisa = any(k in title_l for k in ("e-visa", "evisa", "e-비자", "overstay")) or any(k in text_blob for k in ("e-visa", "evisa", "e-비자", "overstay", "khẩn 4h", "urgent"))
     is_bus = any(k in text_blob for k in ("bus", "sleeper", "слипбас", "автобус", "xe buýt", "xe giường", "visarun", "визаран", "비자런", "border"))
-    is_family = any(k in text_blob for k in ("babysitter", "gia đình", "family", "trẻ", "дети", "văn phòng", "21 phan vinh", "mst", "4202051389", "pháp lý"))
+    is_family = any(k in text_blob for k in ("babysitter", "gia đình", "family", "trẻ", "дети", "văn phòng", "21 phan vinh", "mst", "4202015912", "pháp lý"))
     is_mocbai = any(k in text_blob for k in ("moc bai", "mộc bài", "мокбай", "cambodia", "campuchia"))
     is_laos = any(k in text_blob for k in ("bo y", "bờ y", "бо-и", "lao bao", "lao bảo", "laos", "lào", "лаос"))
 
@@ -581,7 +581,7 @@ def _apply_easytrip_branding(base_img, post, overlay_text=True):
 
     # 4. Thanh chân thương hiệu cố định
     draw.rounded_rectangle([(56, 954), (1024, 1020)], radius=18, fill=(10, 18, 34, 235), outline=(72, 216, 216, 190), width=2)
-    draw.text((86, 973), "easytripvisa.com  |  Hotline/WA: +84 85 320 1277  |  MST: 4202051389", font=f_foot, fill=(72, 216, 216, 255))
+    draw.text((86, 973), "easytripvisa.com  |  Hotline/WA: +84 85 320 1277  |  MST: 4202015912", font=f_foot, fill=(72, 216, 216, 255))
 
     return img.convert("RGB")
 
