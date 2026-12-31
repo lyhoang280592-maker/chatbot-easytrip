@@ -376,7 +376,7 @@ const MKT_I18N = {{
     navOps: 'Vận hành', navThuChi: 'Thu / Chi', btnScanNow: '🔄 Quét thị trường ngay', btnPreviewTg: '👁️ Xem tin Telegram', btnSendTg: '📨 Nhắc việc Telegram',
     tgModalTitle: '👁️ Xem trước tin nhắn nhắc việc Marketing (14:00 / 22:00)', btnClose: 'Đóng',
     optAllMkt: 'Tất cả 6 thị trường', optEN: 'Quốc tế (EN)', optKO: 'Hàn Quốc (KO)', optAR: 'Ả Rập & UAE (AR)', optRU: 'Nga & CIS (RU)', optZH: 'Trung Quốc (ZH)', optVI: 'Chính sách VN (VI)',
-    cmpTitle: '💬 AI Soạn Tin Nhắn / Thông Báo Khách Hàng (Chuẩn MXH + Link Web Chính Thức)',
+    cmpTitle: '💬 AI Soạn Tin Nhắn / Thông Báo Khách Hàng (Sáng tạo tự do + Link Web)',
     cmpOptAuto: '🌐 Tự nhận diện ngôn ngữ', cmpOptVI: '🇻🇳 Tiếng Việt (VI)', cmpOptEN: '🇬🇧 English (EN)', cmpOptRU: '🇷🇺 Русский (RU)', cmpOptKO: '🇰🇷 한국어 (KO)', cmpOptAR: '🇸🇦 العربية (AR)', cmpOptZH: '🇨🇳 中文 (ZH)',
     cmpChFB: '📘 Facebook / Fanpage', cmpChTG: '✈️ Telegram / Nhóm', cmpChChat: '💬 Zalo / WhatsApp / KakaoTalk', cmpChWeb: '📣 Thông báo Web / Email',
     cmpSvcAuto: '🎯 Tự chọn dịch vụ & link', cmpSvcVisa: '🛂 EasyTrip Visa & Visa Run (/visa/)', cmpSvcBSV: '👶 Babysitter Vietnam (/)', cmpSvcOverstay: '🚨 Overstay Khẩn cấp', cmpSvcFT: '⚡ VIP Airport Fast Track',

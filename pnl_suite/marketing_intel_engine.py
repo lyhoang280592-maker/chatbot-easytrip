@@ -252,8 +252,31 @@ def update_watchlist(telegram_channels=None, rss_queries=None, auto_keywords=Non
     return wl
 
 
-def _call_llm_text(prompt, temperature=0.45, json_mode=False, timeout_sec=20):
-    """Gọi AI đa nhà cung cấp: ưu tiên Gemini REST API -> fallback Groq (Llama 3.3 70B) để không bao giờ rớt về rule_based nếu có key."""
+def _call_llm_text(prompt, temperature=0.55, json_mode=False, timeout_sec=20):
+    """Gọi AI đa nhà cung cấp qua httpx: Gemini -> DeepSeek -> Groq để đảm bảo không rớt về rule_based trên Render."""
+    try:
+        import httpx
+    except Exception:
+        httpx = None
+
+    def _post_json(url, payload_dict, headers_dict):
+        if httpx is not None:
+            with httpx.Client(timeout=timeout_sec) as client:
+                r = client.post(url, json=payload_dict, headers=headers_dict)
+                if r.status_code == 200:
+                    return r.json()
+                print(f"⚠️ LLM HTTP {r.status_code} ({url.split('/')[2]}): {r.text[:160]}")
+                return None
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload_dict, ensure_ascii=False).encode("utf-8"),
+            headers=headers_dict,
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+
+    # 1. Gemini
     gem_key = (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or getattr(qa, "GEMINI_API_KEY", "") or "").strip()
     if gem_key:
         candidate_models = list(dict.fromkeys([
@@ -262,44 +285,51 @@ def _call_llm_text(prompt, temperature=0.45, json_mode=False, timeout_sec=20):
         gen_cfg = {"temperature": temperature}
         if json_mode:
             gen_cfg["responseMimeType"] = "application/json"
-        raw_payload = json.dumps({"contents": [{"parts": [{"text": prompt}]}], "generationConfig": gen_cfg}, ensure_ascii=False).encode("utf-8")
         for model_name in candidate_models:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={gem_key}"
             try:
-                req = urllib.request.Request(url, data=raw_payload, headers={"Content-Type": "application/json"}, method="POST")
-                with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
-                    res = json.loads(resp.read().decode("utf-8"))
-                txt = res["candidates"][0]["content"]["parts"][0]["text"].strip()
-                if txt:
-                    return txt, f"gemini:{model_name}"
+                res = _post_json(url, {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": gen_cfg}, {"Content-Type": "application/json"})
+                if res:
+                    txt = res["candidates"][0]["content"]["parts"][0]["text"].strip()
+                    if txt:
+                        return txt, f"gemini:{model_name}"
             except Exception as e:
                 print(f"⚠️ Gemini ({model_name}) lỗi: {e}")
 
-    groq_raw = f"{os.environ.get('GROQ_API_KEYS', '')},{os.environ.get('GROQ_API_KEY', '')}"
-    groq_keys = [k.strip() for k in groq_raw.split(",") if k.strip()]
-    for gkey in groq_keys[:3]:
-        for gmodel in ("llama-3.3-70b-versatile", "llama-3.1-8b-instant"):
+    # 2. DeepSeek
+    ds_key = (os.environ.get("DEEPSEEK_API_KEY") or "").strip()
+    if ds_key:
+        for dmodel in list(dict.fromkeys([m for m in (os.environ.get("DEEPSEEK_MODEL", "").strip(), "deepseek-chat") if m])):
             try:
-                body = {
-                    "model": gmodel,
-                    "messages": [{"role": "user", "content": prompt}],
-                    "temperature": temperature,
-                }
+                body = {"model": dmodel, "messages": [{"role": "user", "content": prompt}], "temperature": temperature}
                 if json_mode:
                     body["response_format"] = {"type": "json_object"}
-                req = urllib.request.Request(
-                    "https://api.groq.com/openai/v1/chat/completions",
-                    data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
-                    headers={"Content-Type": "application/json", "Authorization": f"Bearer {gkey}", "User-Agent": "EasyTrip-MarketCopilot/1.0"},
-                    method="POST",
-                )
-                with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
-                    res = json.loads(resp.read().decode("utf-8"))
-                txt = res["choices"][0]["message"]["content"].strip()
-                if txt:
-                    return txt, f"groq:{gmodel}"
+                res = _post_json("https://api.deepseek.com/chat/completions", body, {"Content-Type": "application/json", "Authorization": f"Bearer {ds_key}"})
+                if res:
+                    txt = res["choices"][0]["message"]["content"].strip()
+                    if txt:
+                        return txt, f"deepseek:{dmodel}"
+            except Exception as e:
+                print(f"⚠️ DeepSeek ({dmodel}) lỗi: {e}")
+
+    # 3. Groq
+    groq_raw = f"{os.environ.get('GROQ_API_KEYS', '')},{os.environ.get('GROQ_API_KEY', '')}"
+    groq_keys = [k.strip() for k in groq_raw.split(",") if k.strip()]
+    groq_models = list(dict.fromkeys([m for m in (os.environ.get("GROQ_MODEL", "").strip(), "llama-3.3-70b-versatile", "openai/gpt-oss-120b", "llama-3.1-8b-instant") if m]))
+    for gkey in groq_keys[:3]:
+        for gmodel in groq_models:
+            try:
+                body = {"model": gmodel, "messages": [{"role": "user", "content": prompt}], "temperature": temperature}
+                if json_mode:
+                    body["response_format"] = {"type": "json_object"}
+                res = _post_json("https://api.groq.com/openai/v1/chat/completions", body, {"Content-Type": "application/json", "Authorization": f"Bearer {gkey}"})
+                if res:
+                    txt = res["choices"][0]["message"]["content"].strip()
+                    if txt:
+                        return txt, f"groq:{gmodel}"
             except Exception as e:
                 print(f"⚠️ Groq ({gmodel}) lỗi: {e}")
+
     return "", "rule_based"
 
 
@@ -1324,22 +1354,15 @@ def compose_marketing_message(prompt_text="", market="AUTO", channel="Facebook /
     target_lang_name = lang_names.get(mkt, "Tiếng Việt")
 
     ai_prompt = (
-        f"Bạn là Giám đốc Thương hiệu & Content của Công ty TNHH Babysitter Vietnam & Easy Trip & Visa.\n"
-        f"Hãy viết 1 bài đăng / tin nhắn gửi khách hàng bằng ngôn ngữ: {target_lang_name}.\n"
-        f"Kênh sử dụng: {channel}.\n"
-        f"Dịch vụ chính: {svc_name}.\n"
-        f"YÊU CẦU TỪ CHỦ DOANH NGHIỆP: {req_txt}\n\n"
-        "TIÊU CHUẨN CHẤT LƯỢNG:\n"
-        "1. Văn phong tự nhiên, chân thành, có cảm xúc con người (KHÔNG viết kiểu văn mẫu sáo rỗng, KHÔNG lặp khẩu hiệu cứng nhắc).\n"
-        "2. Bố cục chuẩn mạng xã hội:\n"
-        "   - Dòng đầu: Hook / Lời mở đầu chạm cảm xúc hoặc đánh trúng nhu cầu (có 1-2 emoji tinh tế).\n"
-        "   - Thân bài: 2 đoạn ngắn hoặc 3 ý cốt lõi bám sát đúng nội dung yêu cầu ở trên (giữ nguyên tên người/chức danh/sự kiện nếu người dùng có nêu).\n"
-        f"   - Kêu gọi hành động (CTA) mềm mại + chèn chính xác link: {website_url}\n"
-        "   - Cuối bài: 3-5 hashtag gọn đẹp.\n"
-        "3. Chỉ trả về đúng nội dung bài viết hoàn chỉnh để copy đăng ngay, không thêm lời giải thích."
+        f"Bạn là người sáng tạo nội dung tự do cho Babysitter Vietnam & Easy Trip & Visa.\n"
+        f"Hãy viết bằng ngôn ngữ: {target_lang_name} (cho kênh {channel}).\n"
+        f"Yêu cầu từ người dùng: {req_txt}\n\n"
+        f"Hãy tự do sáng tạo một nội dung thật hay, tự nhiên, giàu cảm xúc, đúng ngữ cảnh như người thật viết — "
+        f"không cần tuân theo khuôn mẫu cứng nhắc hay khẩu hiệu bán hàng sáo rỗng. "
+        f"Cuối bài khéo léo đính kèm link trang web chính thức: {website_url}"
     )
 
-    content, engine = _call_llm_text(ai_prompt, temperature=0.55, json_mode=False, timeout_sec=20)
+    content, engine = _call_llm_text(ai_prompt, temperature=0.85, json_mode=False, timeout_sec=22)
 
     if not content:
         if mkt == "VI":
