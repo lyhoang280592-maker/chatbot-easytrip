@@ -282,6 +282,7 @@ let TRAFFIC_DATA = null;
 let COPILOT_ITEMS = [];
 let HEALTH_DATA = null;
 let COPILOT_FILTER = 'ALL';
+let COMPOSE_STATE = {{ prompt: '', market: 'AUTO', channel: 'Facebook / Fanpage', service: 'AUTO', result: '', url: '', engine: '' }};
 let BRAND_ASSETS = [];
 let COMP_VISUALS = [];
 let PICKER_POST_ID = null;
@@ -723,12 +724,56 @@ function renderTasks() {{
 }}
 
 function renderStudio() {{
-  if (!STUDIO) return `<div class="empty">${{esc(tMkt('loading'))}}</div>`;
+  const csBox = `<div class="sec-title" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:rgba(56,189,248,0.08);">
+    <span>💬 AI Soạn Tin Nhắn / Thông Báo Khách Hàng (Chuẩn MXH + Link Web Chính Thức)</span>
+  </div>
+  <div style="padding:14px;border-bottom:1px solid var(--border);background:rgba(15,23,42,0.55);">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-bottom:8px;">
+      <select id="cmpMarket" class="btn" onchange="COMPOSE_STATE.market=this.value">
+        <option value="AUTO" ${{COMPOSE_STATE.market==='AUTO'?'selected':''}}>🌐 Tự nhận diện ngôn ngữ</option>
+        <option value="VI" ${{COMPOSE_STATE.market==='VI'?'selected':''}}>🇻🇳 Tiếng Việt (VI)</option>
+        <option value="EN" ${{COMPOSE_STATE.market==='EN'?'selected':''}}>🇬🇧 English (EN)</option>
+        <option value="RU" ${{COMPOSE_STATE.market==='RU'?'selected':''}}>🇷🇺 Русский (RU)</option>
+        <option value="KO" ${{COMPOSE_STATE.market==='KO'?'selected':''}}>🇰🇷 한국어 (KO)</option>
+        <option value="AR" ${{COMPOSE_STATE.market==='AR'?'selected':''}}>🇸🇦 العربية (AR)</option>
+        <option value="ZH" ${{COMPOSE_STATE.market==='ZH'?'selected':''}}>🇨🇳 中文 (ZH)</option>
+      </select>
+      <select id="cmpChannel" class="btn" onchange="COMPOSE_STATE.channel=this.value">
+        <option value="Facebook / Fanpage" ${{COMPOSE_STATE.channel==='Facebook / Fanpage'?'selected':''}}>📘 Facebook / Fanpage</option>
+        <option value="Telegram / Channel" ${{COMPOSE_STATE.channel==='Telegram / Channel'?'selected':''}}>✈️ Telegram / Nhóm</option>
+        <option value="Zalo / WhatsApp / KakaoTalk" ${{COMPOSE_STATE.channel==='Zalo / WhatsApp / KakaoTalk'?'selected':''}}>💬 Zalo / WhatsApp / KakaoTalk</option>
+        <option value="Email / Thông báo Web" ${{COMPOSE_STATE.channel==='Email / Thông báo Web'?'selected':''}}>📣 Thông báo Web / Email</option>
+      </select>
+      <select id="cmpService" class="btn" onchange="COMPOSE_STATE.service=this.value">
+        <option value="AUTO" ${{COMPOSE_STATE.service==='AUTO'?'selected':''}}>🎯 Tự chọn dịch vụ &amp; link</option>
+        <option value="VISA" ${{COMPOSE_STATE.service==='VISA'?'selected':''}}>🛂 EasyTrip Visa &amp; Visa Run (/visa/)</option>
+        <option value="BABYSITTER" ${{COMPOSE_STATE.service==='BABYSITTER'?'selected':''}}>👶 Babysitter Vietnam (/)</option>
+        <option value="OVERSTAY" ${{COMPOSE_STATE.service==='OVERSTAY'?'selected':''}}>🚨 Overstay Khẩn cấp</option>
+        <option value="FAST_TRACK" ${{COMPOSE_STATE.service==='FAST_TRACK'?'selected':''}}>⚡ VIP Airport Fast Track</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;">
+      <textarea id="composePrompt" rows="2" oninput="COMPOSE_STATE.prompt=this.value" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter')composeAiMessage(document.getElementById('btnComposeAi'))" style="flex:1;min-width:250px;background:#070b14;color:#f1f5f9;border:1px solid var(--border);border-radius:8px;padding:9px;font-size:13px;font-family:inherit;" placeholder="Nhập yêu cầu cho AI (vd: Thông báo lịch xe Visa Run Mộc Bài lễ 30/4 giảm 10% cho khách đặt sớm, hoặc tin nhắn nhắc khách gia hạn E-Visa)…">${{esc(COMPOSE_STATE.prompt)}}</textarea>
+      <button class="btn btn-primary" id="btnComposeAi" onclick="composeAiMessage(this)" style="min-width:140px;font-weight:700;">✨ AI Soạn Ngay</button>
+    </div>
+    ${{COMPOSE_STATE.result ? `<div style="margin-top:10px;background:#070b14;border:1px solid rgba(56,189,248,0.4);border-radius:9px;padding:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+        <span style="font-size:12px;color:#38bdf8;font-weight:700;">✅ Kết quả AI (${{esc(COMPOSE_STATE.market)}} · ${{esc(COMPOSE_STATE.channel)}} · ${{esc(COMPOSE_STATE.engine)}})</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          ${{COMPOSE_STATE.url ? `<a class="btn" style="padding:4px 9px;font-size:11.5px;text-decoration:none;" target="_blank" href="${{esc(COMPOSE_STATE.url)}}">🔗 Mở link web</a>` : ''}}
+          <button class="btn btn-primary" style="padding:4px 10px;font-size:11.5px;" onclick="copyComposedText()">📋 Copy gửi khách</button>
+        </div>
+      </div>
+      <textarea id="composeResult" rows="7" oninput="COMPOSE_STATE.result=this.value" style="width:100%;background:#0b1220;color:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:9px;font-size:13px;line-height:1.55;font-family:inherit;">${{esc(COMPOSE_STATE.result)}}</textarea>
+    </div>` : ''}}
+  </div>`;
+
+  if (!STUDIO) return csBox + `<div class="empty">${{esc(tMkt('loading'))}}</div>`;
   const gaps = STUDIO.gaps || [];
   const allPosts = STUDIO.posts || [];
   const posts = allPosts.filter(p => STUDIO_FILTER === 'ALL' || (p.status || 'DRAFT') === STUDIO_FILTER);
 
-  let html = `<div class="sec-title" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+  let html = csBox + `<div class="sec-title" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
     <span>${{esc(tMkt('secGaps'))}} (${{gaps.length}})</span>
     ${{IS_ADMIN ? `<button class="btn btn-primary" style="padding:6px 11px;font-size:12px;" onclick="generateStudioNow()">${{esc(tMkt('btnGenStudio'))}}</button>` : ''}}
   </div>`;
@@ -1242,7 +1287,50 @@ function applyData(rep) {{
   document.getElementById('kTasks').textContent = `${{s.pending_tasks_count || 0}} / ${{s.total_tasks_count || 0}}`;
   document.getElementById('cPosts').textContent = s.market_posts_count || 0;
   document.getElementById('cTasks').textContent = s.pending_tasks_count || 0;
-  render();
+  const activeTag = document.activeElement && document.activeElement.tagName;
+  if (!(TAB === 'studio' && (activeTag === 'TEXTAREA' || activeTag === 'INPUT' || activeTag === 'SELECT'))) {{
+    render();
+  }}
+}}
+
+async function composeAiMessage(btn) {{
+  const prompt = (document.getElementById('composePrompt').value || '').trim();
+  const market = document.getElementById('cmpMarket').value || 'AUTO';
+  const channel = document.getElementById('cmpChannel').value || 'Facebook / Fanpage';
+  const service = document.getElementById('cmpService').value || 'AUTO';
+  COMPOSE_STATE.prompt = prompt;
+  COMPOSE_STATE.market = market;
+  COMPOSE_STATE.channel = channel;
+  COMPOSE_STATE.service = service;
+  if (!prompt) {{ showToast('⚠️ Hãy nhập yêu cầu để AI soạn nội dung!'); return; }}
+  if (btn) btn.disabled = true;
+  showToast('✨ AI đang soạn tin nhắn chuẩn MXH & gắn link web…');
+  try {{
+    const res = await safeJsonFetch('/api/marketing-intel/compose', {{
+      method: 'POST', headers: {{'Content-Type':'application/json'}},
+      body: JSON.stringify({{ prompt, market, channel, service }})
+    }}, 30000);
+    if (res.ok) {{
+      COMPOSE_STATE.result = res.data.content || '';
+      COMPOSE_STATE.url = res.data.website_url || '';
+      COMPOSE_STATE.engine = res.data.engine || 'ai';
+      COMPOSE_STATE.market = res.data.market || market;
+      render();
+      showToast('✅ AI đã soạn xong mẫu tin nhắn kèm link web!');
+    }} else {{
+      showToast('⚠️ ' + ((res.data && res.data.error) || 'Lỗi soạn nội dung'));
+    }}
+  }} catch (e) {{
+    showToast('⚠️ Lỗi kết nối khi gọi AI');
+  }} finally {{
+    if (btn) btn.disabled = false;
+  }}
+}}
+
+function copyComposedText() {{
+  const el = document.getElementById('composeResult');
+  const txt = el ? el.value : COMPOSE_STATE.result;
+  if (txt) navigator.clipboard.writeText(txt).then(() => showToast('📋 Đã copy nội dung kèm link web!'));
 }}
 
 async function safeJsonFetch(url, opts, timeoutMs = 25000) {{

@@ -889,6 +889,20 @@ class PnLHandler(http.server.BaseHTTPRequestHandler):
                 self._send_json(res)
                 return
 
+            if path == "/api/marketing-intel/compose":
+                if not self._is_staff_authed():
+                    self._send_json({"ok": False, "error": "Unauthorized"}, code=401)
+                    return
+                payload = json.loads(raw) if raw.strip() else {}
+                res = mkt_intel.compose_marketing_message(
+                    prompt_text=payload.get("prompt", ""),
+                    market=payload.get("market", "AUTO"),
+                    channel=payload.get("channel", "Facebook / Telegram / Zalo"),
+                    service=payload.get("service", "AUTO"),
+                )
+                self._send_json(res, code=200 if res.get("ok") else 400)
+                return
+
             if path == "/api/marketing-intel/task":
                 if not self._is_staff_authed():
                     self._send_json({"ok": False, "error": "Unauthorized"}, code=401)

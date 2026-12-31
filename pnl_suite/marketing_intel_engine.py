@@ -1176,6 +1176,144 @@ def update_comment_status(comment_id, status="COMMENTED"):
     return updated
 
 
+def compose_marketing_message(prompt_text="", market="AUTO", channel="Facebook / Telegram / Zalo", service="AUTO"):
+    """AI soạn mẫu tin nhắn / thông báo gửi khách hàng chuẩn cấu trúc content MXH + luôn kèm link web chính thức."""
+    req_txt = str(prompt_text or "").strip()
+    if not req_txt:
+        return {"ok": False, "error": "Vui lòng nhập yêu cầu cần AI soạn."}
+
+    mkt = str(market or "AUTO").strip().upper()
+    if mkt == "AUTO":
+        if re.search(r"[А-Яа-яЁё]", req_txt):
+            mkt = "RU"
+        elif re.search(r"[가-힣]", req_txt):
+            mkt = "KO"
+        elif re.search(r"[\u0600-\u06FF]", req_txt):
+            mkt = "AR"
+        elif re.search(r"[\u4e00-\u9fff]", req_txt):
+            mkt = "ZH"
+        elif re.search(r"[àáạảãâầấậẩẫăằắặẳẵđ]", req_txt.lower()):
+            mkt = "VI"
+        else:
+            mkt = "EN"
+
+    lang_slug = f"{mkt.lower()}/" if mkt in ("VI", "RU", "KO", "AR", "ZH") else ""
+    svc = str(service or "AUTO").strip().upper()
+    low = req_txt.lower()
+    if svc == "AUTO":
+        if any(k in low for k in ("babysitter", "nanny", "bảo mẫu", "trông trẻ", "няня", "베이비시터", "保姆", "جليسة")):
+            svc = "BABYSITTER"
+        elif any(k in low for k in ("overstay", "quá hạn", "nđ 282", "nghị định 282", "просроч", "만료")):
+            svc = "OVERSTAY"
+        elif any(k in low for k in ("fast track", "fasttrack", "sân bay", "аэропорт", "공항")):
+            svc = "FAST_TRACK"
+        else:
+            svc = "VISA"
+
+    if svc == "BABYSITTER":
+        base_url = f"https://www.babysittervietnam.com/{lang_slug}"
+        svc_name = "Babysitter Vietnam"
+    elif svc == "OVERSTAY":
+        base_url = f"https://www.babysittervietnam.com/visa/{lang_slug}?service=legal_overstay_support"
+        svc_name = "Hỗ trợ Overstay Khẩn cấp"
+    elif svc == "FAST_TRACK":
+        base_url = f"https://www.babysittervietnam.com/visa/{lang_slug}?service=fasttrack_vip"
+        svc_name = "VIP Airport Fast Track"
+    else:
+        base_url = f"https://www.babysittervietnam.com/visa/{lang_slug}"
+        svc_name = "EasyTrip Visa & Visa Run"
+
+    sep = "&" if "?" in base_url else "?"
+    ch_slug = re.sub(r"[^a-z0-9]+", "_", str(channel or "social").lower()).strip("_")[:20] or "social"
+    website_url = f"{base_url}{sep}utm_source={ch_slug}&utm_medium=ai_composer&utm_campaign={svc.lower()}"
+
+    lang_names = {
+        "VI": "Tiếng Việt",
+        "EN": "English",
+        "RU": "Russian (Русский)",
+        "KO": "Korean (한국어)",
+        "AR": "Arabic (العربية)",
+        "ZH": "Simplified Chinese (简体中文)",
+    }
+    target_lang_name = lang_names.get(mkt, "Tiếng Việt")
+
+    ai_prompt = (
+        f"Bạn là chuyên gia Content Marketing của Công ty TNHH Babysitter Vietnam & EasyTrip Visa.\n"
+        f"Hãy soạn 1 mẫu tin nhắn / thông báo / bài đăng gửi khách hàng bằng ngôn ngữ: {target_lang_name}.\n"
+        f"Kênh đăng/gửi: {channel}.\n"
+        f"Dịch vụ liên quan: {svc_name}.\n"
+        f"YÊU CẦU CỦA QUẢN LÝ: {req_txt}\n\n"
+        "QUY TẮC BẮT BUỘC:\n"
+        "1. Đúng cấu trúc content mạng xã hội chuyên nghiệp:\n"
+        "   - Dòng 1: Hook / Tiêu đề thu hút (có 1-2 emoji phù hợp).\n"
+        "   - Phần thân: 3-4 gạch đầu dòng rõ ràng, ngắn gọn, dễ đọc trên điện thoại, nêu đúng lợi ích & minh bạch.\n"
+        f"   - CTA + Link trang web chính thức: BẮT BUỘC chèn chính xác link {website_url}\n"
+        "   - Cuối bài: 3-5 hashtag phù hợp.\n"
+        "2. Không bịa đặt giá sai lệch, không dùng từ ngữ spam.\n"
+        "3. Trả về trực tiếp nội dung hoàn chỉnh sẵn sàng copy gửi khách (không thêm lời giải thích thừa)."
+    )
+
+    api_key = os.environ.get("GEMINI_API_KEY", qa.GEMINI_API_KEY).strip()
+    content = ""
+    engine = "rule_based"
+    if api_key:
+        candidate_models = list(dict.fromkeys([
+            m for m in (os.environ.get("GEMINI_MODEL", "").strip(), "gemini-2.5-flash", "gemini-3.6-flash") if m
+        ]))
+        payload = {
+            "contents": [{"parts": [{"text": ai_prompt}]}],
+            "generationConfig": {"temperature": 0.45},
+        }
+        raw_payload = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        for model_name in candidate_models:
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
+            try:
+                req = urllib.request.Request(url, data=raw_payload, headers={"Content-Type": "application/json"}, method="POST")
+                with urllib.request.urlopen(req, timeout=20) as resp:
+                    res = json.loads(resp.read().decode("utf-8"))
+                txt = res["candidates"][0]["content"]["parts"][0]["text"].strip()
+                if txt:
+                    content = txt
+                    engine = f"gemini:{model_name}"
+                    break
+            except Exception:
+                continue
+
+    if not content:
+        if mkt == "VI":
+            content = (
+                f"📣 THÔNG BÁO TỪ {svc_name.upper()}\n\n"
+                f"{req_txt}\n\n"
+                f"✅ Thông tin minh bạch — không phí ẩn\n"
+                f"✅ Hỗ trợ nhanh chóng đa ngôn ngữ 24/7\n"
+                f"✅ Đặt lịch & xem chi tiết trực tuyến ngay bên dưới\n\n"
+                f"👉 Xem chi tiết & đặt lịch tại: {website_url}\n\n"
+                f"#EasyTripVietnam #BabysitterVietnam #VietnamVisa #VisaRun"
+            )
+        else:
+            content = (
+                f"📣 UPDATE FROM {svc_name.upper()}\n\n"
+                f"{req_txt}\n\n"
+                f"✅ 100% transparent pricing — zero hidden fees\n"
+                f"✅ Fast multilingual support 24/7\n"
+                f"✅ Instant online booking & verified schedule\n\n"
+                f"👉 Check details & book here: {website_url}\n\n"
+                f"#EasyTripVietnam #BabysitterVietnam #VietnamVisa #VisaRun"
+            )
+    elif website_url not in content:
+        content = f"{content}\n\n👉 {website_url}"
+
+    return {
+        "ok": True,
+        "market": mkt,
+        "channel": channel,
+        "service": svc_name,
+        "website_url": website_url,
+        "engine": engine,
+        "content": content,
+    }
+
+
 def get_latest_marketing_report(auto_generate=True):
     snap = _load_json(MKT_SNAPSHOT_FILE, None)
     if snap and isinstance(snap, dict):
