@@ -23,7 +23,11 @@ import urllib.request
 from collections import defaultdict
 
 BASE_DIR = pathlib.Path(__file__).resolve().parent
-DEFAULT_DB_PATH = BASE_DIR.parent / "backend" / "easytrip_chat.db"
+DEFAULT_DB_PATH = (
+    BASE_DIR.parent / "easytrip_chat.db"
+    if (BASE_DIR.parent / "easytrip_chat.db").exists()
+    else BASE_DIR.parent / "backend" / "easytrip_chat.db"
+)
 
 CHATBOT_API_BASE_URL = os.environ.get("CHATBOT_API_BASE_URL", "https://chatbot-easytrip.onrender.com").rstrip("/")
 INTERNAL_SYNC_KEY = os.environ.get("INTERNAL_SYNC_KEY", "").strip()
@@ -68,9 +72,14 @@ REPLY_ROLES = {"assistant", "bot", "staff", "admin", "agent", "sale", "cskh"}
 
 
 def resolve_crm_db_path():
-    custom = os.environ.get("CRM_SQLITE_PATH", "").strip()
-    if custom:
-        return pathlib.Path(custom)
+    for env_name in ("CRM_SQLITE_PATH", "DATABASE_PATH"):
+        custom = os.environ.get(env_name, "").strip()
+        if custom:
+            p = pathlib.Path(custom)
+            if p.exists() or env_name == "CRM_SQLITE_PATH":
+                return p
+    if (BASE_DIR.parent / "easytrip_chat.db").exists():
+        return BASE_DIR.parent / "easytrip_chat.db"
     return DEFAULT_DB_PATH
 
 
@@ -99,6 +108,10 @@ def _norm_platform(p):
         return "Website"
     if "whats" in p_l or p_l == "wa":
         return "WhatsApp"
+    if "kakao" in p_l:
+        return "KakaoTalk"
+    if "insta" in p_l or p_l == "ig":
+        return "Instagram"
     return (p or "Khác").strip().title()
 
 

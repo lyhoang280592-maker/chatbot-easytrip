@@ -282,6 +282,9 @@ let TRAFFIC_DATA = null;
 let COPILOT_ITEMS = [];
 let HEALTH_DATA = null;
 let COPILOT_FILTER = 'ALL';
+let CHAT_CHAN_FILTER = 'ALL';
+let CHAT_TOPIC_FILTER = 'ALL';
+let CHAT_QUERY = '';
 let COMPOSE_STATE = {{ prompt: '', market: 'AUTO', channel: 'Facebook / Fanpage', service: 'AUTO', result: '', url: '', engine: '' }};
 let BRAND_ASSETS = [];
 let COMP_VISUALS = [];
@@ -675,14 +678,38 @@ function renderChat() {{
   }}
   html += '</div></div>';
 
-  const qs = cs.recent_customer_questions || [];
+  const allQs = cs.recent_customer_questions || [];
+  const chans = [...new Set(['Telegram', 'Facebook', 'Zalo', 'WhatsApp', 'KakaoTalk', 'Website', ...allQs.map(q => q.platform).filter(Boolean)])];
+  const topicOpts = (cs.topics || []).map(t => t.label);
+  const qs = allQs.filter(q => {{
+    if (CHAT_CHAN_FILTER !== 'ALL' && q.platform !== CHAT_CHAN_FILTER) return false;
+    if (CHAT_TOPIC_FILTER !== 'ALL' && !(q.topics || []).includes(CHAT_TOPIC_FILTER)) return false;
+    if (CHAT_QUERY && !String(q.text || '').toLowerCase().includes(CHAT_QUERY.toLowerCase())) return false;
+    return true;
+  }});
+
+  html += `<div class="sec-title" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+    <span>${{esc(tMkt('chatRecentQs'))}} (${{qs.length}}/${{allQs.length}})</span>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <select class="btn" onchange="CHAT_CHAN_FILTER=this.value;render()">
+        <option value="ALL" ${{CHAT_CHAN_FILTER==='ALL'?'selected':''}}>Tất cả kênh (TG/FB/Zalo/WA/Kakao)</option>
+        ${{chans.map(c => `<option value="${{esc(c)}}" ${{CHAT_CHAN_FILTER===c?'selected':''}}>${{esc(c)}}</option>`).join('')}}
+      </select>
+      <select class="btn" onchange="CHAT_TOPIC_FILTER=this.value;render()">
+        <option value="ALL" ${{CHAT_TOPIC_FILTER==='ALL'?'selected':''}}>Tất cả chủ đề</option>
+        ${{topicOpts.map(tp => `<option value="${{esc(tp)}}" ${{CHAT_TOPIC_FILTER===tp?'selected':''}}>${{esc(tp)}}</option>`).join('')}}
+      </select>
+      <input class="wl-input" style="min-width:160px;padding:5px 9px;" value="${{esc(CHAT_QUERY)}}" oninput="CHAT_QUERY=this.value;render()" placeholder="Tìm từ khóa chat…">
+    </div>
+  </div>`;
   if (qs.length) {{
-    html += `<div class="sec-title">${{esc(tMkt('chatRecentQs'))}}</div>`;
     html += `<table><thead><tr><th>${{esc(tMkt('thChan'))}}</th><th>${{esc(tMkt('thTime'))}}</th><th>${{esc(tMkt('thQ'))}}</th><th>${{esc(tMkt('thNeed'))}}</th></tr></thead><tbody>`;
     for (const q of qs) {{
       html += `<tr><td><span class="badge b-gray">${{esc(q.platform)}}</span></td><td style="color:var(--muted);white-space:nowrap">${{esc(q.created_at)}}</td><td>${{esc(q.text)}}</td><td>${{(q.topics || []).map(x => `<span class="badge b-amber">${{esc(x)}}</span>`).join('')}}</td></tr>`;
     }}
     html += '</tbody></table>';
+  }} else {{
+    html += `<div class="empty">${{esc(tMkt('emptyPosts'))}}</div>`;
   }}
   return html;
 }}
@@ -956,29 +983,53 @@ function renderTrafficCharts() {{
 
 function renderCopilot() {{
   const items = (COPILOT_ITEMS || []).filter(x => COPILOT_FILTER === 'ALL' || (x.status || 'NEW') === COPILOT_FILTER);
+  const wl = (DATA && DATA.watchlist) || {{}};
+  const defKws = (wl.auto_keywords && wl.auto_keywords.length) ? wl.auto_keywords.join(', ') : 'Vietnam visa run, Moc Bai, babysitter Nha Trang, Fast Track, overstay Vietnam';
+  const defGrps = (wl.fb_groups && wl.fb_groups.length) ? wl.fb_groups.join(', ') : 'Expats in Nha Trang, Da Nang Expats, Expats in Ho Chi Minh City';
+  const defTgs = (wl.telegram_public_channels || []).join(', ');
   const bmHref = `javascript:(function(){{var t=window.getSelection().toString().trim()||document.title;var u=location.href;window.open('${{location.origin}}/marketing?capture='+encodeURIComponent(JSON.stringify({{title:t.slice(0,160),text:t,url:u,source:'Facebook Group'}})),'_blank');}})();`;
   let html = `<div class="sec-title" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-    <span>🎯 Săn Khách Cộng Đồng &amp; Đề Xuất Bình Luận Chuyển Đổi Cao (UTM Tracking)</span>
-    <a class="btn" href="${{esc(bmHref)}}" title="Kéo nút này lên thanh Bookmark Chrome" onclick="event.preventDefault();showToast('Kéo nút này lên thanh Bookmark Chrome để lưu bài Facebook Group 1 chạm!');">📌 Bookmarklet 1-Click FB Group</a>
+    <span>🎯 Bộ Tự Quét Săn Khách Cộng Đồng (FB Groups · Reddit · Telegram · Tự chạy mỗi 30 phút)</span>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <button class="btn btn-primary" id="btnAutoHunt" onclick="autoHuntNow(this)">🔍 Lưu Bộ Lọc &amp; Tự Quét Ngay</button>
+      <a class="btn" href="${{esc(bmHref)}}" title="Kéo nút này lên thanh Bookmark Chrome cho nhóm Facebook kín" onclick="event.preventDefault();showToast('Kéo nút này lên thanh Bookmark Chrome để lưu bài nhóm FB kín 1 chạm!');">📌 Bookmarklet FB Kín</a>
+    </div>
   </div>
   <div style="padding:14px;border-bottom:1px solid var(--border);background:rgba(15,23,42,0.5);">
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-bottom:8px;">
-      <input id="capSource" class="wl-input" placeholder="Tên nhóm FB / Nguồn (vd: Nha Trang Expats)" value="Facebook Group">
-      <input id="capUrl" class="wl-input" placeholder="Link bài viết gốc (https://facebook.com/groups/...)">
-      <select id="capMarket" class="btn">
-        <option value="AUTO">Tự nhận diện ngôn ngữ</option>
-        <option value="EN">English (EN)</option>
-        <option value="RU">Русский (RU)</option>
-        <option value="KO">한국어 (KO)</option>
-        <option value="AR">العربية (AR)</option>
-        <option value="ZH">中文 (ZH)</option>
-        <option value="VI">Tiếng Việt (VI)</option>
-      </select>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-bottom:8px;">
+      <div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">🔑 Từ khóa tự quét (cách nhau dấu phẩy):</div>
+        <input id="huntKeywords" class="wl-input" style="width:100%;" value="${{esc(defKws)}}" placeholder="vd: Vietnam visa run, babysitter Nha Trang, overstay">
+      </div>
+      <div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">👥 Tên / Link Nhóm Facebook công khai:</div>
+        <input id="huntFbGroups" class="wl-input" style="width:100%;" value="${{esc(defGrps)}}" placeholder="vd: Expats in Nha Trang, Da Nang Expats">
+      </div>
+      <div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">✈️ Kênh Telegram công khai:</div>
+        <input id="huntTgChannels" class="wl-input" style="width:100%;" value="${{esc(defTgs)}}" placeholder="vd: visarun_nhattang_laos, sir_visaranus">
+      </div>
     </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <textarea id="capText" rows="2" style="flex:1;min-width:240px;background:#070b14;color:#f1f5f9;border:1px solid var(--border);border-radius:8px;padding:8px;font-size:13px;font-family:inherit;" placeholder="Dán nhanh nội dung bài hỏi hoặc bình luận khách cần tư vấn trên Facebook/Reddit/Telegram…"></textarea>
-      <button class="btn btn-primary" id="btnCapturePost" onclick="submitCapturePost(this)">✨ Chấm điểm &amp; Gợi ý bình luận</button>
-    </div>
+    <details style="margin-top:6px;">
+      <summary style="cursor:pointer;font-size:12px;color:#38bdf8;">+ Dán thủ công 1 bài viết từ nhóm Facebook kín (nếu nhóm không cho Google index)</summary>
+      <div style="margin-top:8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;">
+        <input id="capSource" class="wl-input" placeholder="Tên nhóm FB / Nguồn" value="Facebook Group">
+        <input id="capUrl" class="wl-input" placeholder="Link bài viết gốc (tùy chọn)">
+        <select id="capMarket" class="btn">
+          <option value="AUTO">Tự nhận diện ngôn ngữ</option>
+          <option value="EN">English (EN)</option>
+          <option value="RU">Русский (RU)</option>
+          <option value="KO">한국어 (KO)</option>
+          <option value="AR">العربية (AR)</option>
+          <option value="ZH">中文 (ZH)</option>
+          <option value="VI">Tiếng Việt (VI)</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+        <textarea id="capText" rows="2" style="flex:1;min-width:240px;background:#070b14;color:#f1f5f9;border:1px solid var(--border);border-radius:8px;padding:8px;font-size:13px;font-family:inherit;" placeholder="Dán nội dung bài hỏi cần AI gợi ý bình luận…"></textarea>
+        <button class="btn btn-primary" id="btnCapturePost" onclick="submitCapturePost(this)">✨ Chấm điểm &amp; Gợi ý bình luận</button>
+      </div>
+    </details>
   </div>
   <div style="padding:10px 14px;display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--border);">
     <button class="btn ${{COPILOT_FILTER==='ALL'?'btn-primary':''}}" style="padding:4px 10px;font-size:12px;" onclick="COPILOT_FILTER='ALL';render()">Tất cả (${{(COPILOT_ITEMS||[]).length}})</button>
@@ -1342,6 +1393,34 @@ async function safeJsonFetch(url, opts, timeoutMs = 25000) {{
     return {{ ok: r.ok && j && j.ok !== false, status: r.status, data: j }};
   }} finally {{
     clearTimeout(timer);
+  }}
+}}
+
+async function autoHuntNow(btn) {{
+  const kws = (document.getElementById('huntKeywords').value || '').split(',').map(x => x.trim()).filter(Boolean);
+  const grps = (document.getElementById('huntFbGroups').value || '').split(',').map(x => x.trim()).filter(Boolean);
+  const tgs = (document.getElementById('huntTgChannels').value || '').split(',').map(x => x.trim()).filter(Boolean);
+  if (btn) btn.disabled = true;
+  showToast('🔍 Đang tự động quét cộng đồng & tạo gợi ý bình luận…');
+  try {{
+    const res = await safeJsonFetch('/api/marketing-intel/auto-hunt', {{
+      method: 'POST', headers: {{'Content-Type':'application/json'}},
+      body: JSON.stringify({{ auto_keywords: kws, fb_groups: grps, telegram_public_channels: tgs }})
+    }}, 55000);
+    if (res.ok) {{
+      COPILOT_ITEMS = res.data.items || [];
+      const newCnt = COPILOT_ITEMS.filter(x => x.status === 'NEW').length;
+      document.getElementById('cCopilot').textContent = newCnt || COPILOT_ITEMS.length;
+      if (res.data.report) applyData(res.data.report);
+      else render();
+      showToast(`✅ Đã tự quét xong: tìm thấy ${{COPILOT_ITEMS.length}} cơ hội bình luận!`);
+    }} else {{
+      showToast('⚠️ ' + ((res.data && res.data.error) || 'Lỗi quét tự động'));
+    }}
+  }} catch (e) {{
+    showToast('⚠️ Lỗi kết nối khi tự quét');
+  }} finally {{
+    if (btn) btn.disabled = false;
   }}
 }}
 

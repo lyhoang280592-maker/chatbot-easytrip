@@ -201,7 +201,7 @@ def get_watchlist():
     return wl
 
 
-def update_watchlist(telegram_channels=None, rss_queries=None):
+def update_watchlist(telegram_channels=None, rss_queries=None, auto_keywords=None, fb_groups=None, reddit_subreddits=None):
     wl = get_watchlist()
     if telegram_channels is not None:
         cleaned = []
@@ -211,10 +211,96 @@ def update_watchlist(telegram_channels=None, rss_queries=None):
             if c and c not in cleaned:
                 cleaned.append(c)
         wl["telegram_public_channels"] = cleaned
+    if reddit_subreddits is not None and isinstance(reddit_subreddits, list):
+        wl["reddit_subreddits"] = reddit_subreddits
+    if auto_keywords is not None:
+        kws = [str(k).strip() for k in auto_keywords if str(k).strip()]
+        wl["auto_keywords"] = kws
+        # Tự động tạo/cập nhật query săn khách theo từ khóa
+        base_qs = [q for q in wl.get("rss_queries", []) if q.get("id") != "custom_hunt_kw"]
+        if kws:
+            q_str = " OR ".join(f'"{k}"' for k in kws[:10])
+            base_qs.insert(0, {
+                "id": "custom_hunt_kw",
+                "market": "EN",
+                "label": "Từ khóa Săn Khách Tự Động",
+                "query": q_str,
+                "hl": "en-US",
+                "gl": "VN",
+                "ceid": "VN:en",
+            })
+        wl["rss_queries"] = base_qs
+    if fb_groups is not None:
+        grps = [str(g).strip() for g in fb_groups if str(g).strip()]
+        wl["fb_groups"] = grps
+        base_qs = [q for q in wl.get("rss_queries", []) if q.get("id") != "custom_fb_groups"]
+        if grps:
+            grp_terms = " OR ".join(f'"{g.replace("https://www.facebook.com/groups/", "").replace("https://facebook.com/groups/", "").strip("/")}"' for g in grps[:8])
+            base_qs.insert(0, {
+                "id": "custom_fb_groups",
+                "market": "EN",
+                "label": "Nhóm Facebook Mục Tiêu",
+                "query": f"site:facebook.com/groups ({grp_terms})",
+                "hl": "en-US",
+                "gl": "VN",
+                "ceid": "VN:en",
+            })
+        wl["rss_queries"] = base_qs
     if rss_queries is not None and isinstance(rss_queries, list) and rss_queries:
         wl["rss_queries"] = rss_queries
     _save_json(MKT_WATCHLIST_FILE, wl)
     return wl
+
+
+def _call_llm_text(prompt, temperature=0.45, json_mode=False, timeout_sec=20):
+    """Gọi AI đa nhà cung cấp: ưu tiên Gemini REST API -> fallback Groq (Llama 3.3 70B) để không bao giờ rớt về rule_based nếu có key."""
+    gem_key = (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or getattr(qa, "GEMINI_API_KEY", "") or "").strip()
+    if gem_key:
+        candidate_models = list(dict.fromkeys([
+            m for m in (os.environ.get("GEMINI_MODEL", "").strip(), "gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash") if m
+        ]))
+        gen_cfg = {"temperature": temperature}
+        if json_mode:
+            gen_cfg["responseMimeType"] = "application/json"
+        raw_payload = json.dumps({"contents": [{"parts": [{"text": prompt}]}], "generationConfig": gen_cfg}, ensure_ascii=False).encode("utf-8")
+        for model_name in candidate_models:
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={gem_key}"
+            try:
+                req = urllib.request.Request(url, data=raw_payload, headers={"Content-Type": "application/json"}, method="POST")
+                with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
+                    res = json.loads(resp.read().decode("utf-8"))
+                txt = res["candidates"][0]["content"]["parts"][0]["text"].strip()
+                if txt:
+                    return txt, f"gemini:{model_name}"
+            except Exception as e:
+                print(f"⚠️ Gemini ({model_name}) lỗi: {e}")
+
+    groq_raw = f"{os.environ.get('GROQ_API_KEYS', '')},{os.environ.get('GROQ_API_KEY', '')}"
+    groq_keys = [k.strip() for k in groq_raw.split(",") if k.strip()]
+    for gkey in groq_keys[:3]:
+        for gmodel in ("llama-3.3-70b-versatile", "llama-3.1-8b-instant"):
+            try:
+                body = {
+                    "model": gmodel,
+                    "messages": [{"role": "user", "content": prompt}],
+                    "temperature": temperature,
+                }
+                if json_mode:
+                    body["response_format"] = {"type": "json_object"}
+                req = urllib.request.Request(
+                    "https://api.groq.com/openai/v1/chat/completions",
+                    data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
+                    headers={"Content-Type": "application/json", "Authorization": f"Bearer {gkey}", "User-Agent": "EasyTrip-MarketCopilot/1.0"},
+                    method="POST",
+                )
+                with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
+                    res = json.loads(resp.read().decode("utf-8"))
+                txt = res["choices"][0]["message"]["content"].strip()
+                if txt:
+                    return txt, f"groq:{gmodel}"
+            except Exception as e:
+                print(f"⚠️ Groq ({gmodel}) lỗi: {e}")
+    return "", "rule_based"
 
 
 # ==============================================================================
@@ -631,7 +717,7 @@ def analyze_customer_chat_signals(db_path=None, max_recent=400):
             m_hr = re.search(r"(?:\s|T)(\d{2}):\d{2}", str(created_at or ""))
             if m_hr:
                 hour_counts[f"{m_hr.group(1)}:00"] += 1
-            if len(recent_questions) < 15 and len(txt) >= 8:
+            if len(recent_questions) < 60 and len(txt) >= 8:
                 recent_questions.append({
                     "platform": crm_sla._norm_platform(platform),
                     "created_at": str(created_at or "")[:16],
@@ -1040,7 +1126,7 @@ def sync_comment_copilot_from_posts(posts):
     now_s = _now_vn().strftime("%Y-%m-%d %H:%M:%S")
 
     for p in posts:
-        if int(p.get("intent_score", 0)) < 65:
+        if int(p.get("intent_score", 0)) < 55:
             continue
         ph = p.get("post_hash")
         if not ph:
@@ -1238,67 +1324,40 @@ def compose_marketing_message(prompt_text="", market="AUTO", channel="Facebook /
     target_lang_name = lang_names.get(mkt, "Tiếng Việt")
 
     ai_prompt = (
-        f"Bạn là chuyên gia Content Marketing của Công ty TNHH Babysitter Vietnam & EasyTrip Visa.\n"
-        f"Hãy soạn 1 mẫu tin nhắn / thông báo / bài đăng gửi khách hàng bằng ngôn ngữ: {target_lang_name}.\n"
-        f"Kênh đăng/gửi: {channel}.\n"
-        f"Dịch vụ liên quan: {svc_name}.\n"
-        f"YÊU CẦU CỦA QUẢN LÝ: {req_txt}\n\n"
-        "QUY TẮC BẮT BUỘC:\n"
-        "1. Đúng cấu trúc content mạng xã hội chuyên nghiệp:\n"
-        "   - Dòng 1: Hook / Tiêu đề thu hút (có 1-2 emoji phù hợp).\n"
-        "   - Phần thân: 3-4 gạch đầu dòng rõ ràng, ngắn gọn, dễ đọc trên điện thoại, nêu đúng lợi ích & minh bạch.\n"
-        f"   - CTA + Link trang web chính thức: BẮT BUỘC chèn chính xác link {website_url}\n"
-        "   - Cuối bài: 3-5 hashtag phù hợp.\n"
-        "2. Không bịa đặt giá sai lệch, không dùng từ ngữ spam.\n"
-        "3. Trả về trực tiếp nội dung hoàn chỉnh sẵn sàng copy gửi khách (không thêm lời giải thích thừa)."
+        f"Bạn là Giám đốc Thương hiệu & Content của Công ty TNHH Babysitter Vietnam & Easy Trip & Visa.\n"
+        f"Hãy viết 1 bài đăng / tin nhắn gửi khách hàng bằng ngôn ngữ: {target_lang_name}.\n"
+        f"Kênh sử dụng: {channel}.\n"
+        f"Dịch vụ chính: {svc_name}.\n"
+        f"YÊU CẦU TỪ CHỦ DOANH NGHIỆP: {req_txt}\n\n"
+        "TIÊU CHUẨN CHẤT LƯỢNG:\n"
+        "1. Văn phong tự nhiên, chân thành, có cảm xúc con người (KHÔNG viết kiểu văn mẫu sáo rỗng, KHÔNG lặp khẩu hiệu cứng nhắc).\n"
+        "2. Bố cục chuẩn mạng xã hội:\n"
+        "   - Dòng đầu: Hook / Lời mở đầu chạm cảm xúc hoặc đánh trúng nhu cầu (có 1-2 emoji tinh tế).\n"
+        "   - Thân bài: 2 đoạn ngắn hoặc 3 ý cốt lõi bám sát đúng nội dung yêu cầu ở trên (giữ nguyên tên người/chức danh/sự kiện nếu người dùng có nêu).\n"
+        f"   - Kêu gọi hành động (CTA) mềm mại + chèn chính xác link: {website_url}\n"
+        "   - Cuối bài: 3-5 hashtag gọn đẹp.\n"
+        "3. Chỉ trả về đúng nội dung bài viết hoàn chỉnh để copy đăng ngay, không thêm lời giải thích."
     )
 
-    api_key = os.environ.get("GEMINI_API_KEY", qa.GEMINI_API_KEY).strip()
-    content = ""
-    engine = "rule_based"
-    if api_key:
-        candidate_models = list(dict.fromkeys([
-            m for m in (os.environ.get("GEMINI_MODEL", "").strip(), "gemini-2.5-flash", "gemini-3.6-flash") if m
-        ]))
-        payload = {
-            "contents": [{"parts": [{"text": ai_prompt}]}],
-            "generationConfig": {"temperature": 0.45},
-        }
-        raw_payload = json.dumps(payload, ensure_ascii=False).encode("utf-8")
-        for model_name in candidate_models:
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
-            try:
-                req = urllib.request.Request(url, data=raw_payload, headers={"Content-Type": "application/json"}, method="POST")
-                with urllib.request.urlopen(req, timeout=20) as resp:
-                    res = json.loads(resp.read().decode("utf-8"))
-                txt = res["candidates"][0]["content"]["parts"][0]["text"].strip()
-                if txt:
-                    content = txt
-                    engine = f"gemini:{model_name}"
-                    break
-            except Exception:
-                continue
+    content, engine = _call_llm_text(ai_prompt, temperature=0.55, json_mode=False, timeout_sec=20)
 
     if not content:
         if mkt == "VI":
             content = (
-                f"📣 THÔNG BÁO TỪ {svc_name.upper()}\n\n"
+                f"✨ {req_txt.splitlines()[0][:110]}\n\n"
                 f"{req_txt}\n\n"
-                f"✅ Thông tin minh bạch — không phí ẩn\n"
-                f"✅ Hỗ trợ nhanh chóng đa ngôn ngữ 24/7\n"
-                f"✅ Đặt lịch & xem chi tiết trực tuyến ngay bên dưới\n\n"
-                f"👉 Xem chi tiết & đặt lịch tại: {website_url}\n\n"
-                f"#EasyTripVietnam #BabysitterVietnam #VietnamVisa #VisaRun"
+                f"Trân trọng cảm ơn quý khách đã luôn tin tưởng và đồng hành cùng {svc_name}. "
+                f"Chúng tôi cam kết tiếp tục mang đến trải nghiệm an tâm, tận tâm và minh bạch nhất trong từng hành trình sắp tới.\n\n"
+                f"👉 Xem thông tin & đặt dịch vụ chính thức tại: {website_url}\n\n"
+                f"#BabysitterVietnam #EasyTripVisa #NhaTrang #DaNang #VietnamTravel"
             )
         else:
             content = (
-                f"📣 UPDATE FROM {svc_name.upper()}\n\n"
+                f"✨ {req_txt.splitlines()[0][:110]}\n\n"
                 f"{req_txt}\n\n"
-                f"✅ 100% transparent pricing — zero hidden fees\n"
-                f"✅ Fast multilingual support 24/7\n"
-                f"✅ Instant online booking & verified schedule\n\n"
-                f"👉 Check details & book here: {website_url}\n\n"
-                f"#EasyTripVietnam #BabysitterVietnam #VietnamVisa #VisaRun"
+                f"Thank you for trusting {svc_name}. We are always here 24/7 to support you and your family in Vietnam.\n\n"
+                f"👉 Official details & booking: {website_url}\n\n"
+                f"#BabysitterVietnam #EasyTripVisa #VietnamTravel"
             )
     elif website_url not in content:
         content = f"{content}\n\n👉 {website_url}"
@@ -1314,7 +1373,7 @@ def compose_marketing_message(prompt_text="", market="AUTO", channel="Facebook /
     }
 
 
-def get_latest_marketing_report(auto_generate=True):
+def get_latest_marketing_report(auto_generate=True, refresh_chat=True):
     snap = _load_json(MKT_SNAPSHOT_FILE, None)
     if snap and isinstance(snap, dict):
         # Luôn đồng bộ trạng thái tick mới nhất cho task
@@ -1323,6 +1382,16 @@ def get_latest_marketing_report(auto_generate=True):
             snap["summary"]["pending_tasks_count"] = sum(
                 1 for t in snap["strategy"]["marketing_tasks"] if t.get("status") != "DONE"
             )
+        # Luôn làm mới tín hiệu hội thoại thực tế từ easytrip_chat.db (tránh bị kẹt "Chưa có dữ liệu" từ snapshot cũ)
+        if refresh_chat:
+            live_chat = analyze_customer_chat_signals()
+            if live_chat.get("available"):
+                snap["chat_signals"] = live_chat
+                if isinstance(snap.get("summary"), dict):
+                    snap["summary"]["top_customer_topic"] = (
+                        live_chat["topics"][0]["label"] if live_chat.get("topics") else snap["summary"].get("top_customer_topic", "Chưa có dữ liệu")
+                    )
+        snap["watchlist"] = get_watchlist()
         return snap
     if auto_generate:
         return run_marketing_intelligence(use_ai=True, slot_label="INIT")
@@ -1398,7 +1467,7 @@ _MKT_SCHEDULER_STARTED = False
 
 
 def start_marketing_scheduler_thread():
-    """Tự động quét thị trường & nhắc việc Marketing 2 lần/ngày lúc 14:00 và 22:00 (GMT+7)."""
+    """Tự động quét thị trường & nhắc việc Marketing 2 lần/ngày (14:00 & 22:00) + tự động quét Săn Khách mỗi 30 phút."""
     global _MKT_SCHEDULER_STARTED
     if _MKT_SCHEDULER_STARTED:
         return
@@ -1408,16 +1477,22 @@ def start_marketing_scheduler_thread():
         return
 
     _MKT_SCHEDULER_STARTED = True
+    auto_mins = max(10, int(os.environ.get("MARKETING_AUTO_SCAN_MINUTES", "30") or "30"))
 
     def _loop():
-        print(f"📣 EasyTrip Marketing Radar đã kích hoạt tự động theo mốc giờ VN: {', '.join(MARKETING_SCHEDULE_SLOTS)}")
+        print(f"📣 EasyTrip Marketing Radar đã kích hoạt: Ca {', '.join(MARKETING_SCHEDULE_SLOTS)} + Tự động săn khách mỗi {auto_mins} phút")
+        last_auto_ts = 0.0
         while True:
             try:
+                now_ts = time.time()
                 hhmm = _now_vn().strftime("%H:%M")
                 if hhmm in MARKETING_SCHEDULE_SLOTS:
                     res = send_marketing_telegram_brief(dry_run=False, force=False, slot_label=hhmm)
                     if not res.get("skipped"):
                         print(f"📨 [Marketing Radar {hhmm}] ok={res.get('ok')} result={res.get('telegram_result')}")
+                elif (now_ts - last_auto_ts) >= (auto_mins * 60):
+                    last_auto_ts = now_ts
+                    run_marketing_intelligence(use_ai=False, slot_label="AUTO_RADAR")
             except Exception as e:
                 print(f"⚠️ Lỗi Marketing Radar Scheduler: {e}")
             time.sleep(45)

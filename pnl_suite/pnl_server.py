@@ -925,8 +925,27 @@ class PnLHandler(http.server.BaseHTTPRequestHandler):
                 wl = mkt_intel.update_watchlist(
                     telegram_channels=payload.get("telegram_public_channels"),
                     rss_queries=payload.get("rss_queries"),
+                    auto_keywords=payload.get("auto_keywords"),
+                    fb_groups=payload.get("fb_groups"),
+                    reddit_subreddits=payload.get("reddit_subreddits"),
                 )
                 self._send_json({"ok": True, "watchlist": wl})
+                return
+
+            if path == "/api/marketing-intel/auto-hunt":
+                if not self._is_staff_authed():
+                    self._send_json({"ok": False, "error": "Unauthorized"}, code=401)
+                    return
+                payload = json.loads(raw) if raw.strip() else {}
+                if payload.get("auto_keywords") is not None or payload.get("fb_groups") is not None or payload.get("telegram_public_channels") is not None:
+                    mkt_intel.update_watchlist(
+                        telegram_channels=payload.get("telegram_public_channels"),
+                        auto_keywords=payload.get("auto_keywords"),
+                        fb_groups=payload.get("fb_groups"),
+                    )
+                rep = mkt_intel.run_marketing_intelligence(use_ai=False, slot_label="AUTO_HUNT")
+                items = mkt_intel.get_comment_copilot_list()
+                self._send_json({"ok": True, "report": rep, "items": items})
                 return
 
             if path == "/api/marketing-intel/send-telegram":
